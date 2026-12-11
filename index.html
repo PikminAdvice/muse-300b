@@ -1,0 +1,2458 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Muse 300億互助拉霸機 | CYBER ARCADE</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Pixel Art & Clean Traditional Chinese Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+TC:wght@500;700;900&family=Press+Start+2P&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-dark: #090a14;
+      --cabinet-body: #181a2c;
+      --cabinet-dark: #0e101d;
+      --neon-cyan: #05d9e8;
+      --neon-magenta: #ff2a6d;
+      --cyber-yellow: #f9c80e;
+      --neon-green: #00ff88;
+      --rpg-cream: #f4ebd9;
+      --rpg-ink: #1a1829;
+    }
+
+    * {
+      box-sizing: border-box;
+      image-rendering: pixelated;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-dark);
+      color: #f0f4ff;
+      font-family: 'DotGothic16', 'Noto Sans TC', monospace, sans-serif;
+      background-image:
+        linear-gradient(rgba(5, 217, 232, 0.06) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 42, 109, 0.06) 1px, transparent 1px),
+        radial-gradient(circle at 50% 25%, rgba(5, 217, 232, 0.16), transparent 65%);
+      background-size: 20px 20px, 20px 20px, 100% 100%;
+    }
+
+    .font-pixel-en {
+      font-family: 'Press Start 2P', 'DotGothic16', monospace;
+    }
+
+    /* Faint CRT Scanline Overlay */
+    .crt-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 60;
+      opacity: 0.22;
+      background: linear-gradient(rgba(0, 255, 240, 0) 50%, rgba(0, 255, 240, 0.06) 50%);
+      background-size: 100% 4px;
+    }
+
+    /* Top Pinned Developer Marquee Bar (Larger Text + Faster Speed) */
+    .top-dev-ticker {
+      height: 48px;
+      background: linear-gradient(90deg, #0c0e1c, #191d36, #0c0e1c);
+      border-bottom: 2px solid var(--neon-cyan);
+      box-shadow: 0 2px 14px rgba(5, 217, 232, 0.32);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      position: relative;
+      z-index: 45;
+      flex-shrink: 0;
+    }
+
+    @keyframes devMarqueeScroll {
+      0% {
+        transform: translateX(100vw);
+      }
+
+      100% {
+        transform: translateX(-100%);
+      }
+    }
+
+    .dev-marquee-track {
+      display: inline-flex;
+      align-items: center;
+      white-space: nowrap;
+      gap: 12px;
+      animation: devMarqueeScroll 15s linear infinite;
+      font-size: 19px;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .top-dev-ticker:hover .dev-marquee-track,
+    .top-dev-ticker:focus-within .dev-marquee-track {
+      animation-play-state: paused;
+    }
+
+    /* Arcade Cabinet Breathing Neon Lighting */
+    @keyframes cabinetNeonPulse {
+
+      0%,
+      100% {
+        border-color: var(--neon-cyan);
+        box-shadow:
+          0 0 0 3px #090a14,
+          0 0 0 6px var(--neon-magenta),
+          0 0 24px rgba(5, 217, 232, 0.35),
+          inset 0 0 18px rgba(5, 217, 232, 0.12);
+      }
+
+      50% {
+        border-color: #67f3ff;
+        box-shadow:
+          0 0 0 3px #090a14,
+          0 0 0 6px var(--cyber-yellow),
+          0 0 36px rgba(249, 200, 14, 0.45),
+          inset 0 0 26px rgba(255, 42, 109, 0.16);
+      }
+    }
+
+    @keyframes cabinetJackpotChase {
+      0% {
+        border-color: var(--cyber-yellow);
+        box-shadow: 0 0 0 3px #090a14, 0 0 0 6px var(--neon-green), 0 0 42px rgba(0, 255, 136, 0.75);
+      }
+
+      50% {
+        border-color: var(--neon-magenta);
+        box-shadow: 0 0 0 3px #090a14, 0 0 0 6px var(--neon-cyan), 0 0 42px rgba(5, 217, 232, 0.75);
+      }
+
+      100% {
+        border-color: var(--cyber-yellow);
+        box-shadow: 0 0 0 3px #090a14, 0 0 0 6px var(--neon-green), 0 0 42px rgba(0, 255, 136, 0.75);
+      }
+    }
+
+    .arcade-cabinet {
+      background: linear-gradient(180deg, #222642 0%, #151729 55%, #0e101d 100%);
+      border: 4px solid var(--neon-cyan);
+      border-bottom: none;
+      border-radius: 135px 135px 0 0;
+      animation: cabinetNeonPulse 4.2s ease-in-out infinite;
+      position: relative;
+      margin-top: 26px;
+    }
+
+    .arcade-cabinet.celebrating {
+      animation: cabinetJackpotChase 0.45s linear infinite;
+    }
+
+    /* Protruding Top Pill Signboard Overlapping Cabinet Crown */
+    .protruding-sign-wrapper {
+      position: absolute;
+      top: -26px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 94%;
+      max-width: 382px;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .top-marquee-pill {
+      background: #ffffff;
+      color: #111322;
+      border: 4px solid #111322;
+      box-shadow:
+        0 0 0 3px var(--cyber-yellow),
+        0 6px 18px rgba(0, 0, 0, 0.75);
+      border-radius: 9999px;
+      width: 100%;
+    }
+
+    /* Alternating Arcade Marquee Bulbs Strip */
+    @keyframes bulbBlinkA {
+
+      0%,
+      49% {
+        opacity: 1;
+        transform: scale(1.15);
+        box-shadow: 0 0 8px var(--cyber-yellow);
+      }
+
+      50%,
+      100% {
+        opacity: 0.35;
+        transform: scale(0.9);
+        box-shadow: none;
+      }
+    }
+
+    @keyframes bulbBlinkB {
+
+      0%,
+      49% {
+        opacity: 0.35;
+        transform: scale(0.9);
+        box-shadow: none;
+      }
+
+      50%,
+      100% {
+        opacity: 1;
+        transform: scale(1.15);
+        box-shadow: 0 0 8px var(--neon-cyan);
+      }
+    }
+
+    .marquee-bulb-a {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--cyber-yellow);
+      animation: bulbBlinkA 1.1s infinite;
+    }
+
+    .marquee-bulb-b {
+      width: 6px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--neon-cyan);
+      animation: bulbBlinkB 1.1s infinite;
+    }
+
+    /* Gentle Breathing Scale Animation for Actionable Hotspots */
+    @keyframes pulseScale {
+
+      0%,
+      100% {
+        transform: scale(1);
+      }
+
+      50% {
+        transform: scale(1.06);
+      }
+    }
+
+    @keyframes confirmBtnPulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        box-shadow: 2px 2px 0 #1a1829, 0 0 0 0 rgba(255, 42, 109, 0.7);
+      }
+
+      50% {
+        transform: scale(1.13);
+        box-shadow: 3px 3px 0 #1a1829, 0 0 14px 3px rgba(255, 42, 109, 0.65);
+      }
+    }
+
+    @keyframes redeemBtnPulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        box-shadow: 2px 2px 0 #1a1829, 0 0 0 0 rgba(0, 255, 136, 0.75);
+      }
+
+      50% {
+        transform: scale(1.11);
+        box-shadow: 3px 3px 0 #1a1829, 0 0 14px 3px rgba(0, 255, 136, 0.7);
+      }
+    }
+
+    @keyframes devBtnPulse {
+
+      0%,
+      100% {
+        transform: scale(1);
+        box-shadow: 2px 2px 0 #1a1829, 0 0 0 0 rgba(249, 200, 14, 0.75);
+      }
+
+      50% {
+        transform: scale(1.11);
+        box-shadow: 3px 3px 0 #1a1829, 0 0 14px 3px rgba(249, 200, 14, 0.75);
+      }
+    }
+
+    .btn-confirm-pulse {
+      animation: confirmBtnPulse 0.95s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .btn-redeem-pulse {
+      animation: redeemBtnPulse 0.95s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    .btn-dev-pulse {
+      animation: devBtnPulse 0.95s ease-in-out infinite;
+      transform-origin: center;
+    }
+
+    @keyframes leverBallPulse {
+
+      0%,
+      100% {
+        transform: translate(-50%, 0) scale(1);
+        filter: brightness(1);
+      }
+
+      50% {
+        transform: translate(-50%, 0) scale(1.07);
+        filter: brightness(1.16);
+      }
+    }
+
+    /* LED Counter Box */
+    .led-counter-box {
+      background: #06070f;
+      border: 3px solid var(--neon-cyan);
+      box-shadow: inset 0 0 10px rgba(5, 217, 232, 0.35);
+      color: var(--cyber-yellow);
+      text-shadow: 0 0 8px rgba(249, 200, 14, 0.75);
+    }
+
+    /* Graduated Ticker Pill (Larger Text + Faster Speed) */
+    .ticker-pill {
+      background: #0a0c18;
+      border: 2px solid var(--neon-green);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.15s ease;
+    }
+
+    .ticker-pill:hover {
+      transform: scale(1.015);
+      box-shadow: 0 0 12px rgba(0, 255, 136, 0.45);
+    }
+
+    @keyframes marqueeScroll {
+      0% {
+        transform: translateX(100%);
+      }
+
+      100% {
+        transform: translateX(-100%);
+      }
+    }
+
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      animation: marqueeScroll 11s linear infinite;
+    }
+
+    .ticker-pill:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    /* Circular Coin Slot Button with Breathing Scale */
+    .coin-slot-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 999px;
+      background: radial-gradient(circle at 35% 35%, #ffe97d, #d99b00);
+      border: 3px solid #111322;
+      box-shadow: 0 0 0 2px var(--cyber-yellow), 0 0 14px rgba(249, 200, 14, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      animation: pulseScale 1.8s ease-in-out infinite;
+      flex-shrink: 0;
+    }
+
+    .coin-slot-btn:hover {
+      animation-play-state: paused;
+      transform: scale(1.12);
+    }
+
+    .coin-slot-btn:active {
+      transform: scale(0.94);
+    }
+
+    .coin-slot-slit {
+      width: 7px;
+      height: 24px;
+      background: #090a14;
+      border: 1.5px solid #fff3b0;
+      border-radius: 3px;
+    }
+
+    /* 6-Reel Slot Window (Scales Generously on Tall Viewports) */
+    .reel-frame {
+      background: #070812;
+      border: 3px solid var(--neon-cyan);
+      box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.9), 0 0 14px rgba(5, 217, 232, 0.35);
+      padding: 6px;
+      flex: 1.25 1 auto;
+      min-height: 78px;
+      max-height: 196px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .reel-cell {
+      background: linear-gradient(180deg, #cbd5e1 0%, #ffffff 22%, #ffffff 78%, #cbd5e1 100%);
+      color: #0f111f;
+      border: 2px solid #1e223d;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(23px, 4.8dvh, 42px);
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      box-shadow: inset 0 4px 6px rgba(0, 0, 0, 0.25), inset 0 -4px 6px rgba(0, 0, 0, 0.25);
+    }
+
+    .reel-cell.spinning {
+      background: linear-gradient(180deg, #ffd1e0 0%, #fff0f5 50%, #ffd1e0 100%);
+      color: var(--neon-magenta);
+    }
+
+    /* Right-Side Mechanical Lever Attached to Cabinet (Never shows not-allowed cursor) */
+    .cabinet-lever-mount {
+      position: absolute;
+      right: -28px;
+      top: 41%;
+      transform: translateY(-20%);
+      width: 42px;
+      height: 164px;
+      z-index: 30;
+      cursor: pointer;
+      user-select: none;
+      touch-action: manipulation;
+    }
+
+    @media (min-width: 440px) {
+      .cabinet-lever-mount {
+        right: -35px;
+        width: 46px;
+      }
+    }
+
+    .lever-base-block {
+      position: absolute;
+      left: 0;
+      bottom: 8px;
+      width: 14px;
+      height: 38px;
+      background: #2b3052;
+      border: 3px solid var(--neon-cyan);
+      border-left: none;
+      border-radius: 0 6px 6px 0;
+      cursor: pointer;
+    }
+
+    .lever-track {
+      position: absolute;
+      left: 11px;
+      bottom: 24px;
+      width: 10px;
+      height: 118px;
+      background: linear-gradient(90deg, #94a3b8, #f8fafc, #64748b);
+      border: 2px solid #090a14;
+      border-radius: 4px;
+      transform-origin: bottom center;
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+
+    .lever-ball {
+      position: absolute;
+      top: 12px;
+      left: 16px;
+      transform: translate(-50%, 0);
+      width: 36px;
+      height: 36px;
+      aspect-ratio: 1 / 1;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #ff7aa2, #ff2a6d 55%, #9e0034 100%);
+      border: 3px solid #ffffff;
+      box-shadow: 0 0 16px rgba(255, 42, 109, 0.9);
+      animation: leverBallPulse 1.5s ease-in-out infinite;
+      transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
+      cursor: pointer;
+    }
+
+    .cabinet-lever-mount.pulled .lever-track {
+      transform: scaleY(0.32);
+    }
+
+    .cabinet-lever-mount.pulled .lever-ball {
+      animation: none;
+      transform: translate(-50%, 78px) scale(1);
+    }
+
+    .cabinet-lever-mount.disabled,
+    .cabinet-lever-mount.disabled * {
+      cursor: pointer !important;
+    }
+
+    .cabinet-lever-mount.disabled .lever-ball {
+      animation: none;
+    }
+
+    /* Preview Cards (Latest & Drawn) with Subtle Hover Scale */
+    .mini-list-card {
+      background: #f8fafc;
+      color: #0f111f;
+      border: 3px solid var(--neon-cyan);
+      box-shadow: 3px 3px 0 #05060d;
+      cursor: pointer;
+      transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .mini-list-card:hover {
+      border-color: var(--cyber-yellow);
+      transform: scale(1.02);
+      box-shadow: 0 0 12px rgba(249, 200, 14, 0.45);
+    }
+
+    /* Classic JRPG Dialogue Box (Anchored Bottom Above Overlay) */
+    .rpg-dialogue-box {
+      background: var(--rpg-cream);
+      color: var(--rpg-ink);
+      border: 4px solid #1a1829;
+      box-shadow:
+        inset 0 0 0 3px #c8b896,
+        0 0 0 3px var(--cyber-yellow),
+        0 -4px 24px rgba(0, 0, 0, 0.78);
+      position: relative;
+      z-index: 48;
+    }
+
+    /* Dark Cyberpunk Mascot Portrait Frame */
+    .mascot-dark-frame {
+      background: radial-gradient(circle at 50% 45%, #19213c 0%, #0b0f1d 78%);
+      border: 3px solid #1a1829;
+      box-shadow: inset 0 0 12px rgba(5, 217, 232, 0.42);
+    }
+
+    /* Periodic Blinking Animation for Mascot Eyes */
+    @keyframes mascotBlink {
+
+      0%,
+      91%,
+      96%,
+      100% {
+        transform: scaleY(1);
+      }
+
+      93.5% {
+        transform: scaleY(0.08);
+      }
+    }
+
+    .mascot-eye-group {
+      transform-origin: center 7px;
+      animation: mascotBlink 3.8s infinite;
+    }
+
+    @keyframes bounceArrow {
+
+      0%,
+      100% {
+        transform: translateY(0);
+      }
+
+      50% {
+        transform: translateY(4px);
+      }
+    }
+
+    .rpg-next-arrow {
+      width: 0;
+      height: 0;
+      border-left: 8px solid transparent;
+      border-right: 8px solid transparent;
+      border-top: 10px solid #1a1829;
+      animation: bounceArrow 0.8s steps(2) infinite;
+    }
+
+    .rpg-btn {
+      border: 2px solid #1a1829;
+      box-shadow: 2px 2px 0 #1a1829;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+
+    .rpg-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: none;
+    }
+
+    /* Giant Coin Overlay (Enlarged Coin & Crisp Spacing) */
+    .coin-overlay-backdrop {
+      background: rgba(5, 6, 14, 0.84);
+      backdrop-filter: blur(2.5px);
+      z-index: 38;
+    }
+
+    .giant-coin {
+      width: min(85vw, 46dvh, 344px);
+      height: min(85vw, 46dvh, 344px);
+      aspect-ratio: 1 / 1;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 30% 24%, rgba(255, 252, 224, 0.82) 0%, rgba(255, 252, 224, 0) 38%),
+        radial-gradient(circle at 38% 32%, #fae28c 0%, #e6b846 58%, #b37f16 100%);
+      border: 7px solid #fff5c8;
+      box-shadow:
+        inset 0 0 0 8px #c48e1a,
+        inset 0 3px 7px rgba(255, 255, 255, 0.68),
+        inset 0 -5px 9px rgba(102, 66, 0, 0.55),
+        0 9px 0 #8c5c00,
+        0 14px 0 #4d3100,
+        0 20px 38px rgba(0, 0, 0, 0.9);
+      color: #1f190a;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.55s cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 0.55s ease;
+    }
+
+    /* Stamped Inner Milled Coin Ring */
+    .coin-milled-ring {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      border: 2px dashed rgba(122, 78, 0, 0.55);
+      box-shadow: inset 0 0 0 1px rgba(255, 248, 214, 0.5);
+      pointer-events: none;
+    }
+
+    .giant-coin.inserting {
+      transform: translate(115px, -110px) scale(0.08) rotate(360deg);
+      opacity: 0;
+    }
+
+    /* 6-Slot Underlined Coin Input (Enlarged Typography) */
+    .coin-code-input {
+      background: transparent;
+      border: none;
+      outline: none;
+      text-align: center;
+      font-family: 'Press Start 2P', monospace;
+      font-size: clamp(22px, 6vw, 30px);
+      letter-spacing: 0.22em;
+      width: 256px;
+      color: #1a1405;
+      text-transform: uppercase;
+      padding-left: 0.22em;
+    }
+
+    .coin-underlines {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .coin-underlines span {
+      width: 29px;
+      height: 4px;
+      background: #1a1405;
+      box-shadow: 0 1px 0 rgba(255, 248, 214, 0.65);
+      display: block;
+    }
+  </style>
+</head>
+
+<body class="flex flex-col justify-between">
+  <!-- Subtle CRT Scanline Effect -->
+  <div class="crt-overlay"></div>
+
+  <!-- TOP PINNED DEVELOPER MARQUEE BAR (ENLARGED & FASTER) -->
+  <div class="top-dev-ticker">
+    <div id="top-dev-marquee-track" class="dev-marquee-track">
+      <!-- Populated dynamically with Berice C. XK6BD4 & live count button -->
+    </div>
+  </div>
+
+  <!-- Top Minimal Utility Bar -->
+  <header class="w-full max-w-[440px] mx-auto px-3 pt-1.5 flex items-center justify-between z-40 shrink-0">
+    <div class="flex items-center gap-1.5">
+      <button id="btn-bgm" type="button"
+        class="px-2.5 py-0.5 bg-[#141629] border-2 border-[#f9c80e] text-[#f9c80e] text-xs sm:text-sm font-bold flex items-center gap-1 cursor-pointer hover:bg-[#f9c80e] hover:text-[#090a14]"
+        title="切換背景音樂">
+        <span id="bgm-icon">🎵</span>
+        <span>BGM</span>
+      </button>
+      <button id="btn-sound" type="button"
+        class="px-2.5 py-0.5 bg-[#141629] border-2 border-[#05d9e8] text-[#05d9e8] text-xs sm:text-sm font-bold flex items-center gap-1 cursor-pointer hover:bg-[#05d9e8] hover:text-[#090a14]"
+        title="切換操作音效">
+        <span id="sound-icon">🔊</span>
+        <span>SFX</span>
+      </button>
+      <span id="cloud-status-badge"
+        class="px-1.5 py-0.5 bg-[#101324] border border-[#334155] text-[#94a3b8] text-[10px] sm:text-xs"
+        title="資料庫連線狀態">
+        LOCAL
+      </span>
+    </div>
+
+    <div id="cooldown-header-pill"
+      class="hidden px-2.5 py-0.5 bg-[#290d1b] border-2 border-[#ff2a6d] text-[#ff2a6d] text-xs font-pixel-en">
+      CD <span id="header-cd-timer">10:00</span>
+    </div>
+
+    <!-- Skip button shown only when Coin Overlay is open -->
+    <button id="btn-skip-coin" type="button"
+      class="px-3 py-0.5 bg-[#141629] border-2 border-white text-white text-xs sm:text-sm font-bold cursor-pointer hover:bg-white hover:text-black">
+      ✕ 略過
+    </button>
+  </header>
+
+  <!-- CENTER STAGE: SLOT MACHINE UPPER BODY -->
+  <main
+    class="flex-1 w-full max-w-[440px] mx-auto px-8 sm:px-10 pt-1 pb-[122px] flex flex-col justify-end relative overflow-hidden">
+    <div id="arcade-cabinet"
+      class="arcade-cabinet w-full flex-1 px-3.5 sm:px-4 pt-8 pb-3 flex flex-col justify-evenly gap-1.5">
+
+      <!-- 1. PROTRUDING TOP PILL SIGNBOARD (MUSE LOGO + UPDATED MACHINE NAME) -->
+      <div class="protruding-sign-wrapper">
+        <div class="top-marquee-pill px-3.5 py-1.5 flex items-center justify-center gap-2.5">
+          <!-- Rounded-Square Icon Badge with Blue Wave 'M' Logo -->
+          <div
+            class="w-8 h-8 rounded-lg bg-[#f1f5f9] border-2 border-[#cbd5e1] flex items-center justify-center shrink-0">
+            <svg width="24" height="20" viewBox="0 0 14 12" xmlns="http://www.w3.org/2000/svg" class="w-6 h-5">
+              <rect x="1" y="3" width="2" height="7" fill="#0066ff" />
+              <rect x="3" y="2" width="2" height="2" fill="#0066ff" />
+              <rect x="5" y="4" width="2" height="5" fill="#0066ff" />
+              <rect x="7" y="2" width="2" height="2" fill="#0066ff" />
+              <rect x="9" y="3" width="2" height="7" fill="#0066ff" />
+              <rect x="11" y="8" width="2" height="2" fill="#05d9e8" />
+            </svg>
+          </div>
+          <h1 class="text-base sm:text-lg font-black tracking-wide text-[#0f111f] whitespace-nowrap">
+            Muse 300億互助拉霸機
+          </h1>
+        </div>
+        <!-- Subtle Marquee Bulbs Under Signboard -->
+        <div class="flex items-center gap-2.5 mt-1">
+          <span class="marquee-bulb-a"></span>
+          <span class="marquee-bulb-b"></span>
+          <span class="marquee-bulb-a"></span>
+          <span class="marquee-bulb-b"></span>
+          <span class="marquee-bulb-a"></span>
+        </div>
+      </div>
+
+      <!-- 2. CLICKABLE TOTAL POOL COUNTER ROW -->
+      <div id="btn-total-pool-counter"
+        class="flex items-center justify-center gap-2.5 py-0.5 shrink-0 cursor-pointer hover:scale-[1.03] transition"
+        title="點擊查看目前池中所有兌換碼">
+        <div class="text-sm sm:text-base leading-tight text-[#b8c7ff] text-right font-bold">
+          目前<br>共有
+        </div>
+        <div id="total-codes-led"
+          class="led-counter-box px-4 py-1.5 sm:py-2 font-pixel-en text-xl sm:text-2xl tracking-widest">
+          000017
+        </div>
+        <div class="text-sm sm:text-base leading-tight text-[#b8c7ff] text-left font-bold">
+          組<br>邀請碼
+        </div>
+      </div>
+
+      <!-- 3. CLICKABLE 300億邀滿榜 MARQUEE (ENLARGED TEXT + FASTER SPEED) + COIN SLOT BUTTON -->
+      <div class="flex items-center gap-2 my-0.5 shrink-0">
+        <div id="btn-hall-of-fame" class="ticker-pill flex-1 h-12 px-3.5 flex items-center text-base sm:text-lg"
+          title="點擊查看完整 300億邀滿榜與邀滿時間">
+          <span class="text-[#00ff88] font-black shrink-0 mr-1.5 z-10 bg-[#0a0c18] pr-1">
+            300億邀滿榜：
+          </span>
+          <div class="flex-1 overflow-hidden relative h-full flex items-center">
+            <div id="graduated-marquee" class="marquee-track text-white font-black text-base sm:text-lg tracking-wide">
+              XH580A (30/30)
+            </div>
+          </div>
+        </div>
+
+        <!-- Circular Coin Slot Button -->
+        <button id="btn-open-coin" type="button" class="coin-slot-btn" title="點擊投幣輸入邀請碼">
+          <div class="coin-slot-slit"></div>
+        </button>
+      </div>
+
+      <!-- 4. 6-REEL SLOT MACHINE WINDOW (STRETCHES PROPORTIONALLY ON TALL SCREENS) -->
+      <div class="reel-frame my-0.5">
+        <div class="grid grid-cols-6 gap-1 sm:gap-1.5 h-full" id="reels-container">
+          <div class="reel-cell" id="reel-0">X</div>
+          <div class="reel-cell" id="reel-1">H</div>
+          <div class="reel-cell" id="reel-2">5</div>
+          <div class="reel-cell" id="reel-3">8</div>
+          <div class="reel-cell" id="reel-4">0</div>
+          <div class="reel-cell" id="reel-5">A</div>
+        </div>
+      </div>
+
+      <!-- 5. USER'S OWN CODE STATUS + MULTI-CODE DROPDOWN -->
+      <div class="relative flex items-center justify-center gap-1.5 text-base sm:text-lg py-1 shrink-0"
+        id="user-code-bar">
+        <span class="text-[#e2e8f0] font-bold">你的</span>
+        <button id="btn-user-code-dropdown" type="button"
+          class="px-2 py-0.5 border-b-2 border-[#05d9e8] text-[#05d9e8] font-pixel-en text-sm sm:text-base hover:text-[#f9c80e] hover:border-[#f9c80e] cursor-pointer flex items-center gap-1">
+          <span id="active-user-code-label">尚未投幣</span>
+          <span class="text-xs">▾</span>
+        </button>
+        <span class="text-[#e2e8f0] font-bold">已被兌換</span>
+        <span id="active-user-redeemed-num"
+          class="px-2 py-0.5 bg-[#06070f] border-2 border-[#f9c80e] text-[#f9c80e] font-pixel-en text-sm sm:text-base">
+          0
+        </span>
+        <span class="text-[#e2e8f0] font-bold">次</span>
+
+        <!-- Multi-code Dropdown Menu -->
+        <div id="user-codes-menu"
+          class="hidden absolute top-full mt-1 left-1/2 -translate-x-1/2 w-60 bg-[#0d0f1d] border-3 border-[#05d9e8] shadow-[0_8px_20px_rgba(0,0,0,0.9)] z-30 p-1.5">
+          <div class="text-[11px] text-[#94a3b8] px-2 py-1 border-b border-[#25294a]">
+            切換我投入的邀請碼：
+          </div>
+          <div id="user-codes-list" class="max-h-36 overflow-y-auto divide-y divide-[#1e223d]">
+            <!-- Populated dynamically -->
+          </div>
+          <button id="btn-dropdown-add-new" type="button"
+            class="w-full mt-1 py-1.5 bg-[#ff2a6d] text-white text-xs font-bold cursor-pointer hover:brightness-110">
+            + 投入新的邀請碼代幣
+          </button>
+        </div>
+      </div>
+
+      <!-- 6. TWO SIDE-BY-SIDE COMPACT PREVIEW CARDS (最新兌換碼 & 抽出記錄) -->
+      <div class="grid grid-cols-2 gap-2.5 flex-[1.15] min-h-[116px] max-h-[245px] pt-0.5">
+        <!-- Left Card: 最新兌換碼 -->
+        <div class="flex flex-col min-h-0">
+          <div class="text-center text-sm sm:text-base font-bold text-[#05d9e8] mb-0.5 shrink-0">
+            最新兌換碼
+          </div>
+          <div id="card-latest-codes"
+            class="mini-list-card flex-1 min-h-0 overflow-hidden px-2 py-1 flex flex-col justify-start"
+            title="點擊查看完整清單與搜尋">
+            <!-- Dynamically Filled Latest Masked Codes -->
+          </div>
+        </div>
+
+        <!-- Right Card: 抽出記錄 -->
+        <div class="flex flex-col min-h-0">
+          <div class="text-center text-sm sm:text-base font-bold text-[#f9c80e] mb-0.5 shrink-0">
+            抽出記錄
+          </div>
+          <div id="card-drawn-records"
+            class="mini-list-card flex-1 min-h-0 overflow-hidden px-2 py-1 flex flex-col justify-start"
+            title="點擊查看所有抽出記錄">
+            <!-- Dynamically Filled Drawn Full Codes -->
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT-SIDE MECHANICAL LEVER -->
+      <div id="slot-lever" class="cabinet-lever-mount" title="點擊拉下拉桿抽取邀請碼！">
+        <div class="lever-base-block"></div>
+        <div class="lever-track"></div>
+        <div class="lever-ball"></div>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- SCREEN 1: GIANT COIN INPUT OVERLAY (VERTICALLY CENTERED ABOVE DIALOGUE BOX) -->
+  <div id="coin-overlay"
+    class="coin-overlay-backdrop fixed inset-0 flex flex-col items-center justify-center pt-10 pb-[128px] px-4">
+    <div class="relative flex flex-col items-center">
+      <!-- Giant Golden Coin -->
+      <div id="giant-coin" class="giant-coin px-5">
+        <div class="coin-milled-ring"></div>
+
+        <div class="text-lg sm:text-xl font-black tracking-wider text-[#2b2006] mb-1.5">
+          你的兌換碼
+        </div>
+
+        <!-- 6-char Input + Underlines -->
+        <div class="relative flex flex-col items-center">
+          <input id="coin-input" type="text" maxlength="6" autocomplete="off" spellcheck="false" placeholder="輸入6碼"
+            class="coin-code-input placeholder:text-[#7c6532] placeholder:text-base sm:placeholder:text-lg placeholder:tracking-normal" />
+          <div class="coin-underlines">
+            <span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
+
+        <!-- Remaining Redemptions Selector (1~30) -->
+        <div class="text-base sm:text-lg font-black text-[#2b2006] mt-4 sm:mt-5 mb-1.5">
+          剩餘兌換次數
+        </div>
+        <div class="flex items-center gap-3.5 relative">
+          <button id="btn-rem-prev" type="button"
+            class="px-3 py-1.5 text-xl sm:text-2xl text-[#1a1405] hover:scale-125 active:scale-95 cursor-pointer"
+            title="選擇剩餘兌換次數 (1~30)">
+            ◀
+          </button>
+
+          <button id="coin-remaining-display" type="button"
+            class="font-pixel-en text-4xl sm:text-5xl text-[#1a1405] px-2 py-0.5 hover:bg-black/10 rounded cursor-pointer"
+            title="點擊開啟 1~30 快速選單">
+            30
+          </button>
+
+          <button id="btn-rem-next" type="button"
+            class="px-3 py-1.5 text-xl sm:text-2xl text-[#1a1405] hover:scale-125 active:scale-95 cursor-pointer"
+            title="選擇剩餘兌換次數 (1~30)">
+            ▶
+          </button>
+
+          <!-- 1~30 Quick Grid Dropdown -->
+          <div id="remaining-picker-popover"
+            class="hidden absolute bottom-full mb-2 left-1/2 -translate-x-1/2 w-64 bg-[#121426] border-3 border-[#f9c80e] p-2 shadow-[0_10px_28px_rgba(0,0,0,0.95)] z-50">
+            <div class="text-xs text-[#f9c80e] text-center mb-1.5 font-bold">
+              請選擇剩餘兌換次數 (1~30)
+            </div>
+            <div id="remaining-grid" class="grid grid-cols-6 gap-1">
+              <!-- 1..30 buttons generated via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Insert Coin Pill Button (Positioned Lower Away From Coin Shadow) -->
+      <button id="btn-insert-coin" type="button"
+        class="mt-8 sm:mt-10 px-9 py-3.5 bg-white text-[#111322] border-4 border-[#111322] rounded-full text-lg sm:text-xl font-black tracking-wider shadow-[0_0_0_3px_#f9c80e,0_8px_22px_rgba(0,0,0,0.85)] hover:bg-[#f9c80e] active:translate-y-0.5 cursor-pointer transition">
+        投入兌換碼
+      </button>
+    </div>
+  </div>
+
+  <!-- BOTTOM RPG DIALOGUE BOX (FIXED ANCHORED AT BOTTOM ABOVE OVERLAY) -->
+  <footer class="fixed bottom-2 left-1/2 -translate-x-1/2 w-[calc(100%-20px)] max-w-[420px] z-50">
+    <div id="rpg-dialogue" class="rpg-dialogue-box p-2.5 sm:p-3 flex items-start gap-3 cursor-pointer select-none"
+      title="點擊切換下一句提示">
+      <!-- Mascot Portrait on Left (Dark Cyberpunk Background + 6 Blinking Expressions) -->
+      <div class="mascot-dark-frame w-20 h-20 sm:w-22 sm:h-22 shrink-0 flex items-center justify-center p-1">
+        <svg id="mascot-svg" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg" class="w-full h-full">
+          <!-- White Cozy Hood Body -->
+          <rect x="4" y="2" width="8" height="2" fill="#f8fafc" />
+          <rect x="3" y="4" width="10" height="8" fill="#f8fafc" />
+          <rect x="2" y="12" width="12" height="3" fill="#e2e8f0" />
+          <!-- Neon Cyan Cyber Hair Clip -->
+          <rect x="11" y="3" width="2" height="2" fill="#05d9e8" />
+          <!-- Warm Peach Face -->
+          <rect x="5" y="5" width="6" height="5" fill="#fde6d8" />
+          <!-- Cheek Blush -->
+          <rect x="4" y="8" width="2" height="1" fill="#ff8fa3" />
+          <rect x="10" y="8" width="2" height="1" fill="#ff8fa3" />
+
+          <!-- EXPRESSION 0: HAPPY (Default) -->
+          <g id="expr-happy">
+            <g class="mascot-eye-group">
+              <rect x="6" y="6" width="1" height="2" fill="#1e1b2e" />
+              <rect x="9" y="6" width="1" height="2" fill="#1e1b2e" />
+            </g>
+            <rect x="7" y="9" width="2" height="1" fill="#9a5b4a" />
+          </g>
+
+          <!-- EXPRESSION 1: WINK -->
+          <g id="expr-wink" class="hidden">
+            <rect x="6" y="6" width="1" height="2" fill="#1e1b2e" />
+            <rect x="9" y="7" width="2" height="1" fill="#1e1b2e" />
+            <rect x="7" y="9" width="2" height="1" fill="#ff2a6d" />
+          </g>
+
+          <!-- EXPRESSION 2: STARRY EXCITED -->
+          <g id="expr-star" class="hidden">
+            <g class="mascot-eye-group">
+              <rect x="6" y="6" width="1" height="2" fill="#f9c80e" />
+              <rect x="9" y="6" width="1" height="2" fill="#f9c80e" />
+            </g>
+            <rect x="7" y="8" width="2" height="2" fill="#ff2a6d" />
+          </g>
+
+          <!-- EXPRESSION 3: THINKING -->
+          <g id="expr-think" class="hidden">
+            <g class="mascot-eye-group">
+              <rect x="6" y="6" width="1" height="1" fill="#1e1b2e" />
+              <rect x="9" y="7" width="1" height="1" fill="#1e1b2e" />
+            </g>
+            <rect x="8" y="9" width="2" height="1" fill="#9a5b4a" />
+          </g>
+
+          <!-- EXPRESSION 4: SURPRISED -->
+          <g id="expr-wow" class="hidden">
+            <g class="mascot-eye-group">
+              <rect x="6" y="6" width="1" height="2" fill="#1e1b2e" />
+              <rect x="9" y="6" width="1" height="2" fill="#1e1b2e" />
+            </g>
+            <rect x="7" y="8" width="2" height="2" fill="#9a5b4a" />
+          </g>
+
+          <!-- EXPRESSION 5: CHILL SMILE -->
+          <g id="expr-chill" class="hidden">
+            <rect x="5" y="7" width="2" height="1" fill="#1e1b2e" />
+            <rect x="9" y="7" width="2" height="1" fill="#1e1b2e" />
+            <rect x="7" y="9" width="2" height="1" fill="#9a5b4a" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Dialogue Text + Action Buttons + Next Arrow -->
+      <div class="flex-1 min-h-[76px] flex flex-col justify-between pr-3">
+        <p id="dialogue-text" class="text-[21px] sm:text-[23px] leading-[1.35] font-bold text-[#1a1829]">
+          請在硬幣上寫下自己的兌換碼！
+        </p>
+
+        <!-- Action Buttons Area (兌換 / 抽下一組 / 取消, or 確認 / 取消, or Dev Copy) -->
+        <div id="dialogue-actions" class="hidden flex flex-wrap items-center gap-2 mt-2">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+
+      <!-- Bottom-Right Bouncing Triangle Indicator -->
+      <button id="btn-dialogue-next" type="button" class="absolute bottom-2 right-2.5 p-1 cursor-pointer" title="下一句提示">
+        <div class="rpg-next-arrow"></div>
+      </button>
+    </div>
+  </footer>
+
+  <!-- PAGINATED LIST MODAL (LATEST CODES / DRAWN RECORDS / HALL OF FAME) -->
+  <div id="list-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3">
+    <div
+      class="w-full max-w-[440px] max-h-[86dvh] bg-[#121426] border-4 border-[#05d9e8] shadow-[0_0_25px_rgba(5,217,232,0.5)] flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-3.5 py-2.5 bg-[#0a0c18] border-b-2 border-[#05d9e8] flex items-center justify-between gap-2">
+        <h2 id="modal-title" class="text-base sm:text-lg font-bold text-[#05d9e8] truncate">
+          最新兌換碼清單
+        </h2>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Clear All Drawn Records Button (Shown only in Drawn Modal) -->
+          <button id="btn-clear-drawn" type="button"
+            class="hidden px-2.5 py-1 bg-[#290d1b] border-2 border-[#ff2a6d] text-[#ff2a6d] text-xs font-bold cursor-pointer hover:bg-[#ff2a6d] hover:text-white">
+            清除所有記錄
+          </button>
+          <button id="btn-close-modal" type="button"
+            class="px-2.5 py-1 bg-[#ff2a6d] text-white text-xs sm:text-sm font-bold cursor-pointer">
+            ✕ 關閉
+          </button>
+        </div>
+      </div>
+
+      <!-- Search Bar (Shown for Latest Codes Modal) -->
+      <div id="modal-search-bar" class="p-2.5 bg-[#181b33] border-b border-[#2c3159]">
+        <input id="modal-search-input" type="text" maxlength="6" placeholder="輸入代碼搜尋自己的兌換碼..."
+          class="w-full px-3 py-1.5 bg-[#090a14] border-2 border-[#f9c80e] text-[#f9c80e] font-pixel-en text-xs sm:text-sm uppercase outline-none" />
+      </div>
+
+      <!-- Items List (20 per page) -->
+      <div id="modal-items-container" class="flex-1 overflow-y-auto p-2.5 space-y-1.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Pagination Footer -->
+      <div
+        class="px-3 py-2 bg-[#0a0c18] border-t-2 border-[#05d9e8] flex items-center justify-between text-xs sm:text-sm">
+        <button id="btn-page-prev" type="button"
+          class="px-3 py-1 bg-[#1e223d] border border-[#05d9e8] text-[#05d9e8] disabled:opacity-35 cursor-pointer">
+          ◀ 上一頁
+        </button>
+        <span id="modal-page-info" class="text-white font-bold">
+          第 1 / 1 頁
+        </span>
+        <button id="btn-page-next" type="button"
+          class="px-3 py-1 bg-[#1e223d] border border-[#05d9e8] text-[#05d9e8] disabled:opacity-35 cursor-pointer">
+          下一頁 ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- APPLICATION LOGIC & FIREBASE / LOCAL DATABASE SERVICE -->
+  <script type="module">
+    import {initializeApp} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
+    import {getAuth, signInAnonymously, onAuthStateChanged} from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot,
+      runTransaction
+    } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+    /**
+     * =========================================================================
+     * 1. FIREBASE CONFIGURATION (貼上您的 Firebase 金鑰即可讓全網即時互通！)
+     * =========================================================================
+     */
+    const USER_FIREBASE_CONFIG = {
+      apiKey: "AIzaSyCcJGmjj89xmfLaKhls7R8vd9eUXrNiFwc",
+      authDomain: "muse-300b.firebaseapp.com",
+      projectId: "muse-300b",
+      storageBucket: "muse-300b.firebasestorage.app",
+      messagingSenderId: "677144098547",
+      appId: "1:677144098547:web:821adc68ce1cba5ec3e986"
+    };
+
+    const APP_ID = 'muse-300b-mutual-slot';
+    const isFirebaseConfigured = Boolean(
+      USER_FIREBASE_CONFIG.apiKey &&
+      !USER_FIREBASE_CONFIG.apiKey.includes('請貼上')
+    );
+
+    /**
+     * =========================================================================
+     * 2. RETRO 8-BIT AUDIO ENGINE (SFX + AMBIENT CYBERPUNK CHIPTUNE BGM)
+     * =========================================================================
+     */
+    const SoundFX = (() => {
+      let ctx = null;
+      let sfxEnabled = true;
+      let bgmEnabled = true;
+      let bgmTimer = null;
+      let bgmStep = 0;
+
+      const BGM_LEAD = [
+        69, 72, 76, 79, 76, 72, 69, 64,
+        65, 69, 72, 76, 72, 69, 65, 60,
+        60, 64, 67, 71, 67, 64, 60, 55,
+        55, 59, 62, 64, 67, 64, 62, 59
+      ];
+      const BGM_BASS = [
+        45, 0, 45, 0, 45, 0, 52, 0,
+        41, 0, 41, 0, 41, 0, 48, 0,
+        36, 0, 36, 0, 36, 0, 43, 0,
+        43, 0, 43, 0, 43, 0, 47, 0
+      ];
+
+      function midiToFreq(m) {
+        return 440 * Math.pow(2, (m - 69) / 12);
+      }
+
+      function ensureContext() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === 'suspended') {
+          ctx.resume().catch(() => { });
+        }
+        return ctx;
+      }
+
+      function playTone(freq, type, duration, vol = 0.09, delay = 0) {
+        if (!sfxEnabled) return;
+        const c = ensureContext();
+        if (!c) return;
+        try {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, c.currentTime + delay);
+          gain.gain.setValueAtTime(vol, c.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(c.currentTime + delay);
+          osc.stop(c.currentTime + delay + duration);
+        } catch (e) { }
+      }
+
+      function playBgmNote(midi, type, dur, peakVol) {
+        if (!bgmEnabled || !midi) return;
+        const c = ensureContext();
+        if (!c || c.state !== 'running') return;
+        try {
+          const osc = c.createOscillator();
+          const gain = c.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(midiToFreq(midi), c.currentTime);
+          gain.gain.setValueAtTime(0.0001, c.currentTime);
+          gain.gain.linearRampToValueAtTime(peakVol, c.currentTime + 0.018);
+          gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
+          osc.connect(gain);
+          gain.connect(c.destination);
+          osc.start(c.currentTime);
+          osc.stop(c.currentTime + dur + 0.01);
+        } catch (e) { }
+      }
+
+      function tickBgm() {
+        if (!bgmEnabled || document.hidden) return;
+        const c = ensureContext();
+        if (!c || c.state !== 'running') return;
+        const idx = bgmStep % BGM_LEAD.length;
+        playBgmNote(BGM_LEAD[idx], 'triangle', 0.24, 0.032);
+        if (BGM_BASS[idx]) {
+          playBgmNote(BGM_BASS[idx], 'sine', 0.34, 0.048);
+        }
+        bgmStep++;
+      }
+
+      function startBgmLoop() {
+        if (bgmTimer) return;
+        bgmTimer = setInterval(tickBgm, 268);
+      }
+
+      function stopBgmLoop() {
+        if (bgmTimer) {
+          clearInterval(bgmTimer);
+          bgmTimer = null;
+        }
+      }
+
+      return {
+        unlockAndStartBgm() {
+          ensureContext();
+          if (bgmEnabled) startBgmLoop();
+        },
+        toggleBgm() {
+          bgmEnabled = !bgmEnabled;
+          if (bgmEnabled) {
+            ensureContext();
+            startBgmLoop();
+          } else {
+            stopBgmLoop();
+          }
+          return bgmEnabled;
+        },
+        toggleSfx() {
+          sfxEnabled = !sfxEnabled;
+          if (sfxEnabled) playTone(660, 'square', 0.08, 0.07);
+          return sfxEnabled;
+        },
+        coinInsert() {
+          playTone(987.77, 'square', 0.08, 0.09, 0);
+          playTone(1318.51, 'square', 0.26, 0.09, 0.08);
+        },
+        leverPull() {
+          playTone(220, 'sawtooth', 0.09, 0.08, 0);
+          playTone(150, 'sawtooth', 0.12, 0.08, 0.06);
+        },
+        reelTick(idx = 0) {
+          playTone(340 + idx * 45, 'triangle', 0.04, 0.05);
+        },
+        reelStop(idx = 0) {
+          playTone(520 + idx * 55, 'square', 0.08, 0.08);
+        },
+        win() {
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            playTone(f, 'square', 0.14, 0.09, i * 0.07);
+          });
+        },
+        confirmCopy() {
+          playTone(880, 'square', 0.08, 0.08, 0);
+          playTone(1174.66, 'square', 0.18, 0.08, 0.08);
+        },
+        click() {
+          playTone(580, 'triangle', 0.045, 0.06);
+        }
+      };
+    })();
+
+    /**
+     * =========================================================================
+     * 3. POOL & USER STATE SERVICE (FIREBASE REALTIME + LOCALSTORAGE FALLBACK)
+     * =========================================================================
+     */
+    const PoolService = (() => {
+      const STORAGE_POOL = 'muse_300b_pool_v3';
+      const STORAGE_USER = 'muse_300b_user_v3';
+      const COOLDOWN_MS = 10 * 60 * 1000;
+      const DEV_CODE = 'XK6BD4';
+
+      const SEED_CODES = [
+        {code: 'XK6BD4', remaining: 2, createdAt: '2026-12-11T10:15:00Z', graduatedAt: null},
+        {code: 'GT89P9', remaining: 29, createdAt: '2026-12-11T10:12:00Z', graduatedAt: null},
+        {code: 'AF42M1', remaining: 29, createdAt: '2026-12-11T10:08:00Z', graduatedAt: null},
+        {code: 'J490XK', remaining: 27, createdAt: '2026-12-11T09:55:00Z', graduatedAt: null},
+        {code: 'M92Q7Z', remaining: 22, createdAt: '2026-12-11T09:40:00Z', graduatedAt: null},
+        {code: 'R74B3N', remaining: 15, createdAt: '2026-12-11T09:30:00Z', graduatedAt: null},
+        {code: 'C81V6T', remaining: 8, createdAt: '2026-12-11T09:18:00Z', graduatedAt: null},
+        {code: 'H35D9W', remaining: 4, createdAt: '2026-12-11T09:05:00Z', graduatedAt: null},
+        {code: 'L60Y2E', remaining: 18, createdAt: '2026-12-11T08:50:00Z', graduatedAt: null},
+        {code: 'P53K8A', remaining: 24, createdAt: '2026-12-11T08:35:00Z', graduatedAt: null},
+        {code: 'N8V5K1', remaining: 2, createdAt: '2026-12-11T08:20:00Z', graduatedAt: null},
+        {code: 'W2C7L4', remaining: 1, createdAt: '2026-12-11T08:10:00Z', graduatedAt: null},
+        {code: 'B61S9M', remaining: 26, createdAt: '2026-12-11T07:55:00Z', graduatedAt: null},
+        {code: 'E94T3U', remaining: 11, createdAt: '2026-12-11T07:40:00Z', graduatedAt: null},
+        {code: 'Z17H5J', remaining: 20, createdAt: '2026-12-11T07:25:00Z', graduatedAt: null},
+        {code: 'XH580A', remaining: 0, createdAt: '2026-12-10T18:30:00Z', graduatedAt: '2026-12-11T09:00:00Z'},
+        {code: 'TW300B', remaining: 0, createdAt: '2026-12-10T14:15:00Z', graduatedAt: '2026-12-10T22:45:00Z'}
+      ];
+
+      let db = null;
+      let auth = null;
+      let cloudReady = false;
+      let onPoolChangedCallback = null;
+
+      function loadLocalPool() {
+        try {
+          const raw = localStorage.getItem(STORAGE_POOL);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+          }
+        } catch (e) { }
+        localStorage.setItem(STORAGE_POOL, JSON.stringify(SEED_CODES));
+        return JSON.parse(JSON.stringify(SEED_CODES));
+      }
+
+      function saveLocalPool(list) {
+        try {
+          localStorage.setItem(STORAGE_POOL, JSON.stringify(list));
+        } catch (e) { }
+      }
+
+      function loadUser() {
+        try {
+          const raw = localStorage.getItem(STORAGE_USER);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              myCodes: Array.isArray(parsed.myCodes) ? parsed.myCodes : [],
+              activeMyCode: parsed.activeMyCode || '',
+              drawnRecords: Array.isArray(parsed.drawnRecords) ? parsed.drawnRecords : [],
+              cooldownUntil: typeof parsed.cooldownUntil === 'number' ? parsed.cooldownUntil : 0
+            };
+          }
+        } catch (e) { }
+        return {
+          myCodes: [],
+          activeMyCode: '',
+          drawnRecords: [],
+          cooldownUntil: 0
+        };
+      }
+
+      function saveUser(userObj) {
+        try {
+          localStorage.setItem(STORAGE_USER, JSON.stringify(userObj));
+        } catch (e) { }
+      }
+
+      async function initCloud(onPoolUpdate) {
+        onPoolChangedCallback = onPoolUpdate;
+        if (!isFirebaseConfigured) return false;
+        try {
+          const app = initializeApp(USER_FIREBASE_CONFIG);
+          auth = getAuth(app);
+          db = getFirestore(app);
+          await signInAnonymously(auth);
+          await new Promise((resolve) => {
+            const unsub = onAuthStateChanged(auth, (u) => {
+              if (u) {
+                unsub();
+                resolve();
+              }
+            });
+          });
+
+          const colRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes');
+          onSnapshot(colRef, async (snap) => {
+            if (snap.empty) {
+              for (const item of SEED_CODES) {
+                await setDoc(doc(colRef, item.code), item);
+              }
+              return;
+            }
+            const cloudList = [];
+            snap.forEach((d) => cloudList.push(d.data()));
+            saveLocalPool(cloudList);
+            cloudReady = true;
+            if (onPoolChangedCallback) onPoolChangedCallback(cloudList);
+          });
+          cloudReady = true;
+          return true;
+        } catch (err) {
+          console.warn('Firebase fallback to localStorage:', err);
+          cloudReady = false;
+          return false;
+        }
+      }
+
+      return {
+        COOLDOWN_MS,
+        DEV_CODE,
+        initCloud,
+        isCloudConnected() {
+          return cloudReady;
+        },
+        getPool() {
+          return loadLocalPool();
+        },
+        getUser() {
+          return loadUser();
+        },
+        saveUser,
+        async insertCode(code, remaining) {
+          const pool = loadLocalPool();
+          const existing = pool.find((item) => item.code === code);
+          const nowIso = new Date().toISOString();
+
+          if (existing) {
+            return {duplicate: true, item: existing};
+          }
+
+          const newItem = {
+            code,
+            remaining,
+            createdAt: nowIso,
+            graduatedAt: remaining <= 0 ? nowIso : null
+          };
+
+          if (cloudReady && db) {
+            try {
+              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
+              const snap = await getDoc(docRef);
+              if (snap.exists()) {
+                return {duplicate: true, item: snap.data()};
+              }
+              await setDoc(docRef, newItem);
+            } catch (e) {
+              console.warn('Cloud insert fallback:', e);
+            }
+          }
+
+          pool.unshift(newItem);
+          saveLocalPool(pool);
+          return {duplicate: false, item: newItem};
+        },
+        async confirmRedemption(code) {
+          const pool = loadLocalPool();
+          const idx = pool.findIndex((item) => item.code === code);
+          let updatedItem = null;
+
+          if (cloudReady && db) {
+            try {
+              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
+              await runTransaction(db, async (tx) => {
+                const snap = await tx.get(docRef);
+                if (!snap.exists()) return;
+                const data = snap.data();
+                const nextRem = Math.max(0, (data.remaining || 0) - 1);
+                const nextGrad = nextRem === 0 ? (data.graduatedAt || new Date().toISOString()) : null;
+                tx.update(docRef, {remaining: nextRem, graduatedAt: nextGrad});
+                updatedItem = {...data, remaining: nextRem, graduatedAt: nextGrad};
+              });
+            } catch (e) {
+              console.warn('Cloud redemption fallback:', e);
+            }
+          }
+
+          if (idx !== -1) {
+            if (!updatedItem) {
+              const nextRem = Math.max(0, pool[idx].remaining - 1);
+              pool[idx].remaining = nextRem;
+              if (nextRem === 0 && !pool[idx].graduatedAt) {
+                pool[idx].graduatedAt = new Date().toISOString();
+              }
+              updatedItem = pool[idx];
+            } else {
+              pool[idx] = updatedItem;
+            }
+            saveLocalPool(pool);
+          }
+
+          const user = loadUser();
+          user.cooldownUntil = Date.now() + COOLDOWN_MS;
+          saveUser(user);
+          return updatedItem;
+        }
+      };
+    })();
+
+    /**
+     * =========================================================================
+     * 4. UI STATE & INTERACTION CONTROLLER
+     * =========================================================================
+     */
+    const state = {
+      pool: PoolService.getPool(),
+      user: PoolService.getUser(),
+      coinRemainingInput: 30,
+      isSpinning: false,
+      pendingDrawnCode: null,
+      pendingConfirmCode: null,
+      pendingConfirmSource: null, // 'spin' | 'drawn' | 'dev'
+      idleDialogueIdx: 0,
+      coinDialogueIdx: 0,
+      clearDrawnArmed: false,
+      modalMode: 'latest', // 'latest' | 'drawn' | 'graduated'
+      modalPage: 1,
+      modalSearch: ''
+    };
+
+    const CHAR_POOL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+    // DOM Element References
+    const elTopDevTrack = document.getElementById('top-dev-marquee-track');
+    const elCloudBadge = document.getElementById('cloud-status-badge');
+    const elCdHeaderPill = document.getElementById('cooldown-header-pill');
+    const elHeaderCdTimer = document.getElementById('header-cd-timer');
+    const elBtnSkipCoin = document.getElementById('btn-skip-coin');
+    const elCabinet = document.getElementById('arcade-cabinet');
+    const elTotalLed = document.getElementById('total-codes-led');
+    const elGradMarquee = document.getElementById('graduated-marquee');
+    const reelEls = [0, 1, 2, 3, 4, 5].map((i) => document.getElementById(`reel-${i}`));
+    const elActiveUserCode = document.getElementById('active-user-code-label');
+    const elActiveUserNum = document.getElementById('active-user-redeemed-num');
+    const elUserCodesMenu = document.getElementById('user-codes-menu');
+    const elUserCodesList = document.getElementById('user-codes-list');
+    const elCardLatest = document.getElementById('card-latest-codes');
+    const elCardDrawn = document.getElementById('card-drawn-records');
+    const elLever = document.getElementById('slot-lever');
+    const elCoinOverlay = document.getElementById('coin-overlay');
+    const elGiantCoin = document.getElementById('giant-coin');
+    const elCoinInput = document.getElementById('coin-input');
+    const elCoinRemDisplay = document.getElementById('coin-remaining-display');
+    const elRemPopover = document.getElementById('remaining-picker-popover');
+    const elRemGrid = document.getElementById('remaining-grid');
+    const elRpgDialogue = document.getElementById('rpg-dialogue');
+    const elDialogueText = document.getElementById('dialogue-text');
+    const elDialogueActions = document.getElementById('dialogue-actions');
+    const elBtnDialogueNext = document.getElementById('btn-dialogue-next');
+    const elListModal = document.getElementById('list-modal');
+    const elModalTitle = document.getElementById('modal-title');
+    const elBtnClearDrawn = document.getElementById('btn-clear-drawn');
+    const elModalSearchBar = document.getElementById('modal-search-bar');
+    const elModalSearchInput = document.getElementById('modal-search-input');
+    const elModalItems = document.getElementById('modal-items-container');
+    const elModalPageInfo = document.getElementById('modal-page-info');
+    const elBtnPagePrev = document.getElementById('btn-page-prev');
+    const elBtnPageNext = document.getElementById('btn-page-next');
+
+    function formatDateDot(isoStr) {
+      if (!isoStr) return '2026. 12. 11';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return '2026. 12. 11';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}. ${m}. ${day}`;
+    }
+
+    function formatDateTime(isoStr) {
+      if (!isoStr) return '2026.12.11 10:00';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return '2026.12.11 10:00';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}.${m}.${day} ${hh}:${mm}`;
+    }
+
+    function maskInviteCode(code) {
+      if (!code || code.length < 6) return code;
+      return `${code.slice(0, 2)}***${code.slice(5)}`;
+    }
+
+    function copyToClipboard(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      } catch (e) { }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => { });
+      }
+    }
+
+    function setMascotExpression(expr = 'happy') {
+      const ids = ['happy', 'wink', 'star', 'think', 'wow', 'chill'];
+      ids.forEach((id) => {
+        const g = document.getElementById(`expr-${id}`);
+        if (g) g.classList.toggle('hidden', id !== expr);
+      });
+    }
+
+    function getRemainingCooldownMs() {
+      return Math.max(0, (state.user.cooldownUntil || 0) - Date.now());
+    }
+
+    function formatMsToMMSS(ms) {
+      const totalSec = Math.ceil(ms / 1000);
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    // Calculate how many rows comfortably fit in the preview cards
+    function getDynamicCardRowLimit(cardEl) {
+      const h = cardEl ? cardEl.clientHeight : 140;
+      return Math.max(3, Math.min(8, Math.floor((h - 6) / 43)));
+    }
+
+    function getDevCodeStats() {
+      const devObj = state.pool.find((c) => c.code === PoolService.DEV_CODE);
+      const remaining = devObj ? Math.max(0, devObj.remaining) : 2;
+      const redeemed = Math.min(30, Math.max(0, 30 - remaining));
+      return {
+        code: PoolService.DEV_CODE,
+        remaining,
+        redeemed,
+        isFull: remaining <= 0 || redeemed >= 30
+      };
+    }
+
+    // Render Top Pinned Developer Marquee
+    function renderTopDevMarquee() {
+      if (!elTopDevTrack) return;
+      const {code, redeemed, isFull} = getDevCodeStats();
+      const btnHtml = isFull
+        ? `<button type="button" disabled class="px-3 py-1 bg-[#334155] text-[#94a3b8] border-2 border-[#475569] text-sm sm:text-base font-bold rounded pointer-events-none cursor-default select-none">已兌換額滿</button>`
+        : `<button id="btn-top-dev-copy" type="button" data-dev-copy="1" class="btn-dev-pulse px-3 py-1 bg-[#f9c80e] text-[#111322] border-2 border-[#111322] text-sm sm:text-base font-black rounded cursor-pointer hover:brightness-110">複製兌換 ${redeemed}/30</button>`;
+
+      elTopDevTrack.innerHTML = `
+        <span>本兌換機由 <strong class="text-[#05d9e8]">Berice C.</strong> 開發，歡迎兌換他的代碼『<strong class="text-[#f9c80e] font-pixel-en">${code}</strong>』，</span>
+        ${btnHtml}
+        <span>，感謝大家！</span>
+      `;
+    }
+
+    // Main Render Function
+    function renderAll() {
+      state.pool = PoolService.getPool();
+      state.user = PoolService.getUser();
+
+      // Cloud status badge
+      if (PoolService.isCloudConnected()) {
+        elCloudBadge.textContent = 'LIVE';
+        elCloudBadge.className = 'px-1.5 py-0.5 bg-[#06291a] border border-[#00ff88] text-[#00ff88] text-[10px] sm:text-xs font-bold';
+      } else {
+        elCloudBadge.textContent = 'LOCAL';
+        elCloudBadge.className = 'px-1.5 py-0.5 bg-[#101324] border border-[#334155] text-[#94a3b8] text-[10px] sm:text-xs';
+      }
+
+      renderTopDevMarquee();
+
+      // 1. Active vs Graduated codes
+      const activeCodes = state.pool.filter((c) => c.remaining > 0);
+      const graduatedCodes = state.pool.filter((c) => c.remaining <= 0);
+
+      elTotalLed.textContent = String(activeCodes.length).padStart(6, '0');
+
+      // 2. 300億邀滿榜 Marquee
+      if (graduatedCodes.length === 0) {
+        elGradMarquee.textContent = '尚無滿 30 次代碼，快來互助衝榜！';
+      } else {
+        const shuffled = [...graduatedCodes].sort(() => Math.random() - 0.5);
+        elGradMarquee.textContent = shuffled.map((g) => `${g.code} (30/30)`).join('   ★   ');
+      }
+
+      // 3. User's Own Code Status & Dropdown
+      const myCodes = state.user.myCodes;
+      if (myCodes.length === 0) {
+        elActiveUserCode.textContent = '尚未投幣';
+        elActiveUserNum.textContent = '0';
+      } else {
+        if (!myCodes.includes(state.user.activeMyCode)) {
+          state.user.activeMyCode = myCodes[0];
+          PoolService.saveUser(state.user);
+        }
+        const activeCode = state.user.activeMyCode;
+        const poolItem = state.pool.find((c) => c.code === activeCode);
+        const redeemedCount = poolItem ? Math.min(30, Math.max(0, 30 - poolItem.remaining)) : 0;
+        elActiveUserCode.textContent = activeCode;
+        elActiveUserNum.textContent = String(redeemedCount);
+      }
+
+      elUserCodesList.innerHTML = '';
+      if (myCodes.length === 0) {
+        elUserCodesList.innerHTML = `<div class="px-2 py-2 text-xs text-[#94a3b8] text-center">尚未投入任何邀請碼</div>`;
+      } else {
+        myCodes.forEach((code) => {
+          const item = state.pool.find((c) => c.code === code);
+          const redeemedCount = item ? Math.min(30, Math.max(0, 30 - item.remaining)) : 0;
+          const isSelected = code === state.user.activeMyCode;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `w-full px-2 py-1.5 flex items-center justify-between text-xs cursor-pointer ${isSelected ? 'bg-[#1f2447] text-[#f9c80e] font-bold' : 'text-white hover:bg-[#191d38]'}`;
+          btn.innerHTML = `
+            <span class="font-pixel-en">${code}</span>
+            <span>已被兌換 ${redeemedCount}/30 次</span>
+          `;
+          btn.addEventListener('click', () => {
+            SoundFX.click();
+            state.user.activeMyCode = code;
+            PoolService.saveUser(state.user);
+            elUserCodesMenu.classList.add('hidden');
+            renderAll();
+          });
+          elUserCodesList.appendChild(btn);
+        });
+      }
+
+      // 4. Latest Codes Preview Card (Newest First, Masked)
+      const sortedLatest = [...activeCodes].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      const latestLimit = getDynamicCardRowLimit(elCardLatest);
+      elCardLatest.innerHTML = '';
+      sortedLatest.slice(0, latestLimit).forEach((item) => {
+        const div = document.createElement('div');
+        div.className = 'py-1 border-b border-[#cbd5e1] last:border-b-0 leading-tight';
+        div.innerHTML = `
+          <div class="flex items-center justify-between text-xs text-[#475569] mb-0.5">
+            <span>${formatDateDot(item.createdAt)}</span>
+            <span class="text-[#e11d48] font-bold">剩餘${item.remaining}次</span>
+          </div>
+          <div class="font-pixel-en text-sm sm:text-base text-center font-bold tracking-wider text-[#0f111f]">
+            ${maskInviteCode(item.code)}
+          </div>
+        `;
+        elCardLatest.appendChild(div);
+      });
+
+      // 5. Drawn Records Preview Card (Full 6-Char Codes)
+      const drawnLimit = getDynamicCardRowLimit(elCardDrawn);
+      elCardDrawn.innerHTML = '';
+      if (state.user.drawnRecords.length === 0) {
+        elCardDrawn.innerHTML = `
+          <div class="h-full flex items-center justify-center text-center text-sm text-[#64748b] leading-snug px-1">
+            尚無抽出記錄<br>快拉拉桿吧！
+          </div>
+        `;
+      } else {
+        state.user.drawnRecords.slice(0, drawnLimit).forEach((rec) => {
+          const poolObj = state.pool.find((c) => c.code === rec.code);
+          const rem = poolObj ? poolObj.remaining : 0;
+          const div = document.createElement('div');
+          div.className = 'py-1 border-b border-[#cbd5e1] last:border-b-0 leading-tight';
+          div.innerHTML = `
+            <div class="flex items-center justify-between text-xs text-[#475569] mb-0.5">
+              <span>${formatDateDot(rec.drawnAt)}</span>
+              <span class="text-[#059669] font-bold">剩餘${rem}次</span>
+            </div>
+            <div class="font-pixel-en text-sm sm:text-base text-center font-bold tracking-wider text-[#0f111f]">
+              ${rec.code}
+            </div>
+          `;
+          elCardDrawn.appendChild(div);
+        });
+      }
+
+      updateCooldownIndicators();
+    }
+
+    /**
+     * =========================================================================
+     * 5. RPG MASCOT DIALOGUE & COOLDOWN STATE MACHINE
+     * =========================================================================
+     */
+    function setDialogue(text, {expr = 'happy', actionsHtml = '', showNextArrow = true} = {}) {
+      setMascotExpression(expr);
+      elDialogueText.textContent = text;
+      if (actionsHtml) {
+        elDialogueActions.innerHTML = actionsHtml;
+        elDialogueActions.classList.remove('hidden');
+      } else {
+        elDialogueActions.innerHTML = '';
+        elDialogueActions.classList.add('hidden');
+      }
+
+      if (showNextArrow) {
+        elBtnDialogueNext.classList.remove('hidden');
+        elRpgDialogue.classList.add('cursor-pointer');
+      } else {
+        elBtnDialogueNext.classList.add('hidden');
+        elRpgDialogue.classList.remove('cursor-pointer');
+      }
+    }
+
+    function showCurrentIdleDialogue() {
+      const isCoinOpen = !elCoinOverlay.classList.contains('hidden');
+      if (isCoinOpen) {
+        const coinTips = [
+          {expr: 'happy', text: '請在硬幣上寫下自己的兌換碼！'},
+          {expr: 'wink', text: '點選下方數字或左右三角，可直接從 1~30 選擇剩餘兌換次數喔！'},
+          {expr: 'chill', text: '若暫時沒有自己的兌換碼，也可點右上角「略過」直接拉霸互助！'}
+        ];
+        const tip = coinTips[state.coinDialogueIdx % coinTips.length];
+        setMascotExpression(tip.expr);
+        elDialogueText.textContent = tip.text;
+        elDialogueActions.innerHTML = '';
+        elDialogueActions.classList.add('hidden');
+        elBtnDialogueNext.classList.remove('hidden');
+        elRpgDialogue.classList.add('cursor-pointer');
+        return;
+      }
+
+      const {code, redeemed, isFull} = getDevCodeStats();
+      const idleTips = [
+        {expr: 'happy', text: '請拉下拉桿，隨機抽出一組兌換碼！'},
+        {expr: 'think', text: '確認兌換後會有 10 分鐘冷卻時間，這是為了防止惡意連抽扣光大家的次數喔！'},
+        {
+          expr: 'star',
+          text: `本兌換機由 Berice C. 開發，代碼『${code}』，歡迎互助兌換！`,
+          isDevPromo: true
+        },
+        {expr: 'wink', text: '點「最新兌換碼」可搜尋全部池中代碼；點「300億邀滿榜」可查看滿 30 次畢業名單！'},
+        {expr: 'chill', text: '想再投入其他邀請碼嗎？點擊邀滿榜右邊的金色投幣孔就能繼續投幣！'}
+      ];
+
+      const current = idleTips[state.idleDialogueIdx % idleTips.length];
+      setMascotExpression(current.expr);
+      elDialogueText.textContent = current.text;
+
+      if (current.isDevPromo) {
+        elDialogueActions.classList.remove('hidden');
+        if (isFull) {
+          elDialogueActions.innerHTML = `
+            <button type="button" disabled class="rpg-btn px-3.5 py-1.5 bg-[#cbd5e1] text-[#64748b] border-[#64748b] text-base sm:text-lg pointer-events-none cursor-default select-none shadow-none">
+              已兌換額滿
+            </button>
+          `;
+        } else {
+          elDialogueActions.innerHTML = `
+            <button id="btn-dialogue-dev-copy" type="button" data-dev-copy="1" class="rpg-btn btn-dev-pulse px-3.5 py-1.5 bg-[#f9c80e] text-[#1a1829] text-base sm:text-lg">
+              複製兌換 ${redeemed}/30
+            </button>
+          `;
+        }
+      } else {
+        elDialogueActions.innerHTML = '';
+        elDialogueActions.classList.add('hidden');
+      }
+
+      elBtnDialogueNext.classList.remove('hidden');
+      elRpgDialogue.classList.add('cursor-pointer');
+    }
+
+    function promptDrawnAction(code) {
+      state.pendingDrawnCode = code;
+      state.pendingConfirmCode = null;
+      state.pendingConfirmSource = null;
+
+      setDialogue(`抽中【${code}】！要兌換此號碼嗎？`, {
+        expr: 'star',
+        showNextArrow: false,
+        actionsHtml: `
+          <button type="button" id="btn-act-redeem" class="rpg-btn btn-redeem-pulse px-4 py-1.5 bg-[#00ff88] text-[#111322] text-base sm:text-lg">兌換</button>
+          <button type="button" id="btn-act-reroll" class="rpg-btn px-3.5 py-1.5 bg-[#f9c80e] text-[#111322] text-base sm:text-lg">抽下一組</button>
+          <button type="button" id="btn-act-cancel-draw" class="rpg-btn px-3 py-1.5 bg-[#e2e8f0] text-[#111322] text-base sm:text-lg">取消</button>
+        `
+      });
+
+      document.getElementById('btn-act-redeem').addEventListener('click', (e) => {
+        e.stopPropagation();
+        SoundFX.click();
+        promptCooldownConfirm(code, 'spin');
+      });
+
+      document.getElementById('btn-act-reroll').addEventListener('click', (e) => {
+        e.stopPropagation();
+        SoundFX.click();
+        state.pendingDrawnCode = null;
+        spinSlotMachine();
+      });
+
+      document.getElementById('btn-act-cancel-draw').addEventListener('click', (e) => {
+        e.stopPropagation();
+        SoundFX.click();
+        state.pendingDrawnCode = null;
+        showCurrentIdleDialogue();
+      });
+    }
+
+    function promptCooldownConfirm(code, source = 'spin') {
+      const remCd = getRemainingCooldownMs();
+      if (remCd > 0) {
+        setDialogue(`目前還在冷卻中，請等 ${formatMsToMMSS(remCd)} 後再兌換下一組喔！`, {
+          expr: 'think',
+          showNextArrow: true
+        });
+        return;
+      }
+
+      state.pendingConfirmCode = code;
+      state.pendingConfirmSource = source;
+
+      setDialogue(`確認兌換【${code}】後，要 10 分鐘後才能再兌換下一組哦！`, {
+        expr: 'wow',
+        showNextArrow: false,
+        actionsHtml: `
+          <button type="button" id="btn-confirm-yes" class="rpg-btn btn-confirm-pulse px-4 py-1.5 bg-[#ff2a6d] text-white text-base sm:text-lg">確認</button>
+          <button type="button" id="btn-confirm-no" class="rpg-btn px-4 py-1.5 bg-[#e2e8f0] text-[#111322] text-base sm:text-lg">取消</button>
+        `
+      });
+
+      document.getElementById('btn-confirm-yes').addEventListener('click', async (e) => {
+        e.stopPropagation();
+        await executeConfirmedRedemption(code);
+      });
+
+      document.getElementById('btn-confirm-no').addEventListener('click', (e) => {
+        e.stopPropagation();
+        SoundFX.click();
+        state.pendingConfirmCode = null;
+        state.pendingConfirmSource = null;
+        state.pendingDrawnCode = null;
+        showCurrentIdleDialogue();
+      });
+    }
+
+    async function executeConfirmedRedemption(code) {
+      SoundFX.confirmCopy();
+      copyToClipboard(code);
+      await PoolService.confirmRedemption(code);
+
+      state.pendingDrawnCode = null;
+      state.pendingConfirmCode = null;
+      state.pendingConfirmSource = null;
+      renderAll();
+
+      setDialogue(`已幫您複製【${code}】，請至 Muse 兌換！（10 分鐘冷卻已開始計時）`, {
+        expr: 'happy',
+        showNextArrow: true
+      });
+    }
+
+    function advanceDialogueBox() {
+      if (state.isSpinning || state.pendingDrawnCode || state.pendingConfirmCode) return;
+      SoundFX.click();
+      if (!elCoinOverlay.classList.contains('hidden')) {
+        state.coinDialogueIdx++;
+      } else {
+        state.idleDialogueIdx++;
+      }
+      showCurrentIdleDialogue();
+    }
+
+    function updateCooldownIndicators() {
+      const remMs = getRemainingCooldownMs();
+      if (remMs > 0) {
+        elCdHeaderPill.classList.remove('hidden');
+        elHeaderCdTimer.textContent = formatMsToMMSS(remMs);
+      } else {
+        elCdHeaderPill.classList.add('hidden');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. COIN OVERLAY & 1~30 GRID SELECTOR
+     * =========================================================================
+     */
+    function buildRemainingGrid() {
+      elRemGrid.innerHTML = '';
+      for (let i = 1; i <= 30; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = String(i);
+        btn.className = 'py-1 bg-[#1e223d] border border-[#05d9e8] text-white font-pixel-en text-xs hover:bg-[#f9c80e] hover:text-black cursor-pointer';
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          SoundFX.click();
+          setCoinRemaining(i);
+          elRemPopover.classList.add('hidden');
+        });
+        elRemGrid.appendChild(btn);
+      }
+    }
+
+    function setCoinRemaining(val) {
+      const clamped = Math.max(1, Math.min(30, Number(val) || 30));
+      state.coinRemainingInput = clamped;
+      elCoinRemDisplay.textContent = String(clamped);
+    }
+
+    function openCoinOverlay() {
+      SoundFX.click();
+      state.pendingDrawnCode = null;
+      state.pendingConfirmCode = null;
+      state.pendingConfirmSource = null;
+      setCoinRemaining(30);
+      elGiantCoin.classList.remove('inserting');
+      elCoinOverlay.classList.remove('hidden');
+      elBtnSkipCoin.classList.remove('hidden');
+      elRemPopover.classList.add('hidden');
+      showCurrentIdleDialogue();
+      setTimeout(() => elCoinInput.focus(), 60);
+    }
+
+    function closeCoinOverlay() {
+      elCoinOverlay.classList.add('hidden');
+      elBtnSkipCoin.classList.add('hidden');
+      elRemPopover.classList.add('hidden');
+      showCurrentIdleDialogue();
+    }
+
+    async function handleInsertCoin() {
+      const raw = (elCoinInput.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (raw.length !== 6) {
+        SoundFX.click();
+        setDialogue('請在硬幣上輸入完整的 6 碼英文或數字邀請碼喔！', {
+          expr: 'wow',
+          showNextArrow: true
+        });
+        elCoinInput.focus();
+        return;
+      }
+
+      const res = await PoolService.insertCode(raw, state.coinRemainingInput);
+
+      if (!state.user.myCodes.includes(raw)) {
+        state.user.myCodes.unshift(raw);
+      }
+      state.user.activeMyCode = raw;
+      PoolService.saveUser(state.user);
+
+      SoundFX.coinInsert();
+      elGiantCoin.classList.add('inserting');
+
+      setTimeout(() => {
+        elCoinOverlay.classList.add('hidden');
+        elBtnSkipCoin.classList.add('hidden');
+        elGiantCoin.classList.remove('inserting');
+        elCoinInput.value = '';
+        setCoinRemaining(30);
+        renderAll();
+
+        if (res.duplicate) {
+          setDialogue(`代碼【${raw}】已在池中不重複新增，已幫您切換顯示它的兌換進度！`, {
+            expr: 'wink',
+            showNextArrow: true
+          });
+        } else {
+          setDialogue(`投幣成功！代碼【${raw}】已加入互助池，快拉下拉桿抽一組夥伴代碼吧！`, {
+            expr: 'star',
+            showNextArrow: true
+          });
+        }
+      }, 540);
+    }
+
+    /**
+     * =========================================================================
+     * 7. SLOT MACHINE SPIN LOGIC
+     * =========================================================================
+     */
+    function spinSlotMachine() {
+      if (state.isSpinning) return;
+
+      // Clear any previous unconfirmed prompt when re-pulling lever directly
+      state.pendingDrawnCode = null;
+      state.pendingConfirmCode = null;
+      state.pendingConfirmSource = null;
+
+      const mySet = new Set(state.user.myCodes);
+      const drawnSet = new Set(state.user.drawnRecords.map((r) => r.code));
+
+      let candidates = state.pool.filter(
+        (c) => c.remaining > 0 && !mySet.has(c.code) && !drawnSet.has(c.code)
+      );
+
+      if (candidates.length === 0) {
+        candidates = state.pool.filter((c) => c.remaining > 0 && !mySet.has(c.code));
+      }
+
+      if (candidates.length === 0) {
+        SoundFX.click();
+        setDialogue('目前池中暫時沒有其他夥伴的代碼可抽，歡迎邀請朋友一起來投幣！', {
+          expr: 'think',
+          showNextArrow: true
+        });
+        return;
+      }
+
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      const targetChars = chosen.code.split('');
+
+      state.isSpinning = true;
+      elLever.classList.add('pulled');
+      elCabinet.classList.remove('celebrating');
+      SoundFX.leverPull();
+
+      setDialogue('拉桿啟動！正在為您搜尋有緣的互助邀請碼……', {
+        expr: 'star',
+        showNextArrow: false
+      });
+
+      setTimeout(() => {
+        elLever.classList.remove('pulled');
+      }, 380);
+
+      reelEls.forEach((el) => el.classList.add('spinning'));
+
+      const spinIntervals = reelEls.map((el, idx) => {
+        return setInterval(() => {
+          el.textContent = CHAR_POOL[Math.floor(Math.random() * CHAR_POOL.length)];
+          if (idx === 0) SoundFX.reelTick(idx);
+        }, 55);
+      });
+
+      targetChars.forEach((finalChar, idx) => {
+        setTimeout(() => {
+          clearInterval(spinIntervals[idx]);
+          reelEls[idx].classList.remove('spinning');
+          reelEls[idx].textContent = finalChar;
+          SoundFX.reelStop(idx);
+
+          if (idx === 5) {
+            state.isSpinning = false;
+            SoundFX.win();
+            elCabinet.classList.add('celebrating');
+            setTimeout(() => elCabinet.classList.remove('celebrating'), 2400);
+
+            // Always save drawn code into Drawn Records immediately
+            state.user.drawnRecords = state.user.drawnRecords.filter((r) => r.code !== chosen.code);
+            state.user.drawnRecords.unshift({
+              code: chosen.code,
+              drawnAt: new Date().toISOString()
+            });
+            PoolService.saveUser(state.user);
+            renderAll();
+
+            promptDrawnAction(chosen.code);
+          }
+        }, 700 + idx * 240);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 8. PAGINATED MODALS (LATEST CODES / DRAWN RECORDS / HALL OF FAME)
+     * =========================================================================
+     */
+    const PAGE_SIZE = 20;
+
+    function openModal(mode) {
+      SoundFX.click();
+      state.modalMode = mode;
+      state.modalPage = 1;
+      state.modalSearch = '';
+      state.clearDrawnArmed = false;
+      elModalSearchInput.value = '';
+      elBtnClearDrawn.textContent = '清除所有記錄';
+
+      if (mode === 'latest') {
+        elModalTitle.textContent = '最新兌換碼清單';
+        elModalSearchBar.classList.remove('hidden');
+        elBtnClearDrawn.classList.add('hidden');
+      } else if (mode === 'drawn') {
+        elModalTitle.textContent = '我的抽出記錄';
+        elModalSearchBar.classList.add('hidden');
+        elBtnClearDrawn.classList.remove('hidden');
+      } else {
+        elModalTitle.textContent = '300億邀滿榜 (滿 30 次榮譽榜)';
+        elModalSearchBar.classList.add('hidden');
+        elBtnClearDrawn.classList.add('hidden');
+      }
+
+      renderModalContent();
+      elListModal.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      SoundFX.click();
+      elListModal.classList.add('hidden');
+    }
+
+    function renderModalContent() {
+      let items = [];
+
+      if (state.modalMode === 'latest') {
+        const q = state.modalSearch.trim().toUpperCase();
+        items = state.pool
+          .filter((c) => c.remaining > 0)
+          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        if (q) {
+          items = items.filter((c) => c.code.includes(q));
+        }
+      } else if (state.modalMode === 'drawn') {
+        items = [...state.user.drawnRecords];
+      } else {
+        items = state.pool
+          .filter((c) => c.remaining <= 0)
+          .sort((a, b) => new Date(b.graduatedAt || b.createdAt) - new Date(a.graduatedAt || a.createdAt));
+      }
+
+      const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
+      if (state.modalPage > totalPages) state.modalPage = totalPages;
+
+      const start = (state.modalPage - 1) * PAGE_SIZE;
+      const pageItems = items.slice(start, start + PAGE_SIZE);
+
+      elModalPageInfo.textContent = `第 ${state.modalPage} / ${totalPages} 頁 (共 ${items.length} 筆)`;
+      elBtnPagePrev.disabled = state.modalPage <= 1;
+      elBtnPageNext.disabled = state.modalPage >= totalPages;
+
+      elModalItems.innerHTML = '';
+      if (pageItems.length === 0) {
+        elModalItems.innerHTML = `<div class="py-10 text-center text-sm text-[#94a3b8]">目前沒有符合的資料</div>`;
+        return;
+      }
+
+      const q = state.modalSearch.trim().toUpperCase();
+
+      pageItems.forEach((item) => {
+        const row = document.createElement('div');
+        row.className = 'px-3 py-2 bg-[#1a1d36] border border-[#2f3561] flex items-center justify-between gap-2';
+
+        if (state.modalMode === 'latest') {
+          const displayCode = q && item.code === q ? item.code : maskInviteCode(item.code);
+          const isMine = state.user.myCodes.includes(item.code);
+          row.innerHTML = `
+            <div>
+              <div class="font-pixel-en text-sm sm:text-base text-white flex items-center gap-2">
+                <span>${displayCode}</span>
+                ${isMine ? '<span class="px-1.5 py-0.5 bg-[#05d9e8] text-[#090a14] text-[10px] font-sans font-bold">我的</span>' : ''}
+              </div>
+              <div class="text-xs text-[#94a3b8] mt-0.5">投入時間：${formatDateTime(item.createdAt)}</div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs sm:text-sm font-bold text-[#ff2a6d]">剩餘 ${item.remaining} 次</div>
+              <div class="text-[11px] text-[#94a3b8]">已換 ${30 - item.remaining}/30</div>
+            </div>
+          `;
+        } else if (state.modalMode === 'drawn') {
+          const poolObj = state.pool.find((c) => c.code === item.code);
+          const rem = poolObj ? poolObj.remaining : 0;
+          row.innerHTML = `
+            <div>
+              <div class="font-pixel-en text-sm sm:text-base text-[#f9c80e]">${item.code}</div>
+              <div class="text-xs text-[#94a3b8] mt-0.5">抽出：${formatDateTime(item.drawnAt)} · 剩餘 ${rem} 次</div>
+            </div>
+            <button
+              type="button"
+              data-copy-drawn="${item.code}"
+              class="px-3 py-1.5 bg-[#00ff88] text-[#090a14] font-bold text-xs sm:text-sm cursor-pointer hover:brightness-110 shrink-0"
+            >
+              複製兌換
+            </button>
+          `;
+        } else {
+          row.innerHTML = `
+            <div>
+              <div class="font-pixel-en text-sm sm:text-base text-[#00ff88]">${item.code}</div>
+              <div class="text-xs text-[#94a3b8] mt-0.5">邀滿時間：${formatDateTime(item.graduatedAt || item.createdAt)}</div>
+            </div>
+            <span class="px-2.5 py-1 bg-[#06291a] border border-[#00ff88] text-[#00ff88] font-bold text-xs shrink-0">
+              30 / 30 滿額
+            </span>
+          `;
+        }
+
+        elModalItems.appendChild(row);
+      });
+    }
+
+    /**
+     * =========================================================================
+     * 9. EVENT LISTENERS & INITIALIZATION
+     * =========================================================================
+     */
+    // Unlock audio context on first user interaction so BGM starts smoothly
+    ['pointerdown', 'keydown'].forEach((evt) => {
+      window.addEventListener(evt, () => SoundFX.unlockAndStartBgm(), {once: true});
+    });
+
+    document.getElementById('btn-bgm').addEventListener('click', () => {
+      const on = SoundFX.toggleBgm();
+      document.getElementById('bgm-icon').textContent = on ? '🎵' : '🔇';
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      const on = SoundFX.toggleSfx();
+      document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
+    });
+
+    elBtnSkipCoin.addEventListener('click', () => {
+      SoundFX.click();
+      closeCoinOverlay();
+    });
+
+    document.getElementById('btn-open-coin').addEventListener('click', openCoinOverlay);
+
+    // Coin input formatting & remaining selector
+    elCoinInput.addEventListener('input', () => {
+      elCoinInput.value = elCoinInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    });
+    elCoinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleInsertCoin();
+    });
+
+    document.getElementById('btn-rem-prev').addEventListener('click', (e) => {
+      e.stopPropagation();
+      SoundFX.click();
+      elRemPopover.classList.toggle('hidden');
+    });
+    document.getElementById('btn-rem-next').addEventListener('click', (e) => {
+      e.stopPropagation();
+      SoundFX.click();
+      elRemPopover.classList.toggle('hidden');
+    });
+    elCoinRemDisplay.addEventListener('click', (e) => {
+      e.stopPropagation();
+      SoundFX.click();
+      elRemPopover.classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (!elRemPopover.contains(e.target)) {
+        elRemPopover.classList.add('hidden');
+      }
+      if (!document.getElementById('user-code-bar').contains(e.target)) {
+        elUserCodesMenu.classList.add('hidden');
+      }
+    });
+
+    document.getElementById('btn-insert-coin').addEventListener('click', handleInsertCoin);
+
+    // User code dropdown toggle
+    document.getElementById('btn-user-code-dropdown').addEventListener('click', (e) => {
+      e.stopPropagation();
+      SoundFX.click();
+      elUserCodesMenu.classList.toggle('hidden');
+    });
+    document.getElementById('btn-dropdown-add-new').addEventListener('click', () => {
+      elUserCodesMenu.classList.add('hidden');
+      openCoinOverlay();
+    });
+
+    // Lever Pull
+    elLever.addEventListener('click', () => {
+      if (!elCoinOverlay.classList.contains('hidden')) return;
+      spinSlotMachine();
+    });
+
+    // Clickable Cards, Counter, and Hall of Fame
+    elCardLatest.addEventListener('click', () => openModal('latest'));
+    document.getElementById('btn-total-pool-counter').addEventListener('click', () => openModal('latest'));
+    elCardDrawn.addEventListener('click', () => openModal('drawn'));
+    document.getElementById('btn-hall-of-fame').addEventListener('click', () => openModal('graduated'));
+
+    // Modal Controls
+    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+    elListModal.addEventListener('click', (e) => {
+      if (e.target === elListModal) closeModal();
+    });
+
+    elModalSearchInput.addEventListener('input', () => {
+      state.modalSearch = elModalSearchInput.value;
+      state.modalPage = 1;
+      renderModalContent();
+    });
+
+    elBtnPagePrev.addEventListener('click', () => {
+      if (state.modalPage > 1) {
+        SoundFX.click();
+        state.modalPage--;
+        renderModalContent();
+      }
+    });
+
+    elBtnPageNext.addEventListener('click', () => {
+      SoundFX.click();
+      state.modalPage++;
+      renderModalContent();
+    });
+
+    elModalItems.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-copy-drawn]');
+      if (!btn) return;
+      const code = btn.getAttribute('data-copy-drawn');
+      SoundFX.click();
+      elListModal.classList.add('hidden');
+      promptCooldownConfirm(code, 'drawn');
+    });
+
+    // Clear All Drawn Records (Two-step confirm)
+    elBtnClearDrawn.addEventListener('click', () => {
+      SoundFX.click();
+      if (!state.clearDrawnArmed) {
+        state.clearDrawnArmed = true;
+        elBtnClearDrawn.textContent = '再次點擊確認清除！';
+        setTimeout(() => {
+          state.clearDrawnArmed = false;
+          elBtnClearDrawn.textContent = '清除所有記錄';
+        }, 3500);
+        return;
+      }
+      state.user.drawnRecords = [];
+      PoolService.saveUser(state.user);
+      state.clearDrawnArmed = false;
+      elBtnClearDrawn.textContent = '清除所有記錄';
+      renderAll();
+      renderModalContent();
+    });
+
+    // Delegated Developer Copy Promo Buttons (Top Marquee + Dialogue Box)
+    document.addEventListener('click', (e) => {
+      const devBtn = e.target.closest('[data-dev-copy]');
+      if (!devBtn || devBtn.disabled) return;
+      const {code, isFull} = getDevCodeStats();
+      if (isFull) return;
+      e.stopPropagation();
+      SoundFX.click();
+      if (!elCoinOverlay.classList.contains('hidden')) {
+        closeCoinOverlay();
+      }
+      promptCooldownConfirm(code, 'dev');
+    });
+
+    // Dialogue Box & Next Arrow Click Handler
+    elRpgDialogue.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      advanceDialogueBox();
+    });
+
+    elBtnDialogueNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      advanceDialogueBox();
+    });
+
+    // Periodic 1-second cooldown timer & responsive resize reflow
+    setInterval(() => {
+      updateCooldownIndicators();
+    }, 1000);
+
+    window.addEventListener('resize', () => {
+      renderAll();
+    });
+
+    // Boot Application
+    async function init() {
+      buildRemainingGrid();
+      setCoinRemaining(30);
+      renderAll();
+      showCurrentIdleDialogue();
+
+      await PoolService.initCloud(() => {
+        renderAll();
+        if (!elListModal.classList.contains('hidden')) {
+          renderModalContent();
+        }
+      });
+      renderAll();
+    }
+
+    init();
+  </script>
+</body>
+
+</html>
