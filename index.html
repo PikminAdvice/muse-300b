@@ -1452,23 +1452,6 @@
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
     import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
-    import {
-      initializeFirestore,
-      getFirestore,
-      collection,
-      doc,
-      getDocs,
-      getDocsFromServer,
-      setDoc,
-      deleteDoc,
-      onSnapshot,
-      runTransaction,
-      setLogLevel,
-      terminate
-    } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
-
-    // Silence internal Firestore exponential backoff console spam when sandboxed or offline
-    setLogLevel('silent');
 
     /**
      * =========================================================================
@@ -1730,7 +1713,7 @@
 
     /**
      * =========================================================================
-     * 3. POOL & USER STATE SERVICE (FIREBASE REALTIME + AUTO-RECONNECT SYNC)
+     * 3. POOL & USER STATE SERVICE (DIRECT FIRESTORE REST API + AUTH SYNC)
      * =========================================================================
      */
     const PoolService = (() => {
@@ -1739,6 +1722,9 @@
       const STORAGE_CLEAN_ONCE = 'muse_300b_clean_noblacklist_v5';
       const COOLDOWN_MS = 10 * 60 * 1000;
       const DEV_CODE = 'XK6BD4';
+
+      const REST_COLLECTION_URL = `https://firestore.googleapis.com/v1/projects/${USER_FIREBASE_CONFIG.projectId}/databases/(default)/documents/artifacts/${APP_ID}/public/data/invite_codes`;
+      const API_KEY_QS = `key=${encodeURIComponent(USER_FIREBASE_CONFIG.apiKey)}`;
 
       // One-time cleanup of legacy cached test codes & old blacklist storage (NO ongoing blacklist)
       const LEGACY_TEST_CODES = new Set([
@@ -1753,11 +1739,7 @@
         { code: 'XK6BD4', remaining: 28, createdAt: '2026-12-11T10:15:00Z', graduatedAt: null }
       ];
 
-      let db = null;
       let auth = null;
-      let colRef = null;
-      let unsubscribeSnap = null;
-      let resubscribeTimer = null;
       let cloudReady = false;
       let cloudInitPromise = null;
       let lastCloudInitError = '';
@@ -1765,7 +1747,7 @@
       let onPoolChangedCallback = null;
       const cloudCodesSet = new Set();
       const pendingUpserts = new Map(); // code -> { item, ts }
-      const pendingDeletes = new Map(); // code -> ts (in-memory only, 8s TTL to avoid snapshot flicker)
+      const pendingDeletes = new Map(); // code -> ts (in-memory only, 8s TTL)
 
       function runOneTimeLegacyCleanup() {
         try {
@@ -1799,6 +1781,109 @@
 
       runOneTimeLegacyCleanup();
 
+      // Direct Firestore REST helpers (bypass flaky mobile WebChannel streams)
+      async function getAuthHeaders() {
+        if (!auth || !auth.currentUser) {
+          throw new Error('auth-not-ready');
+        }
+        const token = await auth.currentUser.getIdToken();
+        return {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        };
+      }
+
+      function parseRestDoc(docObj) {
+        if (!docObj || !docObj.name) return null;
+        const f = docObj.fields || {};
+        const docId = docObj.name.split('/').pop();
+        const code = (f.code && f.code.stringValue) || docId;
+        const remRaw = f.remaining
+          ? (f.remaining.integerValue !== undefined ? f.remaining.integerValue : f.remaining.doubleValue)
+          : 0;
+        const remaining = Math.max(0, Math.min(30, Number(remRaw) || 0));
+        const createdAt = (f.createdAt && f.createdAt.stringValue) || '2026-12-11T10:15:00Z';
+        const graduatedAt = (f.graduatedAt && f.graduatedAt.stringValue) || null;
+        const deleted = Boolean(f.deleted && f.deleted.booleanValue);
+        return { code, remaining, createdAt, graduatedAt, deleted };
+      }
+
+      function toRestFields(item, isDeleted = false) {
+        return {
+          fields: {
+            code: { stringValue: String(item.code) },
+            remaining: { integerValue: String(Math.max(0, Math.min(30, Number(item.remaining) || 0))) },
+            createdAt: { stringValue: String(item.createdAt || new Date().toISOString()) },
+            graduatedAt: item.graduatedAt ? { stringValue: String(item.graduatedAt) } : { nullValue: null },
+            deleted: { booleanValue: Boolean(isDeleted) }
+          }
+        };
+      }
+
+      async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), timeoutMs);
+        try {
+          return await fetch(url, { ...options, signal: controller.signal, cache: 'no-store' });
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
+      async function extractHttpError(res) {
+        let detail = `HTTP ${res.status}`;
+        try {
+          const j = await res.json();
+          if (j && j.error) {
+            detail = `${res.status} ${j.error.status || j.error.message || ''}`.trim();
+          }
+        } catch (e) {}
+        return detail;
+      }
+
+      async function restListCodes() {
+        const headers = await getAuthHeaders();
+        const res = await fetchWithTimeout(`${REST_COLLECTION_URL}?pageSize=300&${API_KEY_QS}`, {
+          method: 'GET',
+          headers
+        });
+        if (!res.ok) throw new Error(await extractHttpError(res));
+        const data = await res.json();
+        const docs = Array.isArray(data.documents) ? data.documents : [];
+        return docs.map(parseRestDoc).filter(Boolean);
+      }
+
+      async function restGetCode(code) {
+        const headers = await getAuthHeaders();
+        const res = await fetchWithTimeout(`${REST_COLLECTION_URL}/${encodeURIComponent(code)}?${API_KEY_QS}`, {
+          method: 'GET',
+          headers
+        });
+        if (res.status === 404) return null;
+        if (!res.ok) throw new Error(await extractHttpError(res));
+        return parseRestDoc(await res.json());
+      }
+
+      async function restUpsertCode(item, isDeleted = false) {
+        const headers = await getAuthHeaders();
+        const res = await fetchWithTimeout(`${REST_COLLECTION_URL}/${encodeURIComponent(item.code)}?${API_KEY_QS}`, {
+          method: 'PATCH',
+          headers,
+          body: JSON.stringify(toRestFields(item, isDeleted))
+        });
+        if (!res.ok) throw new Error(await extractHttpError(res));
+        return parseRestDoc(await res.json());
+      }
+
+      async function restDeleteCode(code) {
+        const headers = await getAuthHeaders();
+        const res = await fetchWithTimeout(`${REST_COLLECTION_URL}/${encodeURIComponent(code)}?${API_KEY_QS}`, {
+          method: 'DELETE',
+          headers
+        });
+        if (!res.ok && res.status !== 404) throw new Error(await extractHttpError(res));
+      }
+
       function mergeCloudWithPending(cloudList) {
         const now = Date.now();
         cloudCodesSet.clear();
@@ -1825,7 +1910,7 @@
         });
 
         for (const [code, entry] of pendingUpserts.entries()) {
-          if (now - entry.ts > 60000) {
+          if (now - entry.ts > 20000) {
             pendingUpserts.delete(code);
           } else if (!mergedMap.has(code) && !pendingDeletes.has(code)) {
             mergedMap.set(code, entry.item);
@@ -1851,23 +1936,13 @@
         return mergedList;
       }
 
-      function applyCloudSnapshot(snap) {
-        const rawCloudList = [];
-        snap.forEach((d) => {
-          const data = d.data();
-          const docCode = (data && data.code) || d.id;
-          if (data.deleted) return;
-          rawCloudList.push({ ...data, code: docCode });
-        });
-
+      function applyCloudList(rawCloudList) {
         const cloudList = mergeCloudWithPending(rawCloudList);
 
         if (!cloudList.some((c) => c.code === DEV_CODE)) {
           const devSeed = JSON.parse(JSON.stringify(SEED_CODES[0]));
           cloudList.push(devSeed);
-          if (colRef) {
-            setDoc(doc(colRef, DEV_CODE), { ...devSeed, deleted: false }).catch(() => {});
-          }
+          restUpsertCode(devSeed, false).catch(() => {});
         }
 
         saveLocalPool(cloudList);
@@ -1876,52 +1951,18 @@
         if (onPoolChangedCallback) onPoolChangedCallback(cloudList);
       }
 
-      function attachRealtimeListener() {
-        if (!colRef) return;
-        if (unsubscribeSnap) {
-          try { unsubscribeSnap(); } catch (e) {}
-          unsubscribeSnap = null;
-        }
-        unsubscribeSnap = onSnapshot(
-          colRef,
-          (snap) => {
-            applyCloudSnapshot(snap);
-          },
-          (err) => {
-            lastCloudInitError = (err && (err.code || err.message)) || 'snapshot-error';
-            console.warn('Firestore snapshot interrupted, scheduling reconnect:', err);
-            if (unsubscribeSnap) {
-              try { unsubscribeSnap(); } catch (e) {}
-              unsubscribeSnap = null;
-            }
-            if (!resubscribeTimer) {
-              resubscribeTimer = setTimeout(() => {
-                resubscribeTimer = null;
-                if (colRef && !document.hidden) {
-                  attachRealtimeListener();
-                  syncCloudNow();
-                }
-              }, 3500);
-            }
-          }
-        );
-      }
-
+      let isSyncingNow = false;
       async function syncCloudNow() {
-        if (!colRef) return;
+        if (isSyncingNow) return;
+        if (!auth || !auth.currentUser) return;
+        isSyncingNow = true;
         try {
-          let snap;
-          try {
-            snap = await getDocsFromServer(colRef);
-          } catch (serverErr) {
-            snap = await getDocs(colRef);
-          }
-          applyCloudSnapshot(snap);
-          if (!unsubscribeSnap) {
-            attachRealtimeListener();
-          }
+          const rawDocs = await restListCodes();
+          applyCloudList(rawDocs);
         } catch (e) {
-          console.warn('Manual cloud sync skipped:', e);
+          console.warn('Cloud sync skipped:', e);
+        } finally {
+          isSyncingNow = false;
         }
       }
 
@@ -1991,13 +2032,6 @@
           try {
             const app = initializeApp(USER_FIREBASE_CONFIG);
             auth = getAuth(app);
-            try {
-              db = initializeFirestore(app, {
-                experimentalAutoDetectLongPolling: true
-              });
-            } catch (fsErr) {
-              db = getFirestore(app);
-            }
 
             if (!auth.currentUser) {
               await Promise.race([
@@ -2006,37 +2040,22 @@
               ]);
             }
 
-            colRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes');
-
-            const initialSnap = await Promise.race([
-              getDocs(colRef),
-              new Promise((_, reject) => setTimeout(() => reject(new Error('firestore-timeout')), 9000))
-            ]);
-
-            if (initialSnap.empty) {
+            const initialDocs = await restListCodes();
+            if (initialDocs.length === 0) {
               for (const item of SEED_CODES) {
-                await setDoc(doc(colRef, item.code), { ...item, deleted: false });
+                await restUpsertCode(item, false);
               }
+              applyCloudList(SEED_CODES);
             } else {
-              applyCloudSnapshot(initialSnap);
+              applyCloudList(initialDocs);
             }
 
             cloudReady = true;
             lastCloudInitError = '';
-            attachRealtimeListener();
             return true;
           } catch (err) {
             lastCloudInitError = (err && (err.code || err.message)) || 'cloud-init-failed';
             console.warn('Firebase init fallback to LOCAL:', err);
-            if (unsubscribeSnap) {
-              try { unsubscribeSnap(); } catch (e) {}
-              unsubscribeSnap = null;
-            }
-            if (db) {
-              terminate(db).catch(() => {});
-              db = null;
-            }
-            colRef = null;
             cloudReady = false;
             return false;
           }
@@ -2089,24 +2108,24 @@
           saveLocalPool(filteredPool);
           pendingUpserts.set(code, { item: newItem, ts: Date.now() });
 
-          // Write to Firestore in the background (waiting for initCloud if user tapped within first 1-2s)
+          // Direct HTTPS PATCH to Firestore REST API (completes in ~0.2s, never hangs on WebChannel)
           const cloudWritePromise = (async () => {
             if (!cloudReady && cloudInitPromise) {
               await cloudInitPromise;
             }
-            if (!cloudReady || !db) {
+            if (!cloudReady || !auth || !auth.currentUser) {
               lastCloudWriteError = lastCloudInitError || 'offline-local';
               return { ok: false, error: lastCloudWriteError };
             }
             try {
-              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
-              await setDoc(docRef, { ...newItem, deleted: false }, { merge: true });
+              await restUpsertCode(newItem, false);
               cloudCodesSet.add(code);
+              pendingUpserts.delete(code);
               return { ok: true };
             } catch (e) {
               const errCode = (e && (e.code || e.message)) || 'unknown';
               lastCloudWriteError = errCode;
-              console.warn('Cloud insert sync error:', e);
+              console.warn('Cloud REST insert error:', e);
               return { ok: false, error: errCode };
             }
           })();
@@ -2132,16 +2151,12 @@
           if (!cloudReady && cloudInitPromise) {
             await cloudInitPromise;
           }
-          if (cloudReady && db) {
+          if (cloudReady && updatedObj) {
             try {
-              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
-              await setDoc(
-                docRef,
-                { code, remaining: clamped, graduatedAt: nextGrad, deleted: false },
-                { merge: true }
-              );
+              await restUpsertCode(updatedObj, false);
+              pendingUpserts.delete(code);
             } catch (e) {
-              console.warn('Cloud update remaining fallback:', e);
+              console.warn('Cloud REST update fallback:', e);
             }
           }
 
@@ -2168,16 +2183,14 @@
           if (!cloudReady && cloudInitPromise) {
             await cloudInitPromise;
           }
-          if (cloudReady && db) {
+          if (cloudReady) {
             try {
-              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', normalizedCode);
-              await deleteDoc(docRef);
+              await restDeleteCode(normalizedCode);
             } catch (e) {
               try {
-                const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', normalizedCode);
-                await setDoc(docRef, { deleted: true, remaining: 0 }, { merge: true });
+                await restUpsertCode({ code: normalizedCode, remaining: 0, createdAt: new Date().toISOString(), graduatedAt: null }, true);
               } catch (e2) {
-                console.warn('Cloud delete fallback:', e2);
+                console.warn('Cloud REST delete fallback:', e2);
               }
             }
           }
@@ -2190,20 +2203,17 @@
           if (!cloudReady && cloudInitPromise) {
             await cloudInitPromise;
           }
-          if (cloudReady && db) {
+          if (cloudReady) {
             try {
-              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
-              await runTransaction(db, async (tx) => {
-                const snap = await tx.get(docRef);
-                if (!snap.exists()) return;
-                const data = snap.data();
-                const nextRem = Math.max(0, (data.remaining || 0) - 1);
-                const nextGrad = nextRem === 0 ? (data.graduatedAt || new Date().toISOString()) : null;
-                tx.update(docRef, { remaining: nextRem, graduatedAt: nextGrad });
-                updatedItem = { ...data, remaining: nextRem, graduatedAt: nextGrad };
-              });
+              const latest = await restGetCode(code);
+              if (latest && !latest.deleted) {
+                const nextRem = Math.max(0, (latest.remaining || 0) - 1);
+                const nextGrad = nextRem === 0 ? (latest.graduatedAt || new Date().toISOString()) : null;
+                updatedItem = { ...latest, remaining: nextRem, graduatedAt: nextGrad };
+                await restUpsertCode(updatedItem, false);
+              }
             } catch (e) {
-              console.warn('Cloud redemption fallback:', e);
+              console.warn('Cloud REST redemption fallback:', e);
             }
           }
 
@@ -3660,7 +3670,7 @@
       if (!document.hidden && PoolService.isCloudConnected()) {
         PoolService.syncCloudNow();
       }
-    }, 8000);
+    }, 5000);
 
     // Boot Application
     async function init() {
