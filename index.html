@@ -1707,14 +1707,71 @@
       let lastCloudWriteError = '';
       let onPoolChangedCallback = null;
       const pendingUpserts = new Map();
+      const TOMBSTONE_TTL_MS = 12000;
+
+      function getDeletedMap() {
+        try {
+          const raw = localStorage.getItem(STORAGE_DELETED);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            // Upgrade legacy permanent array format to expiring timestamp map
+            if (Array.isArray(parsed)) {
+              localStorage.removeItem(STORAGE_DELETED);
+              return {};
+            }
+            if (parsed && typeof parsed === 'object') {
+              const now = Date.now();
+              const active = {};
+              let pruned = false;
+              Object.keys(parsed).forEach((k) => {
+                if (now - Number(parsed[k] || 0) < TOMBSTONE_TTL_MS) {
+                  active[k] = Number(parsed[k]);
+                } else {
+                  pruned = true;
+                }
+              });
+              if (pruned) {
+                localStorage.setItem(STORAGE_DELETED, JSON.stringify(active));
+              }
+              return active;
+            }
+          }
+        } catch (e) {}
+        return {};
+      }
+
+      function getDeletedSet() {
+        return new Set(Object.keys(getDeletedMap()));
+      }
+
+      function markDeleted(code, isDeleted) {
+        try {
+          const map = getDeletedMap();
+          if (isDeleted) {
+            map[code] = Date.now();
+          } else {
+            delete map[code];
+          }
+          localStorage.setItem(STORAGE_DELETED, JSON.stringify(map));
+        } catch (e) {}
+      }
 
       function mergeCloudWithPending(cloudList) {
-        const deletedSet = getDeletedSet();
+        const deletedMap = getDeletedMap();
         const mergedMap = new Map();
 
         cloudList.forEach((item) => {
-          if (!item || !item.code || FAKE_SEED_SET.has(item.code) || deletedSet.has(item.code) || item.deleted) {
+          if (!item || !item.code || FAKE_SEED_SET.has(item.code) || item.deleted) {
             return;
+          }
+          // If this code was newly re-created on another device after local deletion, clear old tombstone
+          if (deletedMap[item.code]) {
+            const createdMs = Date.parse(item.createdAt || '');
+            if (!Number.isNaN(createdMs) && createdMs >= deletedMap[item.code] - 2000) {
+              markDeleted(item.code, false);
+            } else {
+              return;
+            }
           }
           mergedMap.set(item.code, item);
           if (pendingUpserts.has(item.code)) {
@@ -1726,12 +1783,29 @@
         for (const [code, entry] of pendingUpserts.entries()) {
           if (now - entry.ts > 20000) {
             pendingUpserts.delete(code);
-          } else if (!mergedMap.has(code) && !deletedSet.has(code)) {
+          } else if (!mergedMap.has(code) && !deletedMap[code]) {
             mergedMap.set(code, entry.item);
           }
         }
 
-        return Array.from(mergedMap.values());
+        const mergedList = Array.from(mergedMap.values());
+
+        // Prune myCodes that were removed from cloud so stale test codes don't linger
+        try {
+          const user = loadUser();
+          const filteredMyCodes = user.myCodes.filter(
+            (c) => mergedMap.has(c) || pendingUpserts.has(c)
+          );
+          if (filteredMyCodes.length !== user.myCodes.length) {
+            user.myCodes = filteredMyCodes;
+            if (!filteredMyCodes.includes(user.activeMyCode)) {
+              user.activeMyCode = filteredMyCodes[0] || '';
+            }
+            saveUser(user);
+          }
+        } catch (e) {}
+
+        return mergedList;
       }
 
       async function syncCloudNow() {
@@ -1750,26 +1824,6 @@
         } catch (e) {
           console.warn('Manual cloud sync skipped:', e);
         }
-      }
-
-      function getDeletedSet() {
-        try {
-          const raw = localStorage.getItem(STORAGE_DELETED);
-          if (raw) {
-            const arr = JSON.parse(raw);
-            if (Array.isArray(arr)) return new Set(arr);
-          }
-        } catch (e) {}
-        return new Set();
-      }
-
-      function markDeleted(code, isDeleted) {
-        try {
-          const set = getDeletedSet();
-          if (isDeleted) set.add(code);
-          else set.delete(code);
-          localStorage.setItem(STORAGE_DELETED, JSON.stringify([...set]));
-        } catch (e) {}
       }
 
       function loadLocalPool() {
@@ -1897,7 +1951,6 @@
           unsubscribeSnap = onSnapshot(
             colRef,
             async (snap) => {
-              const deletedSet = getDeletedSet();
               const rawCloudList = [];
               snap.forEach((d) => {
                 const data = d.data();
@@ -1908,7 +1961,7 @@
                   });
                   return;
                 }
-                if (data.deleted || deletedSet.has(docCode)) return;
+                if (data.deleted) return;
                 rawCloudList.push({ ...data, code: docCode });
               });
 
@@ -1976,12 +2029,35 @@
         async insertCode(code, remaining) {
           markDeleted(code, false);
           lastCloudWriteError = '';
-          const pool = loadLocalPool();
-          const existing = pool.find((item) => item.code === code);
+          let pool = loadLocalPool();
           const nowIso = new Date().toISOString();
 
-          if (existing) {
-            return { duplicate: true, item: existing };
+          // When connected to cloud, check Firestore directly so stale local cache never blocks re-adding a cleared code
+          if (cloudReady && db) {
+            try {
+              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
+              const snap = await Promise.race([
+                getDoc(docRef),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Read timeout')), 3000))
+              ]);
+              if (snap.exists() && !snap.data().deleted) {
+                const cloudExisting = { ...snap.data(), code };
+                if (!pool.some((item) => item.code === code)) {
+                  pool.unshift(cloudExisting);
+                  saveLocalPool(pool);
+                }
+                return { duplicate: true, item: cloudExisting };
+              }
+              // Remove any stale local-only copy if cloud does not have this code
+              pool = pool.filter((item) => item.code !== code);
+            } catch (e) {
+              console.warn('Cloud pre-check fallback:', e);
+            }
+          } else {
+            const existing = pool.find((item) => item.code === code);
+            if (existing) {
+              return { duplicate: true, item: existing };
+            }
           }
 
           const newItem = {
