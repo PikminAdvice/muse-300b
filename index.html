@@ -1105,17 +1105,17 @@
         </span>
         <span class="text-[#e2e8f0] font-bold">次</span>
 
-        <!-- Multi-code Dropdown Menu -->
+        <!-- Multi-code Dropdown Menu (Opens Upward Above Dialogue Box; Scrollable List + Pinned Add Button) -->
         <div id="user-codes-menu"
-          class="hidden absolute top-full mt-1 left-1/2 -translate-x-1/2 w-[295px] bg-[#0d0f1d] border-3 border-[#05d9e8] shadow-[0_8px_20px_rgba(0,0,0,0.9)] z-30 p-1.5">
-          <div class="text-[11px] text-[#94a3b8] px-2 py-1 border-b border-[#25294a]">
-            管理我投入的邀請碼（切換 / 修改剩餘次數 / 刪除）：
+          class="hidden absolute bottom-full mb-1.5 left-1/2 -translate-x-1/2 w-[300px] bg-[#0d0f1d] border-2 border-[#05d9e8] shadow-[0_-8px_24px_rgba(0,0,0,0.92),0_0_14px_rgba(5,217,232,0.35)] z-40 p-2">
+          <div class="text-[11px] text-[#94a3b8] px-1.5 pb-1.5 mb-1 border-b border-[#25294a] whitespace-nowrap">
+            管理我的邀請碼（切換 / 改次數 / 刪除）：
           </div>
-          <div id="user-codes-list" class="max-h-44 overflow-y-auto divide-y divide-[#1e223d]">
+          <div id="user-codes-list" class="max-h-[28dvh] overflow-y-auto divide-y divide-[#1e223d] pr-0.5">
             <!-- Populated dynamically -->
           </div>
           <button id="btn-dropdown-add-new" type="button"
-            class="w-full mt-1.5 py-1.5 bg-[#ff2a6d] text-white text-xs font-bold cursor-pointer hover:brightness-110">
+            class="w-full mt-2 py-2 bg-[#ff2a6d] text-white text-xs sm:text-sm font-bold cursor-pointer hover:brightness-110 shadow-[0_2px_0_#090a14]">
             + 投入新的邀請碼代幣
           </button>
         </div>
@@ -1147,6 +1147,7 @@
           </div>
         </div>
       </div>
+
       <!-- RIGHT-SIDE SEAMLESS L-SHAPED CHROME LEVER -->
       <div id="slot-lever" class="cabinet-lever-mount" title="點擊拉下拉桿抽取邀請碼！">
         <div id="lever-speech-bubble" class="lever-speech-bubble hidden">
@@ -1345,7 +1346,7 @@
     </div>
   </div>
 
-  <!-- EDIT REMAINING REDEMPTIONS MODAL (UPLOADER SELF-CORRECTION, STRICTLY FOR OWN CODES) -->
+  <!-- EDIT REMAINING REDEMPTIONS MODAL (ALLOWS 0~30; SETTING 0 ENTERS HALL OF FAME DIRECTLY) -->
   <div id="edit-remaining-modal" class="hidden fixed inset-0 bg-black/85 z-[55] flex items-center justify-center p-4">
     <div class="w-full max-w-[360px] bg-[#121426] border-4 border-[#f9c80e] shadow-[0_0_28px_rgba(249,200,14,0.55)] p-4">
       <div class="flex items-center justify-between border-b border-[#2c3159] pb-2 mb-3">
@@ -1377,8 +1378,8 @@
         </button>
       </div>
 
-      <!-- Quick 1~30 Selector Grid -->
-      <div id="edit-remaining-grid" class="grid grid-cols-6 gap-1 mb-4 max-h-36 overflow-y-auto p-1 bg-[#0a0c18] border border-[#2c3159]"></div>
+      <!-- Quick 0~30 Selector Grid -->
+      <div id="edit-remaining-grid" class="grid grid-cols-6 gap-1 mb-4 max-h-40 overflow-y-auto p-1 bg-[#0a0c18] border border-[#2c3159]"></div>
 
       <div class="flex items-center gap-2">
         <button id="btn-cancel-edit" type="button"
@@ -1554,9 +1555,7 @@
           if (customBgmEl.paused) {
             const p = customBgmEl.play();
             if (p && typeof p.catch === 'function') {
-              p.catch(() => {
-                // Keep customMediaUnsupported = false so subsequent touchend/click retries bgm.mov
-              });
+              p.catch(() => {});
             }
           }
         } else {
@@ -1588,7 +1587,6 @@
         });
       }
 
-      // Immediately pause BGM when switching apps, locking screen, or returning to home screen
       document.addEventListener('visibilitychange', () => {
         if (document.hidden) {
           stopAllBgm();
@@ -1805,7 +1803,6 @@
         try {
           const app = initializeApp(USER_FIREBASE_CONFIG);
           auth = getAuth(app);
-          // Force long-polling to prevent WebChannel backoff/hang errors in iframes & mobile browsers
           try {
             db = initializeFirestore(app, {
               experimentalForceLongPolling: true,
@@ -1822,7 +1819,6 @@
 
           const colRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes');
 
-          // Verify Firestore reachability before keeping a background listener alive
           const initialSnap = await Promise.race([
             getDocs(colRef),
             new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore reachability timeout')), 4500))
@@ -1863,7 +1859,6 @@
                 }
               }
 
-              // Ensure developer code XK6BD4 is always preserved in the pool
               if (!cloudList.some((c) => c.code === DEV_CODE)) {
                 const devSeed = JSON.parse(JSON.stringify(SEED_CODES[0]));
                 cloudList.push(devSeed);
@@ -1925,11 +1920,9 @@
             graduatedAt: remaining <= 0 ? nowIso : null
           };
 
-          // Save locally immediately so coin animation & UI never stall on network latency
           pool.unshift(newItem);
           saveLocalPool(pool);
 
-          // Sync to Firestore in background without blocking the UI animation
           if (cloudReady && db) {
             (async () => {
               try {
@@ -2259,7 +2252,7 @@
           row.innerHTML = `
             <button type="button" data-select-my="${code}" class="flex-1 text-left flex items-center justify-between gap-1 cursor-pointer truncate">
               <span class="font-pixel-en">${code}</span>
-              <span class="text-[11px] text-[#cbd5e1]">剩${remCount}次</span>
+              <span class="text-[11px] ${remCount <= 0 ? 'text-[#00ff88] font-bold' : 'text-[#cbd5e1]'}">${remCount <= 0 ? '已滿額' : `剩${remCount}次`}</span>
             </button>
             <button
               type="button"
@@ -2392,7 +2385,7 @@
           text: `本兌換機由 Berice C. 開發，代碼『${code}』，歡迎互助兌換！`,
           isDevPromo: true
         },
-        { expr: 'wink', text: '點「最新兌換碼」或「你的代碼 ▾」可隨時用斜筆修改剩餘次數或刪除打錯的代碼！' },
+        { expr: 'wink', text: '點「最新兌換碼」或「你的代碼 ▾」可隨時用斜筆修改剩餘次數（設為 0 就會直接進邀滿榜）！' },
         { expr: 'chill', text: '想再投入其他邀請碼嗎？點擊邀滿榜右邊的金色投幣孔就能繼續投幣！' }
       ];
 
@@ -2558,6 +2551,19 @@
 
     function buildEditRemainingGrid() {
       elEditRemainingGrid.innerHTML = '';
+
+      // Full-width "0" button at top so user can directly set 0 to enter the 300億邀滿榜
+      const zeroBtn = document.createElement('button');
+      zeroBtn.type = 'button';
+      zeroBtn.textContent = '0（已額滿・直接進入 300億邀滿榜）';
+      zeroBtn.className = 'col-span-6 py-1.5 bg-[#06291a] border border-[#00ff88] text-[#00ff88] text-xs font-bold hover:bg-[#00ff88] hover:text-[#090a14] cursor-pointer';
+      zeroBtn.addEventListener('click', () => {
+        SoundFX.click();
+        state.editingRemainingVal = 0;
+        elEditRemainingVal.textContent = '0';
+      });
+      elEditRemainingGrid.appendChild(zeroBtn);
+
       for (let i = 1; i <= 30; i++) {
         const btn = document.createElement('button');
         btn.type = 'button';
@@ -2662,7 +2668,6 @@
           return;
         }
 
-        // Dismiss mobile keyboard after reading input
         if (document.activeElement === elCoinInput) {
           elCoinInput.blur();
         }
@@ -2675,24 +2680,20 @@
         state.user.activeMyCode = raw;
         PoolService.saveUser(state.user);
 
-        // Hide submit button and highlight the physical coin slot target
         elBtnInsertCoin.style.opacity = '0';
         elBtnInsertCoin.style.pointerEvents = 'none';
         elBtnOpenCoin.classList.add('receiving-coin');
 
-        // Calculate trajectory from giant coin center into the golden coin slot slit
         const coinRect = elGiantCoin.getBoundingClientRect();
         const slotRect = elBtnOpenCoin.getBoundingClientRect();
         const dx = (slotRect.left + slotRect.width / 2) - (coinRect.left + coinRect.width / 2);
         const dy = (slotRect.top + slotRect.height / 2) - (coinRect.top + coinRect.height / 2);
 
-        // Stage 1: Spin and fly coin directly onto the golden coin slot
         elGiantCoin.style.transition = 'transform 0.52s cubic-bezier(0.22, 0.85, 0.36, 1), opacity 0.25s ease';
         requestAnimationFrame(() => {
           elGiantCoin.style.transform = `translate(${dx}px, ${dy}px) scale(0.12) rotate(540deg)`;
         });
 
-        // Stage 2: Metallic chime + turn edge-on and drop straight into the vertical coin slit
         setTimeout(() => {
           SoundFX.coinInsert();
           elGiantCoin.style.transition = 'transform 0.30s ease-in, opacity 0.28s ease-in';
@@ -2700,7 +2701,6 @@
           elGiantCoin.style.opacity = '0';
         }, 520);
 
-        // Stage 3: Complete insertion, close overlay, and update cabinet
         setTimeout(() => {
           elBtnOpenCoin.classList.remove('receiving-coin');
           elCoinOverlay.classList.add('hidden');
@@ -2736,14 +2736,14 @@
       }
     }
 
-    // Open Edit Remaining Modal (Strictly verified for user's own uploaded codes)
+    // Open Edit Remaining Modal (Supports 0~30 for user's own uploaded codes)
     function openEditRemainingModal(code) {
       if (!state.user.myCodes.includes(code)) return;
       const item = state.pool.find((c) => c.code === code);
       if (!item) return;
       SoundFX.click();
       state.editingCode = code;
-      state.editingRemainingVal = Math.max(1, Math.min(30, item.remaining > 0 ? item.remaining : 1));
+      state.editingRemainingVal = Math.max(0, Math.min(30, Number(item.remaining) || 0));
       elEditModalPrompt.textContent = `要修改【${code}】的剩餘兌換次數嗎？`;
       elEditRemainingVal.textContent = String(state.editingRemainingVal);
       elEditModal.classList.remove('hidden');
@@ -2777,7 +2777,13 @@
         renderModalContent();
       }
 
-      if (wasGraduated && nextRem > 0) {
+      if (nextRem === 0) {
+        SoundFX.win();
+        setDialogue(`恭喜！【${code}】剩餘次數已設為 0（30/30 滿額），已直接登上「300億邀滿榜」！`, {
+          expr: 'star',
+          showNextArrow: true
+        });
+      } else if (wasGraduated && nextRem > 0) {
         setDialogue(`已將【${code}】剩餘次數修改為 ${nextRem} 次，並成功移出邀滿榜回到互助池中！`, {
           expr: 'star',
           showNextArrow: true
@@ -3255,7 +3261,7 @@
       }
     });
 
-    // Edit Remaining Modal Controls
+    // Edit Remaining Modal Controls (Supports 0 ~ 30)
     document.getElementById('btn-close-edit-modal').addEventListener('click', () => {
       SoundFX.click();
       closeEditRemainingModal();
@@ -3269,7 +3275,7 @@
     });
     document.getElementById('btn-edit-minus').addEventListener('click', () => {
       SoundFX.click();
-      state.editingRemainingVal = Math.max(1, state.editingRemainingVal - 1);
+      state.editingRemainingVal = Math.max(0, state.editingRemainingVal - 1);
       elEditRemainingVal.textContent = String(state.editingRemainingVal);
     });
     document.getElementById('btn-edit-plus').addEventListener('click', () => {
