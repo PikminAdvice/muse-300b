@@ -503,6 +503,44 @@
       border-radius: 3px;
     }
 
+    /* Speech Bubble Above Coin Slot (Matching Lever Bubble Style) */
+    .coin-speech-bubble {
+      position: absolute;
+      bottom: calc(100% + 10px);
+      right: -4px;
+      background: #fffbeb;
+      color: #111322;
+      border: 3px solid #111322;
+      box-shadow: 0 0 0 2px var(--cyber-yellow), 0 6px 16px rgba(0, 0, 0, 0.88);
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 900;
+      white-space: nowrap;
+      z-index: 36;
+      cursor: pointer;
+      animation: leverBubbleFloat 1.2s ease-in-out infinite;
+    }
+    .coin-speech-bubble::after {
+      content: '';
+      position: absolute;
+      right: 19px;
+      bottom: -9px;
+      border-left: 6px solid transparent;
+      border-right: 6px solid transparent;
+      border-top: 8px solid #111322;
+    }
+    .coin-speech-bubble::before {
+      content: '';
+      position: absolute;
+      right: 21px;
+      bottom: -5px;
+      border-left: 4px solid transparent;
+      border-right: 4px solid transparent;
+      border-top: 6px solid #fffbeb;
+      z-index: 1;
+    }
+
     /* 6-Reel Slot Window (Compact Height so Top Elements Sit Cleanly Below Signboard) */
     .reel-frame {
       background: #070812;
@@ -536,7 +574,7 @@
       color: var(--neon-magenta);
     }
 
-    /* Right-Side Seamless L-Shaped Chrome Lever (No separate colored block underneath) */
+    /* Right-Side Seamless L-Shaped Chrome Lever */
     .cabinet-lever-mount {
       position: absolute;
       right: -36px;
@@ -796,11 +834,6 @@
       pointer-events: none;
     }
 
-    .giant-coin.inserting {
-      transform: translate(115px, -110px) scale(0.08) rotate(360deg);
-      opacity: 0;
-    }
-
     .coin-code-input {
       background: transparent;
       border: none;
@@ -977,8 +1010,8 @@
         <span>SFX</span>
       </button>
       <span id="cloud-status-badge"
-        class="px-1.5 py-0.5 bg-[#101324] border border-[#334155] text-[#94a3b8] text-[10px] sm:text-xs"
-        title="資料庫連線狀態">
+        class="px-1.5 py-0.5 bg-[#101324] border border-[#334155] text-[#94a3b8] text-[10px] sm:text-xs cursor-pointer"
+        title="點擊手動同步與檢查資料庫連線狀態">
         LOCAL
       </span>
     </div>
@@ -1051,7 +1084,7 @@
         </div>
       </div>
 
-      <!-- 3. CLICKABLE 300億邀滿榜 MARQUEE + COIN SLOT BUTTON -->
+      <!-- 3. CLICKABLE 300億邀滿榜 MARQUEE + COIN SLOT BUTTON WITH FLOATING BUBBLE -->
       <div class="flex items-center gap-2 shrink-0">
         <div id="btn-hall-of-fame" class="ticker-pill flex-1 h-11 px-3.5 flex items-center text-base sm:text-lg"
           title="點擊查看完整 300億邀滿榜與搜尋">
@@ -1065,13 +1098,18 @@
           </div>
         </div>
 
-        <!-- Circular Coin Slot Button -->
-        <button id="btn-open-coin" type="button" class="coin-slot-btn" title="點擊投幣輸入邀請碼">
-          <div class="coin-slot-slit"></div>
-        </button>
+        <!-- Circular Coin Slot Button + Floating Speech Bubble Above It -->
+        <div class="relative shrink-0">
+          <div id="coin-speech-bubble" class="coin-speech-bubble hidden" title="點擊投幣輸入兌換碼">
+            輸入兌換碼
+          </div>
+          <button id="btn-open-coin" type="button" class="coin-slot-btn" title="點擊投幣輸入邀請碼">
+            <div class="coin-slot-slit"></div>
+          </button>
+        </div>
       </div>
 
-      <!-- 4. 6-REEL SLOT MACHINE WINDOW (SHORTENED HEIGHT FOR CLEAN UPPER CLEARANCE) -->
+      <!-- 4. 6-REEL SLOT MACHINE WINDOW -->
       <div class="reel-frame shrink-0">
         <div class="grid grid-cols-6 gap-1 sm:gap-1.5 h-full" id="reels-container">
           <div class="reel-cell" id="reel-0">X</div>
@@ -1103,7 +1141,7 @@
 
       <!-- 6. TWO SIDE-BY-SIDE COMPACT PREVIEW CARDS (最新兌換碼 & 抽出記錄) -->
       <div class="grid grid-cols-2 gap-2.5 flex-1 min-h-[116px] max-h-[250px] pt-0.5">
-        <!-- Left Card: 最新兌換碼 (Clean preview without pencil icon) -->
+        <!-- Left Card: 最新兌換碼 -->
         <div class="flex flex-col min-h-0">
           <div class="text-center text-sm sm:text-base font-bold text-[#05d9e8] mb-0.5 shrink-0">
             最新兌換碼
@@ -1142,13 +1180,13 @@
     </div>
   </main>
 
-  <!-- SCREEN 1: GIANT COIN INPUT OVERLAY (TAP EMPTY BACKDROP TO HIDE KEYBOARD ONLY; MUST CLICK '✕ 略過' TO SKIP) -->
+  <!-- SCREEN 1: GIANT COIN INPUT OVERLAY (TAP BACKDROP TO DISMISS KEYBOARD ONLY; MUST CLICK '✕ 略過' TO SKIP) -->
   <div id="coin-overlay"
     class="coin-overlay-backdrop fixed inset-0 flex flex-col items-center justify-center pt-10 pb-[128px] px-4">
     <div id="coin-stage-inner" class="relative flex flex-col items-center">
-      <!-- Skip Button Positioned Near Top-Right of the Coin -->
+      <!-- Enlarged Skip Button Positioned Right Next to Upper-Right Edge of the Coin -->
       <button id="btn-skip-coin" type="button"
-        class="self-end -mb-2.5 sm:-mb-3 z-20 px-4 py-1.5 bg-[#141629] border-2 border-white rounded-full text-white text-sm sm:text-base font-black tracking-wide shadow-[0_4px_14px_rgba(0,0,0,0.88)] cursor-pointer hover:bg-white hover:text-black active:scale-95 touch-manipulation select-none">
+        class="absolute -top-6 -right-2 sm:-top-7 sm:-right-4 z-30 px-4 py-1.5 bg-[#141629] border-[3px] border-white text-white text-sm sm:text-base font-black rounded-full shadow-[0_0_0_2px_#090a14,0_6px_16px_rgba(0,0,0,0.85)] cursor-pointer hover:bg-white hover:text-black active:scale-95 transition-opacity duration-150 touch-manipulation select-none">
         ✕ 略過
       </button>
 
@@ -1285,7 +1323,7 @@
   </footer>
 
   <!-- PAGINATED LIST MODAL (LATEST CODES / DRAWN RECORDS / HALL OF FAME) -->
-  <div id="list-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3">
+  <div id="list-modal" class="hidden fixed inset-0 bg-black/85 z-[52] flex items-center justify-center p-3">
     <div
       class="w-full max-w-[440px] max-h-[86dvh] bg-[#121426] border-4 border-[#05d9e8] shadow-[0_0_25px_rgba(5,217,232,0.5)] flex flex-col">
       <!-- Modal Header -->
@@ -1333,7 +1371,7 @@
   </div>
 
   <!-- MY UPLOADED CODES INDEPENDENT MODAL (PREVENTS DIALOGUE BOX OVERLAP) -->
-  <div id="my-codes-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3">
+  <div id="my-codes-modal" class="hidden fixed inset-0 bg-black/85 z-[52] flex items-center justify-center p-3">
     <div
       class="w-full max-w-[440px] max-h-[82dvh] bg-[#121426] border-4 border-[#05d9e8] shadow-[0_0_25px_rgba(5,217,232,0.5)] flex flex-col">
       <!-- Modal Header -->
@@ -1420,6 +1458,7 @@
       collection,
       doc,
       getDocs,
+      getDocsFromServer,
       setDoc,
       deleteDoc,
       onSnapshot,
@@ -1453,11 +1492,12 @@
 
     /**
      * =========================================================================
-     * 2. AUDIO ENGINE (CUSTOM USER BGM .MOV + BOOSTED SFX)
+     * 2. AUDIO ENGINE (CUSTOM USER BGM .MOV + BOOSTED SFX WITH COMPRESSOR)
      * =========================================================================
      */
     const SoundFX = (() => {
       let ctx = null;
+      let sfxMaster = null;
       let sfxEnabled = true;
       let bgmEnabled = true;
       let bgmDucked = false;
@@ -1486,7 +1526,18 @@
       function ensureContext() {
         if (!ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) ctx = new AudioCtx();
+          if (AudioCtx) {
+            ctx = new AudioCtx();
+            // Gentle compressor so boosted SFX cut cleanly through BGM on iOS without clipping
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.setValueAtTime(-12, ctx.currentTime);
+            comp.knee.setValueAtTime(18, ctx.currentTime);
+            comp.ratio.setValueAtTime(6, ctx.currentTime);
+            comp.attack.setValueAtTime(0.003, ctx.currentTime);
+            comp.release.setValueAtTime(0.15, ctx.currentTime);
+            comp.connect(ctx.destination);
+            sfxMaster = comp;
+          }
         }
         if (ctx && ctx.state === 'suspended') {
           ctx.resume().catch(() => {});
@@ -1494,7 +1545,7 @@
         return ctx;
       }
 
-      function playTone(freq, type, duration, vol = 0.28, delay = 0) {
+      function playTone(freq, type, duration, vol = 0.44, delay = 0) {
         if (!sfxEnabled) return;
         const c = ensureContext();
         if (!c) return;
@@ -1506,7 +1557,7 @@
           gain.gain.setValueAtTime(vol, c.currentTime + delay);
           gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + duration);
           osc.connect(gain);
-          gain.connect(c.destination);
+          gain.connect(sfxMaster || c.destination);
           osc.start(c.currentTime + delay);
           osc.stop(c.currentTime + delay + duration);
         } catch (e) {}
@@ -1614,6 +1665,10 @@
         stopAllBgm();
       });
 
+      document.addEventListener('freeze', () => {
+        stopAllBgm();
+      });
+
       window.addEventListener('pageshow', () => {
         if (!document.hidden && bgmEnabled) {
           startCustomOrFallbackBgm();
@@ -1641,53 +1696,51 @@
         },
         toggleSfx() {
           sfxEnabled = !sfxEnabled;
-          if (sfxEnabled) playTone(660, 'square', 0.09, 0.26);
+          if (sfxEnabled) playTone(660, 'square', 0.09, 0.42);
           return sfxEnabled;
         },
         coinInsert() {
-          playTone(987.77, 'square', 0.09, 0.34, 0);
-          playTone(1318.51, 'square', 0.28, 0.36, 0.08);
+          playTone(987.77, 'square', 0.09, 0.52, 0);
+          playTone(1318.51, 'square', 0.28, 0.56, 0.08);
         },
         leverPull() {
-          playTone(220, 'sawtooth', 0.11, 0.34, 0);
-          playTone(150, 'sawtooth', 0.14, 0.34, 0.06);
+          playTone(220, 'sawtooth', 0.11, 0.52, 0);
+          playTone(150, 'sawtooth', 0.14, 0.52, 0.06);
         },
         reelTick(idx = 0) {
-          playTone(360 + idx * 45, 'triangle', 0.05, 0.22);
+          playTone(360 + idx * 45, 'triangle', 0.05, 0.36);
         },
         reelStop(idx = 0) {
-          playTone(540 + idx * 55, 'square', 0.09, 0.34);
+          playTone(540 + idx * 55, 'square', 0.09, 0.52);
         },
         win() {
           [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-            playTone(f, 'square', 0.16, 0.38, i * 0.07);
+            playTone(f, 'square', 0.16, 0.58, i * 0.07);
           });
         },
         confirmCopy() {
-          playTone(880, 'square', 0.09, 0.32, 0);
-          playTone(1174.66, 'square', 0.20, 0.34, 0.08);
+          playTone(880, 'square', 0.09, 0.50, 0);
+          playTone(1174.66, 'square', 0.20, 0.52, 0.08);
         },
         click() {
-          playTone(580, 'triangle', 0.05, 0.22);
+          playTone(580, 'triangle', 0.05, 0.34);
         }
       };
     })();
 
     /**
      * =========================================================================
-     * 3. POOL & USER STATE SERVICE (FIREBASE REALTIME + LOCALSTORAGE SYNC)
+     * 3. POOL & USER STATE SERVICE (FIREBASE REALTIME + AUTO-RECONNECT SYNC)
      * =========================================================================
      */
     const PoolService = (() => {
       const STORAGE_POOL = 'muse_300b_pool_v3';
       const STORAGE_USER = 'muse_300b_user_v3';
       const STORAGE_CLEAN_ONCE = 'muse_300b_clean_noblacklist_v5';
-      const STORAGE_DEV_LOCAL_CAL = 'muse_300b_dev2_cal_v4';
-      const STORAGE_DEV_CLOUD_CAL = 'muse_300b_dev2_cloud_v4';
       const COOLDOWN_MS = 10 * 60 * 1000;
       const DEV_CODE = 'XK6BD4';
 
-      // One-time cleanup of legacy cached test codes & old blacklist storage (no ongoing blacklist)
+      // One-time cleanup of legacy cached test codes & old blacklist storage (NO ongoing blacklist)
       const LEGACY_TEST_CODES = new Set([
         'GT89P9', 'AF42M1', 'J490XK', 'M92Q7Z', 'R74B3N',
         'C81V6T', 'H35D9W', 'L60Y2E', 'P53K8A', 'N8V5K1',
@@ -1695,7 +1748,7 @@
         '111111', '222222', 'AAAAAA', 'BBBBBB', 'CCCCCC', 'DDDDDD', 'GGGGGG', 'IIIIII'
       ]);
 
-      // Developer code XK6BD4 starts at 2/30 redeemed (28 remaining)
+      // Developer code XK6BD4 seeded ONLY when absent from database
       const SEED_CODES = [
         { code: 'XK6BD4', remaining: 28, createdAt: '2026-12-11T10:15:00Z', graduatedAt: null }
       ];
@@ -1703,15 +1756,23 @@
       let db = null;
       let auth = null;
       let colRef = null;
+      let unsubscribeSnap = null;
+      let resubscribeTimer = null;
       let cloudReady = false;
+      let cloudInitPromise = null;
+      let lastCloudInitError = '';
       let lastCloudWriteError = '';
       let onPoolChangedCallback = null;
-      const pendingUpserts = new Map();
+      const cloudCodesSet = new Set();
+      const pendingUpserts = new Map(); // code -> { item, ts }
+      const pendingDeletes = new Map(); // code -> ts (in-memory only, 8s TTL to avoid snapshot flicker)
 
       function runOneTimeLegacyCleanup() {
         try {
           if (localStorage.getItem(STORAGE_CLEAN_ONCE)) return;
           localStorage.removeItem('muse_300b_deleted_v2');
+          localStorage.removeItem('muse_300b_dev2_cal_v4');
+          localStorage.removeItem('muse_300b_dev2_cloud_v4');
           localStorage.removeItem(STORAGE_POOL);
           const rawUser = localStorage.getItem(STORAGE_USER);
           if (rawUser) {
@@ -1739,30 +1800,40 @@
       runOneTimeLegacyCleanup();
 
       function mergeCloudWithPending(cloudList) {
+        const now = Date.now();
+        cloudCodesSet.clear();
+
+        for (const [delCode, delTs] of pendingDeletes.entries()) {
+          if (now - delTs > 8000) {
+            pendingDeletes.delete(delCode);
+          }
+        }
+
         const mergedMap = new Map();
 
         cloudList.forEach((item) => {
-          if (!item || !item.code || item.deleted) {
-            return;
-          }
+          if (!item || !item.code || item.deleted) return;
+          if (pendingDeletes.has(item.code)) return;
+          cloudCodesSet.add(item.code);
           mergedMap.set(item.code, item);
-          if (pendingUpserts.has(item.code)) {
+          const pending = pendingUpserts.get(item.code);
+          if (pending && item.remaining === pending.item.remaining) {
             pendingUpserts.delete(item.code);
+          } else if (pending && now - pending.ts < 8000) {
+            mergedMap.set(item.code, pending.item);
           }
         });
 
-        const now = Date.now();
         for (const [code, entry] of pendingUpserts.entries()) {
-          if (now - entry.ts > 20000) {
+          if (now - entry.ts > 60000) {
             pendingUpserts.delete(code);
-          } else if (!mergedMap.has(code)) {
+          } else if (!mergedMap.has(code) && !pendingDeletes.has(code)) {
             mergedMap.set(code, entry.item);
           }
         }
 
         const mergedList = Array.from(mergedMap.values());
 
-        // Prune myCodes that were removed from cloud so stale codes don't linger
         try {
           const user = loadUser();
           const filteredMyCodes = user.myCodes.filter(
@@ -1780,19 +1851,75 @@
         return mergedList;
       }
 
+      function applyCloudSnapshot(snap) {
+        const rawCloudList = [];
+        snap.forEach((d) => {
+          const data = d.data();
+          const docCode = (data && data.code) || d.id;
+          if (data.deleted) return;
+          rawCloudList.push({ ...data, code: docCode });
+        });
+
+        const cloudList = mergeCloudWithPending(rawCloudList);
+
+        if (!cloudList.some((c) => c.code === DEV_CODE)) {
+          const devSeed = JSON.parse(JSON.stringify(SEED_CODES[0]));
+          cloudList.push(devSeed);
+          if (colRef) {
+            setDoc(doc(colRef, DEV_CODE), { ...devSeed, deleted: false }).catch(() => {});
+          }
+        }
+
+        saveLocalPool(cloudList);
+        cloudReady = true;
+        lastCloudInitError = '';
+        if (onPoolChangedCallback) onPoolChangedCallback(cloudList);
+      }
+
+      function attachRealtimeListener() {
+        if (!colRef) return;
+        if (unsubscribeSnap) {
+          try { unsubscribeSnap(); } catch (e) {}
+          unsubscribeSnap = null;
+        }
+        unsubscribeSnap = onSnapshot(
+          colRef,
+          (snap) => {
+            applyCloudSnapshot(snap);
+          },
+          (err) => {
+            lastCloudInitError = (err && (err.code || err.message)) || 'snapshot-error';
+            console.warn('Firestore snapshot interrupted, scheduling reconnect:', err);
+            if (unsubscribeSnap) {
+              try { unsubscribeSnap(); } catch (e) {}
+              unsubscribeSnap = null;
+            }
+            if (!resubscribeTimer) {
+              resubscribeTimer = setTimeout(() => {
+                resubscribeTimer = null;
+                if (colRef && !document.hidden) {
+                  attachRealtimeListener();
+                  syncCloudNow();
+                }
+              }, 3500);
+            }
+          }
+        );
+      }
+
       async function syncCloudNow() {
-        if (!cloudReady || !colRef) return;
+        if (!colRef) return;
         try {
-          const snap = await getDocs(colRef);
-          const rawList = [];
-          snap.forEach((d) => {
-            const data = d.data();
-            const docCode = (data && data.code) || d.id;
-            rawList.push({ ...data, code: docCode });
-          });
-          const merged = mergeCloudWithPending(rawList);
-          saveLocalPool(merged);
-          if (onPoolChangedCallback) onPoolChangedCallback(merged);
+          let snap;
+          try {
+            snap = await getDocsFromServer(colRef);
+          } catch (serverErr) {
+            snap = await getDocs(colRef);
+          }
+          applyCloudSnapshot(snap);
+          if (!unsubscribeSnap) {
+            attachRealtimeListener();
+          }
         } catch (e) {
           console.warn('Manual cloud sync skipped:', e);
         }
@@ -1804,25 +1931,13 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
-              let changed = false;
               const cleaned = parsed.filter((c) => Boolean(c && c.code));
-              if (cleaned.length !== parsed.length) changed = true;
-              if (!localStorage.getItem(STORAGE_DEV_LOCAL_CAL)) {
-                const dev = cleaned.find((c) => c.code === DEV_CODE);
-                if (dev && dev.remaining !== 28) {
-                  dev.remaining = 28;
-                  dev.graduatedAt = null;
-                  changed = true;
-                }
-                localStorage.setItem(STORAGE_DEV_LOCAL_CAL, '1');
-              }
-              if (changed) saveLocalPool(cleaned);
+              if (cleaned.length !== parsed.length) saveLocalPool(cleaned);
               return cleaned;
             }
           }
         } catch (e) {}
         localStorage.setItem(STORAGE_POOL, JSON.stringify(SEED_CODES));
-        localStorage.setItem(STORAGE_DEV_LOCAL_CAL, '1');
         return JSON.parse(JSON.stringify(SEED_CODES));
       }
 
@@ -1868,90 +1983,65 @@
 
       async function initCloud(onPoolUpdate) {
         onPoolChangedCallback = onPoolUpdate;
-        if (!isFirebaseConfigured) return false;
-        let unsubscribeSnap = null;
-        try {
-          const app = initializeApp(USER_FIREBASE_CONFIG);
-          auth = getAuth(app);
-          try {
-            db = initializeFirestore(app, {
-              experimentalAutoDetectLongPolling: true
-            });
-          } catch (fsErr) {
-            db = getFirestore(app);
-          }
-
-          await Promise.race([
-            signInAnonymously(auth),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('Auth timeout')), 6000))
-          ]);
-
-          colRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes');
-
-          const initialSnap = await Promise.race([
-            getDocs(colRef),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore reachability timeout')), 8000))
-          ]);
-
-          if (initialSnap.empty) {
-            for (const item of SEED_CODES) {
-              await setDoc(doc(colRef, item.code), { ...item, deleted: false });
-            }
-            localStorage.setItem(STORAGE_DEV_CLOUD_CAL, '1');
-          }
-
-          unsubscribeSnap = onSnapshot(
-            colRef,
-            async (snap) => {
-              const rawCloudList = [];
-              snap.forEach((d) => {
-                const data = d.data();
-                const docCode = (data && data.code) || d.id;
-                if (data.deleted) return;
-                rawCloudList.push({ ...data, code: docCode });
-              });
-
-              const cloudList = mergeCloudWithPending(rawCloudList);
-
-              if (!localStorage.getItem(STORAGE_DEV_CLOUD_CAL)) {
-                localStorage.setItem(STORAGE_DEV_CLOUD_CAL, '1');
-                const devCloud = cloudList.find((c) => c.code === DEV_CODE);
-                if (devCloud && devCloud.remaining !== 28) {
-                  devCloud.remaining = 28;
-                  devCloud.graduatedAt = null;
-                  setDoc(doc(colRef, DEV_CODE), { remaining: 28, graduatedAt: null }, { merge: true }).catch(() => {});
-                }
-              }
-
-              if (!cloudList.some((c) => c.code === DEV_CODE)) {
-                const devSeed = JSON.parse(JSON.stringify(SEED_CODES[0]));
-                cloudList.push(devSeed);
-                setDoc(doc(colRef, DEV_CODE), { ...devSeed, deleted: false }).catch(() => {});
-              }
-
-              saveLocalPool(cloudList);
-              cloudReady = true;
-              if (onPoolChangedCallback) onPoolChangedCallback(cloudList);
-            },
-            () => {
-              if (unsubscribeSnap) unsubscribeSnap();
-              cloudReady = false;
-              if (onPoolChangedCallback) onPoolChangedCallback(loadLocalPool());
-            }
-          );
-
-          cloudReady = true;
-          return true;
-        } catch (err) {
-          if (unsubscribeSnap) unsubscribeSnap();
-          if (db) {
-            terminate(db).catch(() => {});
-            db = null;
-          }
-          colRef = null;
-          cloudReady = false;
+        if (!isFirebaseConfigured) {
+          lastCloudInitError = '未設定 Firebase 金鑰';
           return false;
         }
+        cloudInitPromise = (async () => {
+          try {
+            const app = initializeApp(USER_FIREBASE_CONFIG);
+            auth = getAuth(app);
+            try {
+              db = initializeFirestore(app, {
+                experimentalAutoDetectLongPolling: true
+              });
+            } catch (fsErr) {
+              db = getFirestore(app);
+            }
+
+            if (!auth.currentUser) {
+              await Promise.race([
+                signInAnonymously(auth),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('auth-timeout')), 8000))
+              ]);
+            }
+
+            colRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes');
+
+            const initialSnap = await Promise.race([
+              getDocs(colRef),
+              new Promise((_, reject) => setTimeout(() => reject(new Error('firestore-timeout')), 9000))
+            ]);
+
+            if (initialSnap.empty) {
+              for (const item of SEED_CODES) {
+                await setDoc(doc(colRef, item.code), { ...item, deleted: false });
+              }
+            } else {
+              applyCloudSnapshot(initialSnap);
+            }
+
+            cloudReady = true;
+            lastCloudInitError = '';
+            attachRealtimeListener();
+            return true;
+          } catch (err) {
+            lastCloudInitError = (err && (err.code || err.message)) || 'cloud-init-failed';
+            console.warn('Firebase init fallback to LOCAL:', err);
+            if (unsubscribeSnap) {
+              try { unsubscribeSnap(); } catch (e) {}
+              unsubscribeSnap = null;
+            }
+            if (db) {
+              terminate(db).catch(() => {});
+              db = null;
+            }
+            colRef = null;
+            cloudReady = false;
+            return false;
+          }
+        })();
+        return cloudInitPromise;
       }
 
       return {
@@ -1961,6 +2051,9 @@
         syncCloudNow,
         isCloudConnected() {
           return cloudReady;
+        },
+        getLastCloudInitError() {
+          return lastCloudInitError;
         },
         getLastCloudWriteError() {
           return lastCloudWriteError;
@@ -1974,12 +2067,14 @@
         saveUser,
         async insertCode(code, remaining) {
           lastCloudWriteError = '';
+          pendingDeletes.delete(code);
           const pool = loadLocalPool();
           const nowIso = new Date().toISOString();
 
           const existing = pool.find((item) => item.code === code);
-          if (existing) {
-            return { duplicate: true, item: existing, cloudWritePromise: Promise.resolve(null) };
+          const isConfirmedDuplicate = existing && (!cloudReady || cloudCodesSet.has(code));
+          if (isConfirmedDuplicate) {
+            return { duplicate: true, item: existing, cloudWritePromise: Promise.resolve({ ok: true }) };
           }
 
           const newItem = {
@@ -1989,20 +2084,32 @@
             graduatedAt: remaining <= 0 ? nowIso : null
           };
 
-          pool.unshift(newItem);
-          saveLocalPool(pool);
+          const filteredPool = pool.filter((item) => item.code !== code);
+          filteredPool.unshift(newItem);
+          saveLocalPool(filteredPool);
+          pendingUpserts.set(code, { item: newItem, ts: Date.now() });
 
-          let cloudWritePromise = Promise.resolve(null);
-          if (cloudReady && db) {
-            pendingUpserts.set(code, { item: newItem, ts: Date.now() });
-            const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
-            cloudWritePromise = setDoc(docRef, { ...newItem, deleted: false }, { merge: true }).catch((e) => {
+          // Write to Firestore in the background (waiting for initCloud if user tapped within first 1-2s)
+          const cloudWritePromise = (async () => {
+            if (!cloudReady && cloudInitPromise) {
+              await cloudInitPromise;
+            }
+            if (!cloudReady || !db) {
+              lastCloudWriteError = lastCloudInitError || 'offline-local';
+              return { ok: false, error: lastCloudWriteError };
+            }
+            try {
+              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
+              await setDoc(docRef, { ...newItem, deleted: false }, { merge: true });
+              cloudCodesSet.add(code);
+              return { ok: true };
+            } catch (e) {
               const errCode = (e && (e.code || e.message)) || 'unknown';
               lastCloudWriteError = errCode;
               console.warn('Cloud insert sync error:', e);
-              return { error: errCode };
-            });
-          }
+              return { ok: false, error: errCode };
+            }
+          })();
 
           return { duplicate: false, item: newItem, cloudWritePromise };
         },
@@ -2017,10 +2124,14 @@
           if (idx !== -1) {
             pool[idx].remaining = clamped;
             pool[idx].graduatedAt = nextGrad;
-            updatedObj = pool[idx];
+            updatedObj = { ...pool[idx] };
             saveLocalPool(pool);
+            pendingUpserts.set(code, { item: updatedObj, ts: Date.now() });
           }
 
+          if (!cloudReady && cloudInitPromise) {
+            await cloudInitPromise;
+          }
           if (cloudReady && db) {
             try {
               const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
@@ -2041,6 +2152,9 @@
           if (!normalizedCode || !loadUser().myCodes.includes(normalizedCode)) return;
 
           pendingUpserts.delete(normalizedCode);
+          pendingDeletes.set(normalizedCode, Date.now());
+          cloudCodesSet.delete(normalizedCode);
+
           const nextPool = loadLocalPool().filter((item) => item.code !== normalizedCode);
           saveLocalPool(nextPool);
 
@@ -2051,6 +2165,9 @@
           }
           saveUser(user);
 
+          if (!cloudReady && cloudInitPromise) {
+            await cloudInitPromise;
+          }
           if (cloudReady && db) {
             try {
               const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', normalizedCode);
@@ -2070,6 +2187,9 @@
           const idx = pool.findIndex((item) => item.code === code);
           let updatedItem = null;
 
+          if (!cloudReady && cloudInitPromise) {
+            await cloudInitPromise;
+          }
           if (cloudReady && db) {
             try {
               const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
@@ -2094,10 +2214,11 @@
               if (nextRem === 0 && !pool[idx].graduatedAt) {
                 pool[idx].graduatedAt = new Date().toISOString();
               }
-              updatedItem = pool[idx];
+              updatedItem = { ...pool[idx] };
             } else {
               pool[idx] = updatedItem;
             }
+            pendingUpserts.set(code, { item: updatedItem, ts: Date.now() });
             saveLocalPool(pool);
           }
 
@@ -2141,6 +2262,7 @@
     const elHeaderCdTimer = document.getElementById('header-cd-timer');
     const elBtnSkipCoin = document.getElementById('btn-skip-coin');
     const elBtnOpenCoin = document.getElementById('btn-open-coin');
+    const elCoinBubble = document.getElementById('coin-speech-bubble');
     const elCabinet = document.getElementById('arcade-cabinet');
     const elTotalLed = document.getElementById('total-codes-led');
     const elGradMarquee = document.getElementById('graduated-marquee');
@@ -2267,10 +2389,10 @@
 
       if (PoolService.isCloudConnected()) {
         elCloudBadge.textContent = 'LIVE';
-        elCloudBadge.className = 'px-1.5 py-0.5 bg-[#06291a] border border-[#00ff88] text-[#00ff88] text-[10px] sm:text-xs font-bold';
+        elCloudBadge.className = 'px-1.5 py-0.5 bg-[#06291a] border border-[#00ff88] text-[#00ff88] text-[10px] sm:text-xs font-bold cursor-pointer';
       } else {
         elCloudBadge.textContent = 'LOCAL';
-        elCloudBadge.className = 'px-1.5 py-0.5 bg-[#101324] border border-[#334155] text-[#94a3b8] text-[10px] sm:text-xs';
+        elCloudBadge.className = 'px-1.5 py-0.5 bg-[#101324] border border-[#334155] text-[#94a3b8] text-[10px] sm:text-xs cursor-pointer';
       }
 
       // 1. Active vs Graduated codes
@@ -2279,15 +2401,19 @@
 
       elTotalLed.textContent = String(activeCodes.length).padStart(6, '0');
 
-      // 2. 300億邀滿榜 Marquee
-      if (graduatedCodes.length === 0) {
-        elGradMarquee.textContent = '尚無滿 30 次代碼，快來互助衝榜！';
-      } else {
-        const shuffled = [...graduatedCodes].sort(() => Math.random() - 0.5);
-        elGradMarquee.textContent = shuffled.map((g) => `${g.code} (30/30)`).join('   ★   ');
+      // 2. 300億邀滿榜 Marquee (Only update DOM when graduated list changes so scroll never jumps)
+      const gradKey = graduatedCodes.map((g) => g.code).sort().join(',');
+      if (elGradMarquee.dataset.gradKey !== gradKey) {
+        elGradMarquee.dataset.gradKey = gradKey;
+        if (graduatedCodes.length === 0) {
+          elGradMarquee.textContent = '尚無滿 30 次代碼，快來互助衝榜！';
+        } else {
+          const shuffled = [...graduatedCodes].sort(() => Math.random() - 0.5);
+          elGradMarquee.textContent = shuffled.map((g) => `${g.code} (30/30)`).join('   ★   ');
+        }
       }
 
-      // 3. User's Own Code Status & Dropdown
+      // 3. User's Own Code Status & Modal List
       const myCodes = state.user.myCodes;
       if (myCodes.length === 0) {
         elActiveUserCode.textContent = '尚未投幣';
@@ -2347,7 +2473,7 @@
         });
       }
 
-      // 4. Latest Codes Preview Card (Clean outer preview: NO pencil icon here)
+      // 4. Latest Codes Preview Card (Clean outer preview)
       const sortedLatest = [...activeCodes].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
       const latestLimit = getDynamicCardRowLimit(elCardLatest);
       elCardLatest.innerHTML = '';
@@ -2601,7 +2727,7 @@
 
     /**
      * =========================================================================
-     * 6. COIN OVERLAY, LEVER BUBBLE & SELF-EDIT / DELETE OWN CODES
+     * 6. COIN OVERLAY, FLOATING BUBBLES (LEVER & COIN SLOT) & OWN CODE MANAGER
      * =========================================================================
      */
     function buildRemainingGrid() {
@@ -2656,13 +2782,38 @@
       elCoinRemDisplay.textContent = String(clamped);
     }
 
+    function hideAllSpeechBubbles() {
+      if (elLeverBubble) elLeverBubble.classList.add('hidden');
+      if (elCoinBubble) elCoinBubble.classList.add('hidden');
+    }
+
+    let hintBubbleTimer = null;
+    function flashHintSpeechBubbles() {
+      if (
+        !elCoinOverlay.classList.contains('hidden') ||
+        state.isSpinning ||
+        state.pendingDrawnCode ||
+        state.pendingConfirmCode
+      ) {
+        hideAllSpeechBubbles();
+        return;
+      }
+      if (elLeverBubble) elLeverBubble.classList.remove('hidden');
+      if (elCoinBubble) elCoinBubble.classList.remove('hidden');
+
+      if (hintBubbleTimer) clearTimeout(hintBubbleTimer);
+      hintBubbleTimer = setTimeout(() => {
+        hideAllSpeechBubbles();
+      }, 3800);
+    }
+
     function openCoinOverlay() {
       SoundFX.click();
       isInsertingCoinLock = false;
       state.pendingDrawnCode = null;
       state.pendingConfirmCode = null;
       state.pendingConfirmSource = null;
-      if (elLeverBubble) elLeverBubble.classList.add('hidden');
+      hideAllSpeechBubbles();
       setCoinRemaining(30);
       elGiantCoin.style.transition = 'none';
       elGiantCoin.style.transform = '';
@@ -2670,6 +2821,8 @@
       elGiantCoin.classList.remove('shake-error');
       elBtnInsertCoin.style.opacity = '1';
       elBtnInsertCoin.style.pointerEvents = 'auto';
+      elBtnSkipCoin.style.opacity = '1';
+      elBtnSkipCoin.style.pointerEvents = 'auto';
       elBtnOpenCoin.classList.remove('receiving-coin');
       elCoinOverlay.classList.remove('hidden');
       elBtnSkipCoin.classList.remove('hidden');
@@ -2689,29 +2842,14 @@
       elGiantCoin.classList.remove('shake-error');
       elBtnInsertCoin.style.opacity = '1';
       elBtnInsertCoin.style.pointerEvents = 'auto';
+      elBtnSkipCoin.style.opacity = '1';
+      elBtnSkipCoin.style.pointerEvents = 'auto';
       elBtnOpenCoin.classList.remove('receiving-coin');
       elCoinOverlay.classList.add('hidden');
       elBtnSkipCoin.classList.add('hidden');
       elRemPopover.classList.add('hidden');
       showCurrentIdleDialogue();
-      flashLeverSpeechBubble();
-    }
-
-    function flashLeverSpeechBubble() {
-      if (!elLeverBubble) return;
-      if (
-        !elCoinOverlay.classList.contains('hidden') ||
-        state.isSpinning ||
-        state.pendingDrawnCode ||
-        state.pendingConfirmCode
-      ) {
-        elLeverBubble.classList.add('hidden');
-        return;
-      }
-      elLeverBubble.classList.remove('hidden');
-      setTimeout(() => {
-        if (elLeverBubble) elLeverBubble.classList.add('hidden');
-      }, 3800);
+      flashHintSpeechBubbles();
     }
 
     let isInsertingCoinLock = false;
@@ -2744,6 +2882,7 @@
           elCoinInput.blur();
         }
 
+        // Instant optimistic write + background Firestore sync (0ms animation delay)
         const res = await PoolService.insertCode(raw, state.coinRemainingInput);
 
         if (!state.user.myCodes.includes(raw)) {
@@ -2754,6 +2893,8 @@
 
         elBtnInsertCoin.style.opacity = '0';
         elBtnInsertCoin.style.pointerEvents = 'none';
+        elBtnSkipCoin.style.opacity = '0';
+        elBtnSkipCoin.style.pointerEvents = 'none';
         elBtnOpenCoin.classList.add('receiving-coin');
 
         const coinRect = elGiantCoin.getBoundingClientRect();
@@ -2773,7 +2914,31 @@
           elGiantCoin.style.opacity = '0';
         }, 520);
 
-        setTimeout(async () => {
+        let cloudSettledResult = null;
+        if (res.cloudWritePromise) {
+          res.cloudWritePromise.then((outcome) => {
+            cloudSettledResult = outcome;
+            renderAll();
+            if (!elListModal.classList.contains('hidden')) {
+              renderModalContent();
+            }
+            if (!isInsertingCoinLock && !state.isSpinning && !state.pendingDrawnCode && !state.pendingConfirmCode) {
+              if (outcome && !outcome.ok) {
+                setDialogue(`已記錄【${raw}】，但雲端同步失敗（${outcome.error}），請點左上狀態確認！`, {
+                  expr: 'wow',
+                  showNextArrow: true
+                });
+              } else if (!res.duplicate) {
+                setDialogue(`投幣成功！代碼【${raw}】已同步至雲端互助池，快拉下拉桿抽一組夥伴代碼吧！`, {
+                  expr: 'star',
+                  showNextArrow: true
+                });
+              }
+            }
+          });
+        }
+
+        setTimeout(() => {
           elBtnOpenCoin.classList.remove('receiving-coin');
           elCoinOverlay.classList.add('hidden');
           elBtnSkipCoin.classList.add('hidden');
@@ -2782,33 +2947,35 @@
           elGiantCoin.style.opacity = '1';
           elBtnInsertCoin.style.opacity = '1';
           elBtnInsertCoin.style.pointerEvents = 'auto';
+          elBtnSkipCoin.style.opacity = '1';
+          elBtnSkipCoin.style.pointerEvents = 'auto';
           elCoinInput.value = '';
           setCoinRemaining(30);
           isInsertingCoinLock = false;
           renderAll();
 
-          if (res.cloudWritePromise) {
-            await res.cloudWritePromise;
-          }
-
-          const writeErr = PoolService.getLastCloudWriteError();
           if (res.duplicate) {
             setDialogue(`代碼【${raw}】已在池中不重複新增，已幫您切換顯示它的兌換進度！`, {
               expr: 'wink',
               showNextArrow: true
             });
-          } else if (writeErr) {
-            setDialogue(`已記錄【${raw}】，但雲端寫入失敗（${writeErr}）！`, {
+          } else if (cloudSettledResult && !cloudSettledResult.ok) {
+            setDialogue(`已記錄【${raw}】，但雲端同步失敗（${cloudSettledResult.error}），請點左上狀態確認！`, {
               expr: 'wow',
               showNextArrow: true
             });
-          } else {
+          } else if (cloudSettledResult && cloudSettledResult.ok) {
             setDialogue(`投幣成功！代碼【${raw}】已同步至雲端互助池，快拉下拉桿抽一組夥伴代碼吧！`, {
               expr: 'star',
               showNextArrow: true
             });
+          } else {
+            setDialogue(`投幣成功！代碼【${raw}】正在同步至雲端互助池，快拉下拉桿抽一組夥伴代碼吧！`, {
+              expr: 'star',
+              showNextArrow: true
+            });
           }
-          flashLeverSpeechBubble();
+          flashHintSpeechBubbles();
         }, 840);
       } catch (err) {
         console.error('Insert coin error:', err);
@@ -2848,7 +3015,6 @@
       const prevItem = state.pool.find((c) => c.code === code);
       const wasGraduated = prevItem ? prevItem.remaining <= 0 : false;
 
-      // Immediately hide the edit modal first so it never stays open
       closeEditRemainingModal();
       SoundFX.confirmCopy();
 
@@ -2949,7 +3115,7 @@
 
       state.isSpinning = true;
       SoundFX.duckBgm(true);
-      if (elLeverBubble) elLeverBubble.classList.add('hidden');
+      hideAllSpeechBubbles();
       elLever.classList.add('pulled');
       elCabinet.classList.remove('celebrating');
       SoundFX.leverPull();
@@ -3035,6 +3201,7 @@
 
       renderModalContent();
       elListModal.classList.remove('hidden');
+      PoolService.syncCloudNow();
     }
 
     function closeModal() {
@@ -3126,7 +3293,6 @@
             </button>
           `;
         } else {
-          // Hall of Fame (300億邀滿榜): Only user's own uploaded codes show edit/delete controls
           const isMine = state.user.myCodes.includes(item.code);
           const isArmedDel = state.armedDeleteCode === item.code;
           row.innerHTML = `
@@ -3171,17 +3337,42 @@
       document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
     });
 
-    elBtnSkipCoin.addEventListener('pointerdown', (e) => {
+    // Skip button near coin upper-right (click-only so iOS doesn't pass touch through to elements underneath)
+    elBtnSkipCoin.addEventListener('click', (e) => {
       e.preventDefault();
+      e.stopPropagation();
       SoundFX.click();
       closeCoinOverlay();
     });
-    elBtnSkipCoin.addEventListener('click', (e) => {
-      e.preventDefault();
-      closeCoinOverlay();
+
+    // Click LIVE/LOCAL status badge for manual cloud sync & instant diagnostics
+    elCloudBadge.addEventListener('click', async () => {
+      SoundFX.click();
+      if (PoolService.isCloudConnected()) {
+        await PoolService.syncCloudNow();
+        renderAll();
+        const activeCount = state.pool.filter((c) => c.remaining > 0).length;
+        setDialogue(`雲端即時連線正常（LIVE），已重新向伺服器同步，目前池中共有 ${activeCount} 組邀請碼！`, {
+          expr: 'happy',
+          showNextArrow: true
+        });
+      } else {
+        const err = PoolService.getLastCloudInitError() || '無法連線至 Firebase';
+        setDialogue(`目前為本機離線模式（LOCAL），原因：${err}。`, {
+          expr: 'think',
+          showNextArrow: true
+        });
+      }
     });
 
+    // Coin Slot & Floating "輸入兌換碼" Speech Bubble Click
     elBtnOpenCoin.addEventListener('click', openCoinOverlay);
+    if (elCoinBubble) {
+      elCoinBubble.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openCoinOverlay();
+      });
+    }
 
     elCoinInput.addEventListener('input', () => {
       elCoinInput.value = elCoinInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -3211,10 +3402,10 @@
       }
     });
 
-    // Click empty dark backdrop area on Screen 1 (Giant Coin Overlay) to dismiss keyboard/popover only (must click '✕ 略過' to skip)
+    // Tap empty dark backdrop on Screen 1 ONLY dismisses mobile keyboard & popover (never skips)
     elCoinOverlay.addEventListener('click', (e) => {
       if (isInsertingCoinLock) return;
-      if (e.target.closest('#coin-stage-inner')) return;
+      if (e.target.closest('#giant-coin, #btn-insert-coin, #btn-skip-coin')) return;
       if (!elRemPopover.classList.contains('hidden')) {
         elRemPopover.classList.add('hidden');
       }
@@ -3246,6 +3437,7 @@
       state.armedDeleteCode = null;
       renderAll();
       elMyCodesModal.classList.remove('hidden');
+      PoolService.syncCloudNow();
     }
 
     function closeMyCodesModal() {
@@ -3442,14 +3634,14 @@
     }, 1000);
 
     setInterval(() => {
-      flashLeverSpeechBubble();
+      flashHintSpeechBubbles();
     }, 7500);
 
     window.addEventListener('resize', () => {
       renderAll();
     });
 
-    // Re-sync Firestore whenever switching back to the browser tab or app on mobile
+    // Re-sync Firestore whenever switching back to the browser tab/app or periodically while open
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
         PoolService.syncCloudNow();
@@ -3458,6 +3650,17 @@
     window.addEventListener('pageshow', () => {
       PoolService.syncCloudNow();
     });
+    window.addEventListener('focus', () => {
+      PoolService.syncCloudNow();
+    });
+    window.addEventListener('online', () => {
+      PoolService.syncCloudNow();
+    });
+    setInterval(() => {
+      if (!document.hidden && PoolService.isCloudConnected()) {
+        PoolService.syncCloudNow();
+      }
+    }, 8000);
 
     // Boot Application
     async function init() {
