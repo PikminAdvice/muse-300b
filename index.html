@@ -503,7 +503,7 @@
       border-radius: 3px;
     }
 
-    /* 6-Reel Slot Window */
+    /* 6-Reel Slot Window (Compact Height so Top Elements Sit Cleanly Below Signboard) */
     .reel-frame {
       background: #070812;
       border: 3px solid var(--neon-cyan);
@@ -536,7 +536,7 @@
       color: var(--neon-magenta);
     }
 
-    /* Right-Side Seamless L-Shaped Chrome Lever */
+    /* Right-Side Seamless L-Shaped Chrome Lever (No separate colored block underneath) */
     .cabinet-lever-mount {
       position: absolute;
       right: -36px;
@@ -555,6 +555,7 @@
         width: 50px;
       }
     }
+    /* Horizontal Chrome Arm Extending Out From Cabinet Side to Form an 'L' */
     .lever-l-horizontal {
       position: absolute;
       left: 0;
@@ -568,6 +569,7 @@
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
       cursor: pointer;
     }
+    /* Vertical Chrome Shaft Rising From the Horizontal Arm's Elbow */
     .lever-track {
       position: absolute;
       left: 12px;
@@ -582,6 +584,7 @@
       transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
       cursor: pointer;
     }
+    /* Smooth Chrome Elbow Cover So L-Joint Looks Like One Solid Metal Piece */
     .lever-l-elbow {
       position: absolute;
       left: 3px;
@@ -1068,7 +1071,7 @@
         </button>
       </div>
 
-      <!-- 4. 6-REEL SLOT MACHINE WINDOW -->
+      <!-- 4. 6-REEL SLOT MACHINE WINDOW (SHORTENED HEIGHT FOR CLEAN UPPER CLEARANCE) -->
       <div class="reel-frame shrink-0">
         <div class="grid grid-cols-6 gap-1 sm:gap-1.5 h-full" id="reels-container">
           <div class="reel-cell" id="reel-0">X</div>
@@ -1100,7 +1103,7 @@
 
       <!-- 6. TWO SIDE-BY-SIDE COMPACT PREVIEW CARDS (最新兌換碼 & 抽出記錄) -->
       <div class="grid grid-cols-2 gap-2.5 flex-1 min-h-[116px] max-h-[250px] pt-0.5">
-        <!-- Left Card: 最新兌換碼 -->
+        <!-- Left Card: 最新兌換碼 (Clean preview without pencil icon) -->
         <div class="flex flex-col min-h-0">
           <div class="text-center text-sm sm:text-base font-bold text-[#05d9e8] mb-0.5 shrink-0">
             最新兌換碼
@@ -1139,7 +1142,7 @@
     </div>
   </main>
 
-  <!-- SCREEN 1: GIANT COIN INPUT OVERLAY (TAP EMPTY BACKDROP TO DISMISS KEYBOARD ONLY) -->
+  <!-- SCREEN 1: GIANT COIN INPUT OVERLAY (TAP EMPTY BACKDROP TO HIDE KEYBOARD ONLY; MUST CLICK '✕ 略過' TO SKIP) -->
   <div id="coin-overlay"
     class="coin-overlay-backdrop fixed inset-0 flex flex-col items-center justify-center pt-10 pb-[128px] px-4">
     <div id="coin-stage-inner" class="relative flex flex-col items-center">
@@ -1679,16 +1682,18 @@
     const PoolService = (() => {
       const STORAGE_POOL = 'muse_300b_pool_v3';
       const STORAGE_USER = 'muse_300b_user_v3';
-      const STORAGE_DELETED = 'muse_300b_deleted_v2';
+      const STORAGE_CLEAN_ONCE = 'muse_300b_clean_noblacklist_v5';
       const STORAGE_DEV_LOCAL_CAL = 'muse_300b_dev2_cal_v4';
       const STORAGE_DEV_CLOUD_CAL = 'muse_300b_dev2_cloud_v4';
       const COOLDOWN_MS = 10 * 60 * 1000;
       const DEV_CODE = 'XK6BD4';
 
-      const FAKE_SEED_SET = new Set([
+      // One-time cleanup of legacy cached test codes & old blacklist storage (no ongoing blacklist)
+      const LEGACY_TEST_CODES = new Set([
         'GT89P9', 'AF42M1', 'J490XK', 'M92Q7Z', 'R74B3N',
         'C81V6T', 'H35D9W', 'L60Y2E', 'P53K8A', 'N8V5K1',
-        'W2C7L4', 'B61S9M', 'E94T3U', 'Z17H5J', 'XH580A', 'TW300B'
+        'W2C7L4', 'B61S9M', 'E94T3U', 'Z17H5J', 'XH580A', 'TW300B',
+        '111111', '222222', 'AAAAAA', 'BBBBBB', 'CCCCCC', 'DDDDDD', 'GGGGGG', 'IIIIII'
       ]);
 
       // Developer code XK6BD4 starts at 2/30 redeemed (28 remaining)
@@ -1703,69 +1708,43 @@
       let lastCloudWriteError = '';
       let onPoolChangedCallback = null;
       const pendingUpserts = new Map();
-      const TOMBSTONE_TTL_MS = 12000;
 
-      function getDeletedMap() {
+      function runOneTimeLegacyCleanup() {
         try {
-          const raw = localStorage.getItem(STORAGE_DELETED);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              localStorage.removeItem(STORAGE_DELETED);
-              return {};
-            }
-            if (parsed && typeof parsed === 'object') {
-              const now = Date.now();
-              const active = {};
-              let pruned = false;
-              Object.keys(parsed).forEach((k) => {
-                if (now - Number(parsed[k] || 0) < TOMBSTONE_TTL_MS) {
-                  active[k] = Number(parsed[k]);
-                } else {
-                  pruned = true;
-                }
-              });
-              if (pruned) {
-                localStorage.setItem(STORAGE_DELETED, JSON.stringify(active));
-              }
-              return active;
-            }
+          if (localStorage.getItem(STORAGE_CLEAN_ONCE)) return;
+          localStorage.removeItem('muse_300b_deleted_v2');
+          localStorage.removeItem(STORAGE_POOL);
+          const rawUser = localStorage.getItem(STORAGE_USER);
+          if (rawUser) {
+            const parsed = JSON.parse(rawUser);
+            const cleanMy = (Array.isArray(parsed.myCodes) ? parsed.myCodes : []).filter(
+              (c) => c && !LEGACY_TEST_CODES.has(c)
+            );
+            const cleanDrawn = (Array.isArray(parsed.drawnRecords) ? parsed.drawnRecords : []).filter(
+              (r) => r && r.code && !LEGACY_TEST_CODES.has(r.code)
+            );
+            localStorage.setItem(
+              STORAGE_USER,
+              JSON.stringify({
+                myCodes: cleanMy,
+                activeMyCode: cleanMy.includes(parsed.activeMyCode) ? parsed.activeMyCode : (cleanMy[0] || ''),
+                drawnRecords: cleanDrawn,
+                cooldownUntil: typeof parsed.cooldownUntil === 'number' ? parsed.cooldownUntil : 0
+              })
+            );
           }
-        } catch (e) {}
-        return {};
-      }
-
-      function getDeletedSet() {
-        return new Set(Object.keys(getDeletedMap()));
-      }
-
-      function markDeleted(code, isDeleted) {
-        try {
-          const map = getDeletedMap();
-          if (isDeleted) {
-            map[code] = Date.now();
-          } else {
-            delete map[code];
-          }
-          localStorage.setItem(STORAGE_DELETED, JSON.stringify(map));
+          localStorage.setItem(STORAGE_CLEAN_ONCE, '1');
         } catch (e) {}
       }
+
+      runOneTimeLegacyCleanup();
 
       function mergeCloudWithPending(cloudList) {
-        const deletedMap = getDeletedMap();
         const mergedMap = new Map();
 
         cloudList.forEach((item) => {
-          if (!item || !item.code || FAKE_SEED_SET.has(item.code) || item.deleted) {
+          if (!item || !item.code || item.deleted) {
             return;
-          }
-          if (deletedMap[item.code]) {
-            const createdMs = Date.parse(item.createdAt || '');
-            if (!Number.isNaN(createdMs) && createdMs >= deletedMap[item.code] - 2000) {
-              markDeleted(item.code, false);
-            } else {
-              return;
-            }
           }
           mergedMap.set(item.code, item);
           if (pendingUpserts.has(item.code)) {
@@ -1777,13 +1756,14 @@
         for (const [code, entry] of pendingUpserts.entries()) {
           if (now - entry.ts > 20000) {
             pendingUpserts.delete(code);
-          } else if (!mergedMap.has(code) && !deletedMap[code]) {
+          } else if (!mergedMap.has(code)) {
             mergedMap.set(code, entry.item);
           }
         }
 
         const mergedList = Array.from(mergedMap.values());
 
+        // Prune myCodes that were removed from cloud so stale codes don't linger
         try {
           const user = loadUser();
           const filteredMyCodes = user.myCodes.filter(
@@ -1820,20 +1800,14 @@
       }
 
       function loadLocalPool() {
-        const deletedSet = getDeletedSet();
         try {
           const raw = localStorage.getItem(STORAGE_POOL);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
               let changed = false;
-              const cleaned = parsed.filter((c) => {
-                if (!c || !c.code || FAKE_SEED_SET.has(c.code) || deletedSet.has(c.code)) {
-                  changed = true;
-                  return false;
-                }
-                return true;
-              });
+              const cleaned = parsed.filter((c) => Boolean(c && c.code));
+              if (cleaned.length !== parsed.length) changed = true;
               if (!localStorage.getItem(STORAGE_DEV_LOCAL_CAL)) {
                 const dev = cleaned.find((c) => c.code === DEV_CODE);
                 if (dev && dev.remaining !== 28) {
@@ -1860,36 +1834,23 @@
       }
 
       function loadUser() {
-        const deletedSet = getDeletedSet();
         try {
           const raw = localStorage.getItem(STORAGE_USER);
           if (raw) {
             const parsed = JSON.parse(raw);
-            const rawMyCodes = Array.isArray(parsed.myCodes) ? parsed.myCodes : [];
-            const cleanMyCodes = rawMyCodes.filter(
-              (code) => code && !FAKE_SEED_SET.has(code) && !deletedSet.has(code)
-            );
+            const cleanMyCodes = Array.isArray(parsed.myCodes) ? parsed.myCodes.filter(Boolean) : [];
             const cleanActiveMyCode = cleanMyCodes.includes(parsed.activeMyCode)
               ? parsed.activeMyCode
               : (cleanMyCodes[0] || '');
-            const rawDrawn = Array.isArray(parsed.drawnRecords) ? parsed.drawnRecords : [];
-            const cleanDrawn = rawDrawn.filter(
-              (r) => r && r.code && !FAKE_SEED_SET.has(r.code) && !deletedSet.has(r.code)
-            );
-            const userObj = {
+            const cleanDrawn = Array.isArray(parsed.drawnRecords)
+              ? parsed.drawnRecords.filter((r) => Boolean(r && r.code))
+              : [];
+            return {
               myCodes: cleanMyCodes,
               activeMyCode: cleanActiveMyCode,
               drawnRecords: cleanDrawn,
               cooldownUntil: typeof parsed.cooldownUntil === 'number' ? parsed.cooldownUntil : 0
             };
-            if (
-              cleanMyCodes.length !== rawMyCodes.length ||
-              cleanActiveMyCode !== (parsed.activeMyCode || '') ||
-              cleanDrawn.length !== rawDrawn.length
-            ) {
-              saveUser(userObj);
-            }
-            return userObj;
           }
         } catch (e) {}
         return {
@@ -1915,7 +1876,8 @@
           auth = getAuth(app);
           try {
             db = initializeFirestore(app, {
-              experimentalAutoDetectLongPolling: true
+              experimentalForceLongPolling: true,
+              useFetchStreams: false
             });
           } catch (fsErr) {
             db = getFirestore(app);
@@ -1947,12 +1909,6 @@
               snap.forEach((d) => {
                 const data = d.data();
                 const docCode = (data && data.code) || d.id;
-                if (FAKE_SEED_SET.has(docCode)) {
-                  deleteDoc(doc(colRef, d.id)).catch(() => {
-                    setDoc(doc(colRef, d.id), { deleted: true, remaining: 0 }, { merge: true }).catch(() => {});
-                  });
-                  return;
-                }
                 if (data.deleted) return;
                 rawCloudList.push({ ...data, code: docCode });
               });
@@ -2019,14 +1975,36 @@
         },
         saveUser,
         async insertCode(code, remaining) {
-          markDeleted(code, false);
           lastCloudWriteError = '';
-          const pool = loadLocalPool();
+          let pool = loadLocalPool();
           const nowIso = new Date().toISOString();
 
-          const existing = pool.find((item) => item.code === code);
-          if (existing) {
-            return { duplicate: true, item: existing };
+          // When connected to cloud, check Firestore directly so stale local cache never blocks re-adding a cleared code
+          if (cloudReady && db) {
+            try {
+              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
+              const snap = await Promise.race([
+                getDoc(docRef),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Read timeout')), 3000))
+              ]);
+              if (snap.exists() && !snap.data().deleted) {
+                const cloudExisting = { ...snap.data(), code };
+                if (!pool.some((item) => item.code === code)) {
+                  pool.unshift(cloudExisting);
+                  saveLocalPool(pool);
+                }
+                return { duplicate: true, item: cloudExisting };
+              }
+              // Remove any stale local-only copy if cloud does not have this code
+              pool = pool.filter((item) => item.code !== code);
+            } catch (e) {
+              console.warn('Cloud pre-check fallback:', e);
+            }
+          } else {
+            const existing = pool.find((item) => item.code === code);
+            if (existing) {
+              return { duplicate: true, item: existing };
+            }
           }
 
           const newItem = {
@@ -2039,203 +2017,180 @@
           pool.unshift(newItem);
           saveLocalPool(pool);
 
-          let cloudPromise = Promise.resolve();
           if (cloudReady && db) {
             pendingUpserts.set(code, { item: newItem, ts: Date.now() });
-            cloudPromise = (async () => {
-              try {
-                const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
-                await Promise.race([
-                  setDoc(docRef, { ...newItem, deleted: false }, { merge: true }),
-                  new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 10000))
-                ]);
-              } catch (e) {
-                const errCode = (e && (e.code || e.message)) || 'unknown';
-                if (errCode !== 'timeout') {
-                  lastCloudWriteError = errCode;
-                }
-                console.warn('Cloud insert sync notice:', errCode);
-              }
-            })();
-          }
-
-          return { duplicate: false, item: newItem, cloudPromise };
-        },
-        async updateCodeRemaining(code, newRemaining) {
-          const clamped = Math.max(0, Math.min(30, Number(newRemaining) || 0));
-          const pool = loadLocalPool();
-          const target = pool.find((item) => item.code === code);
-          const nowIso = new Date().toISOString();
-          let updatedItem = null;
-
-          if (target) {
-            target.remaining = clamped;
-            target.graduatedAt = clamped <= 0 ? (target.graduatedAt || nowIso) : null;
-            updatedItem = { ...target };
-            saveLocalPool(pool);
-          }
-
-          if (cloudReady && db && updatedItem) {
-            pendingUpserts.set(code, { item: updatedItem, ts: Date.now() });
             try {
               const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
-              await setDoc(docRef, {
-                code,
-                remaining: updatedItem.remaining,
-                graduatedAt: updatedItem.graduatedAt,
-                deleted: false
-              }, { merge: true });
+              await Promise.race([
+                setDoc(docRef, { ...newItem, deleted: false }, { merge: true }),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Write timeout')), 3500))
+              ]);
             } catch (e) {
-              console.warn('Cloud update remaining notice:', e);
+              lastCloudWriteError = (e && (e.code || e.message)) || 'unknown';
+              console.warn('Cloud insert sync error:', e);
             }
           }
 
-          return updatedItem;
+          return { duplicate: false, item: newItem };
         },
-        async removeCode(code) {
-          markDeleted(code, true);
-          pendingUpserts.delete(code);
+        async updateCodeRemaining(code, newRemaining) {
+          if (!loadUser().myCodes.includes(code)) return null;
+          const clamped = Math.max(0, Math.min(30, Number(newRemaining) || 0));
+          const nextGrad = clamped === 0 ? new Date().toISOString() : null;
 
-          const pool = loadLocalPool().filter((item) => item.code !== code);
-          saveLocalPool(pool);
+          const pool = loadLocalPool();
+          const idx = pool.findIndex((item) => item.code === code);
+          let updatedObj = null;
+          if (idx !== -1) {
+            pool[idx].remaining = clamped;
+            pool[idx].graduatedAt = nextGrad;
+            updatedObj = pool[idx];
+            saveLocalPool(pool);
+          }
+
+          if (cloudReady && db) {
+            try {
+              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
+              await setDoc(
+                docRef,
+                { code, remaining: clamped, graduatedAt: nextGrad, deleted: false },
+                { merge: true }
+              );
+            } catch (e) {
+              console.warn('Cloud update remaining fallback:', e);
+            }
+          }
+
+          return updatedObj;
+        },
+        async deleteCode(code) {
+          const normalizedCode = String(code || '').trim().toUpperCase();
+          if (!normalizedCode || !loadUser().myCodes.includes(normalizedCode)) return;
+
+          pendingUpserts.delete(normalizedCode);
+          const nextPool = loadLocalPool().filter((item) => item.code !== normalizedCode);
+          saveLocalPool(nextPool);
 
           const user = loadUser();
-          user.myCodes = user.myCodes.filter((c) => c !== code);
-          if (user.activeMyCode === code) {
+          user.myCodes = user.myCodes.filter((c) => c !== normalizedCode);
+          if (user.activeMyCode === normalizedCode) {
             user.activeMyCode = user.myCodes[0] || '';
           }
           saveUser(user);
 
           if (cloudReady && db) {
             try {
-              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
+              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', normalizedCode);
               await deleteDoc(docRef);
             } catch (e) {
               try {
-                const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
+                const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', normalizedCode);
                 await setDoc(docRef, { deleted: true, remaining: 0 }, { merge: true });
-              } catch (e2) {}
+              } catch (e2) {
+                console.warn('Cloud delete fallback:', e2);
+              }
+            }
+          }
+        },
+        async confirmRedemption(code) {
+          const pool = loadLocalPool();
+          const idx = pool.findIndex((item) => item.code === code);
+          let updatedItem = null;
+
+          if (cloudReady && db) {
+            try {
+              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
+              await runTransaction(db, async (tx) => {
+                const snap = await tx.get(docRef);
+                if (!snap.exists()) return;
+                const data = snap.data();
+                const nextRem = Math.max(0, (data.remaining || 0) - 1);
+                const nextGrad = nextRem === 0 ? (data.graduatedAt || new Date().toISOString()) : null;
+                tx.update(docRef, { remaining: nextRem, graduatedAt: nextGrad });
+                updatedItem = { ...data, remaining: nextRem, graduatedAt: nextGrad };
+              });
+            } catch (e) {
+              console.warn('Cloud redemption fallback:', e);
             }
           }
 
-          return pool;
-        },
-        async drawRandomCode(excludeSet = new Set()) {
-          const pool = loadLocalPool();
-          const eligible = pool.filter(
-            (item) => item && item.remaining > 0 && !excludeSet.has(item.code)
-          );
-
-          if (eligible.length === 0) {
-            return { error: 'EMPTY_POOL' };
-          }
-
-          const picked = eligible[Math.floor(Math.random() * eligible.length)];
-          const nowIso = new Date().toISOString();
-          const nextRemaining = Math.max(0, Number(picked.remaining) - 1);
-          const nextGraduatedAt = nextRemaining <= 0 ? (picked.graduatedAt || nowIso) : null;
-
-          const updatedLocal = {
-            ...picked,
-            remaining: nextRemaining,
-            graduatedAt: nextGraduatedAt
-          };
-
-          const idx = pool.findIndex((c) => c.code === picked.code);
           if (idx !== -1) {
-            pool[idx] = updatedLocal;
+            if (!updatedItem) {
+              const nextRem = Math.max(0, pool[idx].remaining - 1);
+              pool[idx].remaining = nextRem;
+              if (nextRem === 0 && !pool[idx].graduatedAt) {
+                pool[idx].graduatedAt = new Date().toISOString();
+              }
+              updatedItem = pool[idx];
+            } else {
+              pool[idx] = updatedItem;
+            }
             saveLocalPool(pool);
           }
 
-          if (cloudReady && db) {
-            pendingUpserts.set(picked.code, { item: updatedLocal, ts: Date.now() });
-            try {
-              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', picked.code);
-              await runTransaction(db, async (tx) => {
-                const snap = await tx.get(docRef);
-                if (!snap.exists()) {
-                  tx.set(docRef, { ...updatedLocal, deleted: false });
-                  return;
-                }
-                const data = snap.data();
-                const curRem = Number(data.remaining ?? picked.remaining);
-                const newRem = Math.max(0, curRem - 1);
-                const newGrad = newRem <= 0 ? (data.graduatedAt || nowIso) : null;
-                tx.update(docRef, {
-                  remaining: newRem,
-                  graduatedAt: newGrad,
-                  deleted: false
-                });
-              });
-            } catch (e) {
-              try {
-                const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', picked.code);
-                await setDoc(docRef, { ...updatedLocal, deleted: false }, { merge: true });
-              } catch (e2) {}
-            }
-          }
-
-          return { item: updatedLocal };
+          const user = loadUser();
+          user.cooldownUntil = Date.now() + COOLDOWN_MS;
+          saveUser(user);
+          return updatedItem;
         }
       };
     })();
 
     /**
      * =========================================================================
-     * 4. UI STATE & DOM CONTROLLERS
+     * 4. UI STATE & INTERACTION CONTROLLER
      * =========================================================================
      */
-    const PAGE_SIZE = 20;
-    const REEL_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    const REDEEM_PAGE_URL = 'https://pikminbloom.com';
+    const state = {
+      pool: PoolService.getPool(),
+      user: PoolService.getUser(),
+      coinRemainingInput: 30,
+      isSpinning: false,
+      pendingDrawnCode: null,
+      pendingConfirmCode: null,
+      pendingConfirmSource: null,
+      idleDialogueIdx: 0,
+      coinDialogueIdx: 0,
+      clearDrawnArmed: false,
+      armedDeleteCode: null,
+      editingCode: null,
+      editingRemainingVal: 28,
+      modalMode: 'latest',
+      modalPage: 1,
+      modalSearch: ''
+    };
 
-    let selectedCoinRemaining = 30;
-    let isSpinning = false;
-    let isInsertingCoin = false;
-    let currentModalType = 'latest'; // 'latest' | 'all' | 'graduated' | 'drawn'
-    let currentModalPage = 1;
-    let editingTargetCode = '';
-    let editingTargetVal = 30;
-    let tipIndex = 0;
+    const CHAR_POOL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
-    const IDLE_TIPS = [
-      '拉動右側紅色拉桿，即可隨機抽出 1 組互助夥伴的兌換碼！',
-      '點擊右上角金色投幣孔，可以投入或管理你自己的邀請碼代幣！',
-      '邀請滿 30 次的代碼會光榮登上頂部「300億邀滿榜」跑馬燈！',
-      '點擊「你的邀請碼 ▾」可隨時修改剩餘次數，設為 0 也能直接登榜喔！'
-    ];
-
-    // DOM Elements
+    // DOM Element References
+    const elCloudBadge = document.getElementById('cloud-status-badge');
+    const elCdHeaderPill = document.getElementById('cooldown-header-pill');
+    const elHeaderCdTimer = document.getElementById('header-cd-timer');
+    const elBtnSkipCoin = document.getElementById('btn-skip-coin');
+    const elBtnOpenCoin = document.getElementById('btn-open-coin');
+    const elCabinet = document.getElementById('arcade-cabinet');
+    const elTotalLed = document.getElementById('total-codes-led');
+    const elGradMarquee = document.getElementById('graduated-marquee');
+    const reelEls = [0, 1, 2, 3, 4, 5].map((i) => document.getElementById(`reel-${i}`));
+    const elActiveUserCode = document.getElementById('active-user-code-label');
+    const elActiveUserNum = document.getElementById('active-user-redeemed-num');
+    const elMyCodesModal = document.getElementById('my-codes-modal');
+    const elUserCodesList = document.getElementById('user-codes-list');
+    const elCardLatest = document.getElementById('card-latest-codes');
+    const elCardDrawn = document.getElementById('card-drawn-records');
+    const elLever = document.getElementById('slot-lever');
+    const elLeverBubble = document.getElementById('lever-speech-bubble');
     const elCoinOverlay = document.getElementById('coin-overlay');
-    const elCoinStageInner = document.getElementById('coin-stage-inner');
     const elGiantCoin = document.getElementById('giant-coin');
     const elCoinInput = document.getElementById('coin-input');
     const elCoinRemDisplay = document.getElementById('coin-remaining-display');
     const elRemPopover = document.getElementById('remaining-picker-popover');
     const elRemGrid = document.getElementById('remaining-grid');
     const elBtnInsertCoin = document.getElementById('btn-insert-coin');
-    const elBtnSkipCoin = document.getElementById('btn-skip-coin');
-    const elBtnOpenCoin = document.getElementById('btn-open-coin');
-
-    const elArcadeCabinet = document.getElementById('arcade-cabinet');
-    const elSlotLever = document.getElementById('slot-lever');
-    const elLeverBubble = document.getElementById('lever-speech-bubble');
-    const elTotalLed = document.getElementById('total-codes-led');
-    const elGraduatedMarquee = document.getElementById('graduated-marquee');
-    const elActiveUserCodeLabel = document.getElementById('active-user-code-label');
-    const elActiveUserRedeemedNum = document.getElementById('active-user-redeemed-num');
-    const elCardLatest = document.getElementById('card-latest-codes');
-    const elCardDrawn = document.getElementById('card-drawn-records');
-    const elCloudBadge = document.getElementById('cloud-status-badge');
-    const elCooldownPill = document.getElementById('cooldown-header-pill');
-    const elHeaderCdTimer = document.getElementById('header-cd-timer');
-
-    const elDialogueBox = document.getElementById('rpg-dialogue');
+    const elRpgDialogue = document.getElementById('rpg-dialogue');
     const elDialogueText = document.getElementById('dialogue-text');
     const elDialogueActions = document.getElementById('dialogue-actions');
     const elBtnDialogueNext = document.getElementById('btn-dialogue-next');
-
-    // Modals
     const elListModal = document.getElementById('list-modal');
     const elModalTitle = document.getElementById('modal-title');
     const elBtnClearDrawn = document.getElementById('btn-clear-drawn');
@@ -2246,240 +2201,618 @@
     const elBtnPagePrev = document.getElementById('btn-page-prev');
     const elBtnPageNext = document.getElementById('btn-page-next');
 
-    const elMyCodesModal = document.getElementById('my-codes-modal');
-    const elUserCodesList = document.getElementById('user-codes-list');
-
+    // Edit Remaining Modal DOM
     const elEditModal = document.getElementById('edit-remaining-modal');
-    const elEditPrompt = document.getElementById('edit-modal-prompt');
-    const elEditVal = document.getElementById('edit-remaining-val');
-    const elEditGrid = document.getElementById('edit-remaining-grid');
+    const elEditModalPrompt = document.getElementById('edit-modal-prompt');
+    const elEditRemainingVal = document.getElementById('edit-remaining-val');
+    const elEditRemainingGrid = document.getElementById('edit-remaining-grid');
 
-    /**
-     * =========================================================================
-     * 5. HELPER FUNCTIONS
-     * =========================================================================
-     */
-    function maskCode(code) {
-      if (!code || code.length < 4) return code || '------';
-      return `${code.slice(0, 2)}**${code.slice(-2)}`;
-    }
-
-    function padLed(num) {
-      return String(Math.max(0, Math.min(999999, Number(num) || 0))).padStart(6, '0');
-    }
-
-    function formatShortTime(isoStr) {
-      if (!isoStr) return '';
+    function formatDateDot(isoStr) {
+      if (!isoStr) return '2026. 12. 11';
       const d = new Date(isoStr);
-      if (Number.isNaN(d.getTime())) return '';
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
+      if (Number.isNaN(d.getTime())) return '2026. 12. 11';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      return `${y}. ${m}. ${day}`;
+    }
+
+    function formatDateTime(isoStr) {
+      if (!isoStr) return '2026.12.11 10:00';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return '2026.12.11 10:00';
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
       const hh = String(d.getHours()).padStart(2, '0');
-      const mi = String(d.getMinutes()).padStart(2, '0');
-      return `${mm}/${dd} ${hh}:${mi}`;
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}.${m}.${day} ${hh}:${mm}`;
     }
 
-    function formatCountdown(ms) {
-      const totalSec = Math.max(0, Math.ceil(ms / 1000));
-      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
-      const s = String(totalSec % 60).padStart(2, '0');
-      return `${m}:${s}`;
+    function maskInviteCode(code) {
+      if (!code || code.length < 6) return code;
+      return `${code.slice(0, 2)}***${code.slice(5)}`;
     }
 
-    function copyTextToClipboard(text) {
+    function copyToClipboard(text) {
       try {
         const ta = document.createElement('textarea');
         ta.value = text;
         ta.setAttribute('readonly', '');
         ta.style.position = 'fixed';
-        ta.style.top = '-9999px';
-        ta.style.left = '-9999px';
+        ta.style.opacity = '0';
         document.body.appendChild(ta);
         ta.select();
-        ta.setSelectionRange(0, ta.value.length);
-        const ok = document.execCommand('copy');
+        document.execCommand('copy');
         document.body.removeChild(ta);
-        return ok;
-      } catch (e) {
-        return false;
+      } catch (e) {}
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).catch(() => {});
       }
     }
 
     function setMascotExpression(expr = 'happy') {
-      const expressions = ['happy', 'wink', 'star', 'think', 'wow', 'chill'];
-      expressions.forEach((name) => {
-        const g = document.getElementById(`expr-${name}`);
-        if (g) {
-          if (name === expr) g.classList.remove('hidden');
-          else g.classList.add('hidden');
+      const ids = ['happy', 'wink', 'star', 'think', 'wow', 'chill'];
+      ids.forEach((id) => {
+        const g = document.getElementById(`expr-${id}`);
+        if (g) g.classList.toggle('hidden', id !== expr);
+      });
+    }
+
+    function getRemainingCooldownMs() {
+      return Math.max(0, (state.user.cooldownUntil || 0) - Date.now());
+    }
+
+    function formatMsToMMSS(ms) {
+      const totalSec = Math.ceil(ms / 1000);
+      const m = String(Math.floor(totalSec / 60)).padStart(2, '0');
+      const s = String(totalSec % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function getDynamicCardRowLimit(cardEl) {
+      const h = cardEl ? cardEl.clientHeight : 140;
+      return Math.max(3, Math.min(8, Math.floor((h - 6) / 43)));
+    }
+
+    function getDevCodeStats() {
+      const devObj = state.pool.find((c) => c.code === PoolService.DEV_CODE);
+      const remaining = devObj ? Math.max(0, devObj.remaining) : 28;
+      const redeemed = Math.min(30, Math.max(0, 30 - remaining));
+      return {
+        code: PoolService.DEV_CODE,
+        remaining,
+        redeemed,
+        isFull: remaining <= 0 || redeemed >= 30
+      };
+    }
+
+    // Main Render Function
+    function renderAll() {
+      state.pool = PoolService.getPool();
+      state.user = PoolService.getUser();
+
+      if (PoolService.isCloudConnected()) {
+        elCloudBadge.textContent = 'LIVE';
+        elCloudBadge.className = 'px-1.5 py-0.5 bg-[#06291a] border border-[#00ff88] text-[#00ff88] text-[10px] sm:text-xs font-bold';
+      } else {
+        elCloudBadge.textContent = 'LOCAL';
+        elCloudBadge.className = 'px-1.5 py-0.5 bg-[#101324] border border-[#334155] text-[#94a3b8] text-[10px] sm:text-xs';
+      }
+
+      // 1. Active vs Graduated codes
+      const activeCodes = state.pool.filter((c) => c.remaining > 0);
+      const graduatedCodes = state.pool.filter((c) => c.remaining <= 0);
+
+      elTotalLed.textContent = String(activeCodes.length).padStart(6, '0');
+
+      // 2. 300億邀滿榜 Marquee
+      if (graduatedCodes.length === 0) {
+        elGradMarquee.textContent = '尚無滿 30 次代碼，快來互助衝榜！';
+      } else {
+        const shuffled = [...graduatedCodes].sort(() => Math.random() - 0.5);
+        elGradMarquee.textContent = shuffled.map((g) => `${g.code} (30/30)`).join('   ★   ');
+      }
+
+      // 3. User's Own Code Status & Dropdown
+      const myCodes = state.user.myCodes;
+      if (myCodes.length === 0) {
+        elActiveUserCode.textContent = '尚未投幣';
+        elActiveUserNum.textContent = '0';
+      } else {
+        if (!myCodes.includes(state.user.activeMyCode)) {
+          state.user.activeMyCode = myCodes[0];
+          PoolService.saveUser(state.user);
         }
-      });
-    }
+        const activeCode = state.user.activeMyCode;
+        const poolItem = state.pool.find((c) => c.code === activeCode);
+        const redeemedCount = poolItem ? Math.min(30, Math.max(0, 30 - poolItem.remaining)) : 0;
+        elActiveUserCode.textContent = activeCode;
+        elActiveUserNum.textContent = String(redeemedCount);
+      }
 
-    function setDialogue(text, options = {}) {
-      const { expr = 'happy', actions = [], showNextArrow = true } = options;
-      setMascotExpression(expr);
-      elDialogueText.textContent = text;
+      elUserCodesList.innerHTML = '';
+      if (myCodes.length === 0) {
+        elUserCodesList.innerHTML = `<div class="py-10 text-center text-sm text-[#94a3b8]">尚未投入任何邀請碼，點擊下方按鈕立即投幣！</div>`;
+      } else {
+        myCodes.forEach((code) => {
+          const item = state.pool.find((c) => c.code === code);
+          const remCount = item ? item.remaining : 0;
+          const isSelected = code === state.user.activeMyCode;
+          const isArmedDel = state.armedDeleteCode === code;
 
-      elDialogueActions.innerHTML = '';
-      if (Array.isArray(actions) && actions.length > 0) {
-        elDialogueActions.classList.remove('hidden');
-        actions.forEach((act) => {
-          const btn = document.createElement('button');
-          btn.type = 'button';
-          btn.textContent = act.label;
-          btn.className = `rpg-btn px-3 py-1 text-xs sm:text-sm ${act.className || 'bg-[#f9c80e] text-[#1a1829]'}`;
-          btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            SoundFX.unlockAndStartBgm();
-            act.onClick();
-          });
-          elDialogueActions.appendChild(btn);
+          const row = document.createElement('div');
+          row.className = `px-3 py-2.5 border flex items-center justify-between gap-2 ${isSelected ? 'bg-[#1f2447] border-[#f9c80e] text-[#f9c80e] font-bold' : 'bg-[#1a1d36] border-[#2f3561] text-white hover:border-[#05d9e8]'}`;
+          row.innerHTML = `
+            <button type="button" data-select-my="${code}" class="flex-1 text-left flex items-center justify-between gap-2 cursor-pointer min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-pixel-en text-sm sm:text-base">${code}</span>
+                ${isSelected ? '<span class="px-1.5 py-0.5 bg-[#f9c80e] text-[#090a14] text-[10px] font-sans font-black shrink-0">顯示中</span>' : ''}
+              </div>
+              <span class="text-xs sm:text-sm shrink-0 ${remCount <= 0 ? 'text-[#00ff88] font-bold' : 'text-[#cbd5e1]'}">${remCount <= 0 ? '30/30 滿額' : `剩 ${remCount} 次`}</span>
+            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                data-edit-own="${code}"
+                class="px-2 py-1 bg-[#121426] border border-[#f9c80e] text-[#f9c80e] text-xs cursor-pointer hover:bg-[#f9c80e] hover:text-black"
+                title="修改剩餘兌換次數"
+              >
+                ✏️
+              </button>
+              <button
+                type="button"
+                data-delete-own="${code}"
+                class="px-2 py-1 ${isArmedDel ? 'bg-[#ff2a6d] text-white font-bold' : 'bg-[#290d1b] border border-[#ff2a6d] text-[#ff2a6d]'} text-xs cursor-pointer hover:bg-[#ff2a6d] hover:text-white"
+                title="刪除此兌換碼"
+              >
+                ${isArmedDel ? '確定?' : '刪除'}
+              </button>
+            </div>
+          `;
+          elUserCodesList.appendChild(row);
         });
-      } else {
-        elDialogueActions.classList.add('hidden');
       }
 
-      if (showNextArrow && actions.length === 0) {
-        elBtnDialogueNext.classList.remove('hidden');
+      // 4. Latest Codes Preview Card (Clean outer preview: NO pencil icon here)
+      const sortedLatest = [...activeCodes].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+      const latestLimit = getDynamicCardRowLimit(elCardLatest);
+      elCardLatest.innerHTML = '';
+      if (sortedLatest.length === 0) {
+        elCardLatest.innerHTML = `
+          <div class="h-full flex items-center justify-center text-center text-sm text-[#64748b] leading-snug px-1">
+            目前池中尚無代碼<br>快點投幣分享吧！
+          </div>
+        `;
       } else {
-        elBtnDialogueNext.classList.add('hidden');
+        sortedLatest.slice(0, latestLimit).forEach((item) => {
+          const div = document.createElement('div');
+          div.className = 'py-1 border-b border-[#cbd5e1] last:border-b-0 leading-tight';
+          div.innerHTML = `
+            <div class="flex items-center justify-between text-xs text-[#475569] mb-0.5 whitespace-nowrap">
+              <span>${formatDateDot(item.createdAt)}</span>
+              <span class="text-[#e11d48] font-bold">剩餘${item.remaining}次</span>
+            </div>
+            <div class="font-pixel-en text-sm sm:text-base text-center font-bold tracking-wider text-[#0f111f]">
+              ${maskInviteCode(item.code)}
+            </div>
+          `;
+          elCardLatest.appendChild(div);
+        });
       }
-    }
 
-    function flashLeverSpeechBubble() {
-      if (!elLeverBubble) return;
-      elLeverBubble.classList.remove('hidden');
-      setTimeout(() => {
-        elLeverBubble.classList.add('hidden');
-      }, 4500);
-    }
+      // 5. Drawn Records Preview Card
+      const drawnLimit = getDynamicCardRowLimit(elCardDrawn);
+      elCardDrawn.innerHTML = '';
+      if (state.user.drawnRecords.length === 0) {
+        elCardDrawn.innerHTML = `
+          <div class="h-full flex items-center justify-center text-center text-sm text-[#64748b] leading-snug px-1">
+            尚無抽出記錄<br>快拉拉桿吧！
+          </div>
+        `;
+      } else {
+        state.user.drawnRecords.slice(0, drawnLimit).forEach((rec) => {
+          const poolObj = state.pool.find((c) => c.code === rec.code);
+          const rem = poolObj ? poolObj.remaining : 0;
+          const div = document.createElement('div');
+          div.className = 'py-1 border-b border-[#cbd5e1] last:border-b-0 leading-tight';
+          div.innerHTML = `
+            <div class="flex items-center justify-between text-xs text-[#475569] mb-0.5 whitespace-nowrap">
+              <span>${formatDateDot(rec.drawnAt)}</span>
+              <span class="text-[#059669] font-bold">剩餘${rem}次</span>
+            </div>
+            <div class="font-pixel-en text-sm sm:text-base text-center font-bold tracking-wider text-[#0f111f]">
+              ${rec.code}
+            </div>
+          `;
+          elCardDrawn.appendChild(div);
+        });
+      }
 
-    function setReelsDisplay(codeStr) {
-      const chars = (codeStr || 'XK6BD4').padEnd(6, '-').slice(0, 6).split('');
-      chars.forEach((ch, idx) => {
-        const cell = document.getElementById(`reel-${idx}`);
-        if (cell) cell.textContent = ch;
-      });
+      updateCooldownIndicators();
     }
 
     /**
      * =========================================================================
-     * 6. COIN INPUT OVERLAY CONTROLS (SCREEN 1)
+     * 5. RPG MASCOT DIALOGUE & COOLDOWN STATE MACHINE
      * =========================================================================
      */
-    function updateCoinRemainingUI(val) {
-      selectedCoinRemaining = Math.max(1, Math.min(30, Number(val) || 30));
-      elCoinRemDisplay.textContent = String(selectedCoinRemaining);
+    function setDialogue(text, { expr = 'happy', actionsHtml = '', showNextArrow = true } = {}) {
+      setMascotExpression(expr);
+      elDialogueText.textContent = text;
+      if (actionsHtml) {
+        elDialogueActions.innerHTML = actionsHtml;
+        elDialogueActions.classList.remove('hidden');
+      } else {
+        elDialogueActions.innerHTML = '';
+        elDialogueActions.classList.add('hidden');
+      }
+
+      if (showNextArrow) {
+        elBtnDialogueNext.classList.remove('hidden');
+        elRpgDialogue.classList.add('cursor-pointer');
+      } else {
+        elBtnDialogueNext.classList.add('hidden');
+        elRpgDialogue.classList.remove('cursor-pointer');
+      }
     }
 
-    function buildRemainingGrids() {
-      // Coin overlay grid: 1..30
-      elRemGrid.innerHTML = '';
-      for (let i = 1; i <= 30; i++) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = String(i);
-        b.className = 'py-1 bg-[#1e223d] border border-[#f9c80e]/60 text-[#f9c80e] font-pixel-en text-xs hover:bg-[#f9c80e] hover:text-black cursor-pointer';
-        b.addEventListener('click', (e) => {
-          e.stopPropagation();
-          SoundFX.click();
-          updateCoinRemainingUI(i);
-          elRemPopover.classList.add('hidden');
-        });
-        elRemGrid.appendChild(b);
+    function showCurrentIdleDialogue() {
+      const isCoinOpen = !elCoinOverlay.classList.contains('hidden');
+      if (isCoinOpen) {
+        const coinTips = [
+          { expr: 'happy', text: '請在硬幣上寫下自己的兌換碼！' },
+          { expr: 'wink', text: '點選下方數字或左右三角，可直接從 1~30 選擇剩餘兌換次數喔！' },
+          { expr: 'chill', text: '若暫時沒有自己的兌換碼，也可點硬幣右上角「略過」直接拉霸互助！' }
+        ];
+        const tip = coinTips[state.coinDialogueIdx % coinTips.length];
+        setMascotExpression(tip.expr);
+        elDialogueText.textContent = tip.text;
+        elDialogueActions.innerHTML = '';
+        elDialogueActions.classList.add('hidden');
+        elBtnDialogueNext.classList.remove('hidden');
+        elRpgDialogue.classList.add('cursor-pointer');
+        return;
       }
 
-      // Edit remaining modal grid: 0..30 (0 enters Hall of Fame directly)
-      elEditGrid.innerHTML = '';
-      for (let i = 0; i <= 30; i++) {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = String(i);
-        b.className = i === 0
-          ? 'py-1 bg-[#290d1b] border border-[#00ff88] text-[#00ff88] font-pixel-en text-xs hover:bg-[#00ff88] hover:text-black cursor-pointer'
-          : 'py-1 bg-[#1e223d] border border-[#05d9e8]/60 text-[#05d9e8] font-pixel-en text-xs hover:bg-[#05d9e8] hover:text-black cursor-pointer';
-        b.title = i === 0 ? '設為 0（直接進入 300億邀滿榜）' : `設為剩餘 ${i} 次`;
-        b.addEventListener('click', () => {
-          SoundFX.click();
-          editingTargetVal = i;
-          elEditVal.textContent = String(editingTargetVal);
-        });
-        elEditGrid.appendChild(b);
+      const { code, redeemed, isFull } = getDevCodeStats();
+      const idleTips = [
+        { expr: 'happy', text: '請拉下拉桿，隨機抽出一組兌換碼！' },
+        { expr: 'think', text: '確認兌換後會有 10 分鐘冷卻時間，這是為了防止惡意連抽扣光大家的次數喔！' },
+        {
+          expr: 'star',
+          text: `本兌換機由 Berice C. 開發，代碼『${code}』，歡迎互助兌換！`,
+          isDevPromo: true
+        },
+        { expr: 'wink', text: '點「最新兌換碼」或「你的代碼 ▾」可隨時用斜筆修改剩餘次數（設為 0 就會直接進邀滿榜）！' },
+        { expr: 'chill', text: '想再投入其他邀請碼嗎？點擊邀滿榜右邊的金色投幣孔就能繼續投幣！' }
+      ];
+
+      const current = idleTips[state.idleDialogueIdx % idleTips.length];
+      setMascotExpression(current.expr);
+      elDialogueText.textContent = current.text;
+
+      if (current.isDevPromo) {
+        elDialogueActions.classList.remove('hidden');
+        if (isFull) {
+          elDialogueActions.innerHTML = `
+            <button type="button" disabled class="rpg-btn px-3.5 py-1.5 bg-[#cbd5e1] text-[#64748b] border-[#64748b] text-base sm:text-lg pointer-events-none cursor-default select-none shadow-none">
+              已兌換額滿
+            </button>
+          `;
+        } else {
+          elDialogueActions.innerHTML = `
+            <button id="btn-dialogue-dev-copy" type="button" data-dev-copy="1" class="rpg-btn btn-dev-pulse px-3.5 py-1.5 bg-[#f9c80e] text-[#1a1829] text-base sm:text-lg">
+              複製兌換 ${redeemed}/30
+            </button>
+          `;
+        }
+      } else {
+        elDialogueActions.innerHTML = '';
+        elDialogueActions.classList.add('hidden');
       }
+
+      elBtnDialogueNext.classList.remove('hidden');
+      elRpgDialogue.classList.add('cursor-pointer');
+    }
+
+    function promptDrawnAction(code) {
+      state.pendingDrawnCode = code;
+      state.pendingConfirmCode = null;
+      state.pendingConfirmSource = null;
+
+      setDialogue(`抽中【${code}】！要兌換此號碼嗎？`, {
+        expr: 'star',
+        showNextArrow: false,
+        actionsHtml: `
+          <button type="button" id="btn-act-redeem" class="rpg-btn btn-redeem-pulse px-4 py-1.5 bg-[#00ff88] text-[#111322] text-base sm:text-lg">兌換</button>
+          <button type="button" id="btn-act-reroll" class="rpg-btn px-3.5 py-1.5 bg-[#f9c80e] text-[#111322] text-base sm:text-lg">抽下一組</button>
+          <button type="button" id="btn-act-cancel-draw" class="rpg-btn px-3 py-1.5 bg-[#e2e8f0] text-[#111322] text-base sm:text-lg">取消</button>
+        `
+      });
+
+      document.getElementById('btn-act-redeem').addEventListener('click', (e) => {
+        e.stopPropagation();
+        SoundFX.click();
+        promptCooldownConfirm(code, 'spin');
+      });
+
+      document.getElementById('btn-act-reroll').addEventListener('click', (e) => {
+        e.stopPropagation();
+        SoundFX.click();
+        state.pendingDrawnCode = null;
+        spinSlotMachine();
+      });
+
+      document.getElementById('btn-act-cancel-draw').addEventListener('click', (e) => {
+        e.stopPropagation();
+        SoundFX.click();
+        state.pendingDrawnCode = null;
+        showCurrentIdleDialogue();
+      });
+    }
+
+    function promptCooldownConfirm(code, source = 'spin') {
+      const remCd = getRemainingCooldownMs();
+      if (remCd > 0) {
+        setDialogue(`目前還在冷卻中，請等 ${formatMsToMMSS(remCd)} 後再兌換下一組喔！`, {
+          expr: 'think',
+          showNextArrow: true
+        });
+        return;
+      }
+
+      state.pendingConfirmCode = code;
+      state.pendingConfirmSource = source;
+
+      setDialogue(`確認兌換【${code}】後，要 10 分鐘後才能再兌換下一組哦！`, {
+        expr: 'wow',
+        showNextArrow: false,
+        actionsHtml: `
+          <button type="button" id="btn-confirm-yes" class="rpg-btn btn-confirm-pulse px-4 py-1.5 bg-[#ff2a6d] text-white text-base sm:text-lg">確認</button>
+          <button type="button" id="btn-confirm-no" class="rpg-btn px-4 py-1.5 bg-[#e2e8f0] text-[#111322] text-base sm:text-lg">取消</button>
+        `
+      });
+
+      document.getElementById('btn-confirm-yes').addEventListener('click', async (e) => {
+        e.stopPropagation();
+        await executeConfirmedRedemption(code);
+      });
+
+      document.getElementById('btn-confirm-no').addEventListener('click', (e) => {
+        e.stopPropagation();
+        SoundFX.click();
+        state.pendingConfirmCode = null;
+        state.pendingConfirmSource = null;
+        state.pendingDrawnCode = null;
+        showCurrentIdleDialogue();
+      });
+    }
+
+    async function executeConfirmedRedemption(code) {
+      SoundFX.confirmCopy();
+      copyToClipboard(code);
+      await PoolService.confirmRedemption(code);
+
+      state.pendingDrawnCode = null;
+      state.pendingConfirmCode = null;
+      state.pendingConfirmSource = null;
+      renderAll();
+
+      setDialogue(`已幫您複製【${code}】，請至 Muse 兌換！（10 分鐘冷卻已開始計時）`, {
+        expr: 'happy',
+        showNextArrow: true
+      });
+    }
+
+    function advanceDialogueBox() {
+      if (state.isSpinning || state.pendingDrawnCode || state.pendingConfirmCode) return;
+      SoundFX.click();
+      if (!elCoinOverlay.classList.contains('hidden')) {
+        state.coinDialogueIdx++;
+      } else {
+        state.idleDialogueIdx++;
+      }
+      showCurrentIdleDialogue();
+    }
+
+    function updateCooldownIndicators() {
+      const remMs = getRemainingCooldownMs();
+      if (remMs > 0) {
+        elCdHeaderPill.classList.remove('hidden');
+        elHeaderCdTimer.textContent = formatMsToMMSS(remMs);
+      } else {
+        elCdHeaderPill.classList.add('hidden');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 6. COIN OVERLAY, LEVER BUBBLE & SELF-EDIT / DELETE OWN CODES
+     * =========================================================================
+     */
+    function buildRemainingGrid() {
+      elRemGrid.innerHTML = '';
+      for (let i = 1; i <= 30; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = String(i);
+        btn.className = 'py-1 bg-[#1e223d] border border-[#05d9e8] text-white font-pixel-en text-xs hover:bg-[#f9c80e] hover:text-black cursor-pointer';
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          SoundFX.click();
+          setCoinRemaining(i);
+          elRemPopover.classList.add('hidden');
+        });
+        elRemGrid.appendChild(btn);
+      }
+    }
+
+    function buildEditRemainingGrid() {
+      elEditRemainingGrid.innerHTML = '';
+
+      // Full-width "0" button at top so user can directly set 0 to enter the 300億邀滿榜
+      const zeroBtn = document.createElement('button');
+      zeroBtn.type = 'button';
+      zeroBtn.textContent = '0（已額滿・直接進入 300億邀滿榜）';
+      zeroBtn.className = 'col-span-6 py-1.5 bg-[#06291a] border border-[#00ff88] text-[#00ff88] text-xs font-bold hover:bg-[#00ff88] hover:text-[#090a14] cursor-pointer';
+      zeroBtn.addEventListener('click', () => {
+        SoundFX.click();
+        state.editingRemainingVal = 0;
+        elEditRemainingVal.textContent = '0';
+      });
+      elEditRemainingGrid.appendChild(zeroBtn);
+
+      for (let i = 1; i <= 30; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = String(i);
+        btn.className = 'py-1 bg-[#1e223d] border border-[#05d9e8] text-white font-pixel-en text-xs hover:bg-[#f9c80e] hover:text-black cursor-pointer';
+        btn.addEventListener('click', () => {
+          SoundFX.click();
+          state.editingRemainingVal = i;
+          elEditRemainingVal.textContent = String(i);
+        });
+        elEditRemainingGrid.appendChild(btn);
+      }
+    }
+
+    function setCoinRemaining(val) {
+      const clamped = Math.max(1, Math.min(30, Number(val) || 30));
+      state.coinRemainingInput = clamped;
+      elCoinRemDisplay.textContent = String(clamped);
     }
 
     function openCoinOverlay() {
       SoundFX.click();
-      elCoinInput.value = '';
-      updateCoinRemainingUI(30);
-      elGiantCoin.classList.remove('inserting', 'shake-error');
-      elGiantCoin.style.transition = '';
-      elRemPopover.classList.add('hidden');
+      isInsertingCoinLock = false;
+      state.pendingDrawnCode = null;
+      state.pendingConfirmCode = null;
+      state.pendingConfirmSource = null;
+      if (elLeverBubble) elLeverBubble.classList.add('hidden');
+      setCoinRemaining(30);
+      elGiantCoin.style.transition = 'none';
+      elGiantCoin.style.transform = '';
+      elGiantCoin.style.opacity = '1';
+      elGiantCoin.classList.remove('shake-error');
+      elBtnInsertCoin.style.opacity = '1';
+      elBtnInsertCoin.style.pointerEvents = 'auto';
+      elBtnOpenCoin.classList.remove('receiving-coin');
       elCoinOverlay.classList.remove('hidden');
       elBtnSkipCoin.classList.remove('hidden');
-      setDialogue('請在硬幣上寫下自己的兌換碼！', {
-        expr: 'happy',
-        showNextArrow: false
-      });
+      elRemPopover.classList.add('hidden');
+      showCurrentIdleDialogue();
+      setTimeout(() => elCoinInput.focus(), 60);
     }
 
-    function closeCoinOverlay(silent = false) {
-      if (!silent) SoundFX.click();
-      elRemPopover.classList.add('hidden');
+    function closeCoinOverlay() {
+      isInsertingCoinLock = false;
+      if (document.activeElement === elCoinInput) {
+        elCoinInput.blur();
+      }
+      elGiantCoin.style.transition = 'none';
+      elGiantCoin.style.transform = '';
+      elGiantCoin.style.opacity = '1';
+      elGiantCoin.classList.remove('shake-error');
+      elBtnInsertCoin.style.opacity = '1';
+      elBtnInsertCoin.style.pointerEvents = 'auto';
+      elBtnOpenCoin.classList.remove('receiving-coin');
       elCoinOverlay.classList.add('hidden');
       elBtnSkipCoin.classList.add('hidden');
+      elRemPopover.classList.add('hidden');
+      showCurrentIdleDialogue();
+      flashLeverSpeechBubble();
     }
 
-    async function handleInsertCoin() {
-      if (isInsertingCoin) return;
-      SoundFX.unlockAndStartBgm();
-
-      const raw = (elCoinInput.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (raw.length !== 6) {
-        SoundFX.click();
-        elGiantCoin.classList.remove('shake-error');
-        void elGiantCoin.offsetWidth;
-        elGiantCoin.classList.add('shake-error');
-        setDialogue('請輸入完整的 6 碼英文或數字兌換碼喔！', {
-          expr: 'think',
-          showNextArrow: false
-        });
-        elCoinInput.focus();
+    function flashLeverSpeechBubble() {
+      if (!elLeverBubble) return;
+      if (
+        !elCoinOverlay.classList.contains('hidden') ||
+        state.isSpinning ||
+        state.pendingDrawnCode ||
+        state.pendingConfirmCode
+      ) {
+        elLeverBubble.classList.add('hidden');
         return;
       }
+      elLeverBubble.classList.remove('hidden');
+      setTimeout(() => {
+        if (elLeverBubble) elLeverBubble.classList.add('hidden');
+      }, 3800);
+    }
 
-      isInsertingCoin = true;
-      elBtnInsertCoin.disabled = true;
+    let isInsertingCoinLock = false;
+    async function handleInsertCoin() {
+      if (isInsertingCoinLock) return;
+      isInsertingCoinLock = true;
 
       try {
-        // Optimistic immediate local state & zero-latency animation
-        const res = await PoolService.insertCode(raw, selectedCoinRemaining);
-
-        const user = PoolService.getUser();
-        if (!user.myCodes.includes(raw)) {
-          user.myCodes.unshift(raw);
+        const raw = (elCoinInput.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (raw.length !== 6) {
+          isInsertingCoinLock = false;
+          SoundFX.click();
+          elGiantCoin.classList.remove('shake-error');
+          void elGiantCoin.offsetWidth;
+          elGiantCoin.classList.add('shake-error');
+          setDialogue(
+            raw.length === 0
+              ? '請先在硬幣中央輸入 6 碼邀請碼再按投入喔！'
+              : `目前只輸入了 ${raw.length} 碼，請輸入完整的 6 碼邀請碼喔！`,
+            {
+              expr: 'wow',
+              showNextArrow: true
+            }
+          );
+          elCoinInput.focus();
+          return;
         }
-        user.activeMyCode = raw;
-        PoolService.saveUser(user);
 
-        // Play coin sound & fly coin into slot immediately
-        SoundFX.coinInsert();
-        elRemPopover.classList.add('hidden');
+        if (document.activeElement === elCoinInput) {
+          elCoinInput.blur();
+        }
+
+        const res = await PoolService.insertCode(raw, state.coinRemainingInput);
+
+        if (!state.user.myCodes.includes(raw)) {
+          state.user.myCodes.unshift(raw);
+        }
+        state.user.activeMyCode = raw;
+        PoolService.saveUser(state.user);
+
+        elBtnInsertCoin.style.opacity = '0';
+        elBtnInsertCoin.style.pointerEvents = 'none';
         elBtnOpenCoin.classList.add('receiving-coin');
-        elGiantCoin.style.transition = 'transform 0.78s cubic-bezier(0.32, 0.72, 0.25, 1), opacity 0.72s ease-in';
-        void elGiantCoin.offsetWidth;
-        elGiantCoin.classList.add('inserting');
 
-        renderAll();
+        const coinRect = elGiantCoin.getBoundingClientRect();
+        const slotRect = elBtnOpenCoin.getBoundingClientRect();
+        const dx = (slotRect.left + slotRect.width / 2) - (coinRect.left + coinRect.width / 2);
+        const dy = (slotRect.top + slotRect.height / 2) - (coinRect.top + coinRect.height / 2);
+
+        elGiantCoin.style.transition = 'transform 0.52s cubic-bezier(0.22, 0.85, 0.36, 1), opacity 0.25s ease';
+        requestAnimationFrame(() => {
+          elGiantCoin.style.transform = `translate(${dx}px, ${dy}px) scale(0.12) rotate(540deg)`;
+        });
+
+        setTimeout(() => {
+          SoundFX.coinInsert();
+          elGiantCoin.style.transition = 'transform 0.30s ease-in, opacity 0.28s ease-in';
+          elGiantCoin.style.transform = `translate(${dx}px, ${dy + 14}px) scaleX(0.03) scaleY(0.07) rotate(540deg)`;
+          elGiantCoin.style.opacity = '0';
+        }, 520);
 
         setTimeout(() => {
           elBtnOpenCoin.classList.remove('receiving-coin');
-          closeCoinOverlay(true);
-          elGiantCoin.classList.remove('inserting');
-          elGiantCoin.style.transition = '';
-          isInsertingCoin = false;
-          elBtnInsertCoin.disabled = false;
+          elCoinOverlay.classList.add('hidden');
+          elBtnSkipCoin.classList.add('hidden');
+          elGiantCoin.style.transition = 'none';
+          elGiantCoin.style.transform = '';
+          elGiantCoin.style.opacity = '1';
+          elBtnInsertCoin.style.opacity = '1';
+          elBtnInsertCoin.style.pointerEvents = 'auto';
+          elCoinInput.value = '';
+          setCoinRemaining(30);
+          isInsertingCoinLock = false;
+          renderAll();
 
           if (res.duplicate) {
             setDialogue(`代碼【${raw}】已在池中不重複新增，已幫您切換顯示它的兌換進度！`, {
@@ -2487,8 +2820,7 @@
               showNextArrow: true
             });
           } else if (PoolService.getLastCloudWriteError()) {
-            const errCode = PoolService.getLastCloudWriteError();
-            setDialogue(`已記錄【${raw}】，但雲端寫入失敗（${errCode}，請確認 Firestore 規則已按「發佈」）！`, {
+            setDialogue(`已記錄【${raw}】，但雲端寫入被擋下（請確認 Firebase Firestore 規則允許讀寫）！`, {
               expr: 'wow',
               showNextArrow: true
             });
@@ -2497,416 +2829,344 @@
               expr: 'star',
               showNextArrow: true
             });
-            if (res.cloudPromise) {
-              res.cloudPromise.then(() => {
-                const errCode = PoolService.getLastCloudWriteError();
-                if (errCode) {
-                  setDialogue(`已記錄【${raw}】，但雲端寫入失敗（${errCode}，請確認 Firestore 規則已按「發佈」）！`, {
-                    expr: 'wow',
-                    showNextArrow: true
-                  });
-                }
-              });
-            }
           }
           flashLeverSpeechBubble();
-        }, 800);
+        }, 840);
       } catch (err) {
-        isInsertingCoin = false;
-        elBtnInsertCoin.disabled = false;
-        setDialogue('投幣時發生一點小狀況，請再試一次！', {
-          expr: 'wow',
+        console.error('Insert coin error:', err);
+        isInsertingCoinLock = false;
+        closeCoinOverlay();
+        renderAll();
+      }
+    }
+
+    // Open Edit Remaining Modal (Supports 0~30 for user's own uploaded codes)
+    function openEditRemainingModal(code) {
+      if (!state.user.myCodes.includes(code)) return;
+      const item = state.pool.find((c) => c.code === code);
+      if (!item) return;
+      SoundFX.click();
+      state.editingCode = code;
+      state.editingRemainingVal = Math.max(0, Math.min(30, Number(item.remaining) || 0));
+      elEditModalPrompt.textContent = `要修改【${code}】的剩餘兌換次數嗎？`;
+      elEditRemainingVal.textContent = String(state.editingRemainingVal);
+      elEditModal.classList.remove('hidden');
+      elEditModal.style.display = 'flex';
+    }
+
+    function closeEditRemainingModal() {
+      state.editingCode = null;
+      elEditModal.classList.add('hidden');
+      elEditModal.style.display = 'none';
+    }
+
+    async function confirmEditRemaining() {
+      const code = state.editingCode;
+      if (!code || !state.user.myCodes.includes(code)) {
+        closeEditRemainingModal();
+        return;
+      }
+      const nextRem = state.editingRemainingVal;
+      const prevItem = state.pool.find((c) => c.code === code);
+      const wasGraduated = prevItem ? prevItem.remaining <= 0 : false;
+
+      // Immediately hide the edit modal first so it never stays open
+      closeEditRemainingModal();
+      SoundFX.confirmCopy();
+
+      await PoolService.updateCodeRemaining(code, nextRem);
+
+      renderAll();
+      if (!elListModal.classList.contains('hidden')) {
+        renderModalContent();
+      }
+
+      if (nextRem === 0) {
+        SoundFX.win();
+        setDialogue(`恭喜！【${code}】剩餘次數已設為 0（30/30 滿額），已直接登上「300億邀滿榜」！`, {
+          expr: 'star',
+          showNextArrow: true
+        });
+      } else if (wasGraduated && nextRem > 0) {
+        setDialogue(`已將【${code}】剩餘次數修改為 ${nextRem} 次，並成功移出邀滿榜回到互助池中！`, {
+          expr: 'star',
+          showNextArrow: true
+        });
+      } else {
+        setDialogue(`已將【${code}】的剩餘兌換次數更新為 ${nextRem} 次！`, {
+          expr: 'happy',
           showNextArrow: true
         });
       }
+    }
+
+    async function handleDeleteOwnCode(code) {
+      if (!state.user.myCodes.includes(code)) return;
+      SoundFX.click();
+      if (state.armedDeleteCode !== code) {
+        state.armedDeleteCode = code;
+        renderAll();
+        if (!elListModal.classList.contains('hidden')) {
+          renderModalContent();
+        }
+        setTimeout(() => {
+          if (state.armedDeleteCode === code) {
+            state.armedDeleteCode = null;
+            renderAll();
+            if (!elListModal.classList.contains('hidden')) {
+              renderModalContent();
+            }
+          }
+        }, 3500);
+        return;
+      }
+
+      state.armedDeleteCode = null;
+      await PoolService.deleteCode(code);
+
+      renderAll();
+      if (!elListModal.classList.contains('hidden')) {
+        renderModalContent();
+      }
+      setDialogue(`已刪除您上傳的兌換碼【${code}】，若之前打錯可點投幣孔重新輸入！`, {
+        expr: 'happy',
+        showNextArrow: true
+      });
     }
 
     /**
      * =========================================================================
-     * 7. SLOT MACHINE SPIN & COOLDOWN LOGIC
+     * 7. SLOT MACHINE SPIN LOGIC
      * =========================================================================
      */
-    function animateReelsTo(targetCode) {
-      return new Promise((resolve) => {
-        const chars = targetCode.padEnd(6, 'X').slice(0, 6).split('');
-        const cells = chars.map((_, idx) => document.getElementById(`reel-${idx}`));
-        cells.forEach((cell) => {
-          if (cell) cell.classList.add('spinning');
-        });
+    function spinSlotMachine() {
+      if (state.isSpinning) return;
 
-        let stoppedCount = 0;
-        const intervals = cells.map((cell, idx) => {
-          return setInterval(() => {
-            if (!cell) return;
-            const randChar = REEL_CHARS[Math.floor(Math.random() * REEL_CHARS.length)];
-            cell.textContent = randChar;
-            if (idx === stoppedCount) {
-              SoundFX.reelTick(idx);
-            }
-          }, 55);
-        });
+      state.pendingDrawnCode = null;
+      state.pendingConfirmCode = null;
+      state.pendingConfirmSource = null;
 
-        chars.forEach((finalChar, idx) => {
-          setTimeout(() => {
-            clearInterval(intervals[idx]);
-            const cell = cells[idx];
-            if (cell) {
-              cell.textContent = finalChar;
-              cell.classList.remove('spinning');
-            }
-            SoundFX.reelStop(idx);
-            stoppedCount = idx + 1;
-            if (stoppedCount === 6) {
-              resolve();
-            }
-          }, 420 + idx * 170);
-        });
-      });
-    }
+      const mySet = new Set(state.user.myCodes);
+      const drawnSet = new Set(state.user.drawnRecords.map((r) => r.code));
 
-    async function handleLeverPull() {
-      SoundFX.unlockAndStartBgm();
-      if (isSpinning) return;
+      let candidates = state.pool.filter(
+        (c) => c.remaining > 0 && !mySet.has(c.code) && !drawnSet.has(c.code)
+      );
 
-      const user = PoolService.getUser();
-      const now = Date.now();
-      if (user.cooldownUntil > now) {
-        SoundFX.click();
-        const remStr = formatCountdown(user.cooldownUntil - now);
-        setDialogue(`拉桿冷卻中！還需等待 ${remStr} 才能再次抽取下一組兌換碼喔！`, {
-          expr: 'chill',
-          showNextArrow: true
-        });
-        return;
+      if (candidates.length === 0) {
+        candidates = state.pool.filter((c) => c.remaining > 0 && !mySet.has(c.code));
       }
 
-      const myCodesSet = new Set(user.myCodes || []);
-      const drawnSet = new Set((user.drawnRecords || []).map((r) => r.code));
-      const combinedExclude = new Set([...myCodesSet, ...drawnSet]);
-
-      // Prefer codes the user hasn't drawn yet; if all others were drawn, allow re-drawing non-owned active codes
-      let drawRes = await PoolService.drawRandomCode(combinedExclude);
-      if (drawRes.error === 'EMPTY_POOL') {
-        drawRes = await PoolService.drawRandomCode(myCodesSet);
-      }
-
-      if (drawRes.error === 'EMPTY_POOL' || !drawRes.item) {
+      if (candidates.length === 0) {
         SoundFX.click();
-        setDialogue('目前互助池裡沒有其他可抽的夥伴兌換碼了，快邀請朋友一起來投幣吧！', {
+        setDialogue('目前池中暫時沒有其他夥伴的代碼可抽，歡迎邀請朋友一起來投幣！', {
           expr: 'think',
           showNextArrow: true
         });
         return;
       }
 
-      isSpinning = true;
-      elLeverBubble.classList.add('hidden');
-      elSlotLever.classList.add('pulled', 'disabled');
-      SoundFX.leverPull();
-      SoundFX.duckBgm(true);
+      const chosen = candidates[Math.floor(Math.random() * candidates.length)];
+      const targetChars = chosen.code.split('');
 
-      setDialogue('拉桿啟動！正在為你配對互助夥伴的兌換碼...', {
-        expr: 'wow',
+      state.isSpinning = true;
+      SoundFX.duckBgm(true);
+      if (elLeverBubble) elLeverBubble.classList.add('hidden');
+      elLever.classList.add('pulled');
+      elCabinet.classList.remove('celebrating');
+      SoundFX.leverPull();
+
+      setDialogue('拉桿啟動！正在為您搜尋有緣的互助邀請碼……', {
+        expr: 'star',
         showNextArrow: false
       });
 
       setTimeout(() => {
-        elSlotLever.classList.remove('pulled');
-      }, 360);
+        elLever.classList.remove('pulled');
+      }, 380);
 
-      const picked = drawRes.item;
-      await animateReelsTo(picked.code);
+      reelEls.forEach((el) => el.classList.add('spinning'));
 
-      SoundFX.duckBgm(false);
-      SoundFX.win();
-      elArcadeCabinet.classList.add('celebrating');
-      setTimeout(() => {
-        elArcadeCabinet.classList.remove('celebrating');
-      }, 2400);
-
-      // Save drawn record & start 10-minute cooldown
-      const latestUser = PoolService.getUser();
-      latestUser.drawnRecords.unshift({
-        code: picked.code,
-        drawnAt: new Date().toISOString()
+      const spinIntervals = reelEls.map((el, idx) => {
+        return setInterval(() => {
+          el.textContent = CHAR_POOL[Math.floor(Math.random() * CHAR_POOL.length)];
+          if (idx === 0) SoundFX.reelTick(idx);
+        }, 55);
       });
-      latestUser.cooldownUntil = Date.now() + PoolService.COOLDOWN_MS;
-      PoolService.saveUser(latestUser);
 
-      isSpinning = false;
-      elSlotLever.classList.remove('disabled');
-      renderAll();
+      targetChars.forEach((finalChar, idx) => {
+        setTimeout(() => {
+          clearInterval(spinIntervals[idx]);
+          reelEls[idx].classList.remove('spinning');
+          reelEls[idx].textContent = finalChar;
+          SoundFX.reelStop(idx);
 
-      setDialogue(`恭喜抽中夥伴代碼【${picked.code}】！請複製後前往活動頁輸入兌換：`, {
-        expr: 'star',
-        actions: [
-          {
-            label: `📋 複製 ${picked.code}`,
-            className: 'bg-[#ff2a6d] text-white btn-confirm-pulse',
-            onClick: () => {
-              const ok = copyTextToClipboard(picked.code);
-              SoundFX.confirmCopy();
-              setDialogue(
-                ok
-                  ? `已複製【${picked.code}】到剪貼簿！快去活動頁貼上兌換，互相幫助衝向 300 億吧！`
-                  : `請手動長按複製代碼【${picked.code}】前往活動頁兌換！`,
-                {
-                  expr: 'happy',
-                  actions: [
-                    {
-                      label: '🌐 前往官方兌換頁',
-                      className: 'bg-[#00ff88] text-[#1a1829] btn-redeem-pulse',
-                      onClick: () => {
-                        window.open(REDEEM_PAGE_URL, '_blank', 'noopener,noreferrer');
-                      }
-                    }
-                  ]
-                }
-              );
-            }
+          if (idx === 5) {
+            state.isSpinning = false;
+            SoundFX.win();
+            setTimeout(() => SoundFX.duckBgm(false), 650);
+            elCabinet.classList.add('celebrating');
+            setTimeout(() => elCabinet.classList.remove('celebrating'), 2400);
+
+            state.user.drawnRecords = state.user.drawnRecords.filter((r) => r.code !== chosen.code);
+            state.user.drawnRecords.unshift({
+              code: chosen.code,
+              drawnAt: new Date().toISOString()
+            });
+            PoolService.saveUser(state.user);
+            renderAll();
+
+            promptDrawnAction(chosen.code);
           }
-        ]
+        }, 700 + idx * 240);
       });
     }
 
     /**
      * =========================================================================
-     * 8. MODALS (MY CODES, EDIT REMAINING, PAGINATED LISTS)
+     * 8. PAGINATED MODALS (LATEST CODES / DRAWN RECORDS / HALL OF FAME)
      * =========================================================================
      */
-    function openMyCodesModal() {
+    const PAGE_SIZE = 20;
+
+    function openModal(mode) {
       SoundFX.click();
-      renderMyCodesModal();
-      elMyCodesModal.classList.remove('hidden');
-    }
+      state.modalMode = mode;
+      state.modalPage = 1;
+      state.modalSearch = '';
+      state.clearDrawnArmed = false;
+      state.armedDeleteCode = null;
+      elModalSearchInput.value = '';
+      elBtnClearDrawn.textContent = '清除所有記錄';
 
-    function closeMyCodesModal() {
-      SoundFX.click();
-      elMyCodesModal.classList.add('hidden');
-    }
-
-    function renderMyCodesModal() {
-      const pool = PoolService.getPool();
-      const user = PoolService.getUser();
-      const poolMap = new Map(pool.map((item) => [item.code, item]));
-
-      elUserCodesList.innerHTML = '';
-
-      if (!user.myCodes || user.myCodes.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'py-8 text-center text-sm sm:text-base text-[#94a3b8]';
-        empty.textContent = '你目前尚未投入任何邀請碼，點擊下方按鈕立即投幣！';
-        elUserCodesList.appendChild(empty);
-        return;
+      if (mode === 'latest') {
+        elModalTitle.textContent = '最新兌換碼清單';
+        elModalSearchInput.placeholder = '輸入代碼搜尋自己的兌換碼...';
+        elModalSearchBar.classList.remove('hidden');
+        elBtnClearDrawn.classList.add('hidden');
+      } else if (mode === 'drawn') {
+        elModalTitle.textContent = '我的抽出記錄';
+        elModalSearchBar.classList.add('hidden');
+        elBtnClearDrawn.classList.remove('hidden');
+      } else {
+        elModalTitle.textContent = '300億邀滿榜 (滿 30 次榮譽榜)';
+        elModalSearchInput.placeholder = '輸入代碼搜尋邀滿榜...';
+        elModalSearchBar.classList.remove('hidden');
+        elBtnClearDrawn.classList.add('hidden');
       }
 
-      user.myCodes.forEach((code) => {
-        const item = poolMap.get(code) || { code, remaining: 30 };
-        const isActive = user.activeMyCode === code;
-        const isFull = item.remaining <= 0;
-
-        const row = document.createElement('div');
-        row.className = `px-3 py-2 border-2 flex items-center justify-between gap-2 ${
-          isActive
-            ? 'bg-[#1b2240] border-[#f9c80e]'
-            : 'bg-[#0e1122] border-[#2c3159]'
-        }`;
-
-        const left = document.createElement('button');
-        left.type = 'button';
-        left.className = 'flex items-center gap-2 text-left cursor-pointer flex-1 min-w-0';
-        left.title = '點擊切換主畫面顯示此邀請碼';
-        left.innerHTML = `
-          <span class="font-pixel-en text-sm sm:text-base ${isActive ? 'text-[#f9c80e]' : 'text-white'}">${code}</span>
-          ${isActive ? '<span class="px-1.5 py-0.5 bg-[#f9c80e] text-[#090a14] text-[10px] font-black">顯示中</span>' : ''}
-          ${isFull ? '<span class="px-1.5 py-0.5 bg-[#00ff88] text-[#090a14] text-[10px] font-black">已滿榜</span>' : ''}
-        `;
-        left.addEventListener('click', () => {
-          SoundFX.click();
-          const u = PoolService.getUser();
-          u.activeMyCode = code;
-          PoolService.saveUser(u);
-          renderAll();
-          renderMyCodesModal();
-        });
-
-        const right = document.createElement('div');
-        right.className = 'flex items-center gap-1.5 shrink-0';
-
-        const remLabel = document.createElement('span');
-        remLabel.className = 'text-xs sm:text-sm text-[#05d9e8] font-bold mr-1';
-        remLabel.textContent = isFull ? '滿30次' : `剩${item.remaining}次`;
-
-        const btnEdit = document.createElement('button');
-        btnEdit.type = 'button';
-        btnEdit.textContent = '✏️';
-        btnEdit.title = '修改剩餘兌換次數';
-        btnEdit.className = 'px-2 py-1 bg-[#1e223d] border border-[#f9c80e] text-[#f9c80e] text-xs cursor-pointer hover:bg-[#f9c80e] hover:text-black';
-        btnEdit.addEventListener('click', () => {
-          openEditRemainingModal(code, item.remaining);
-        });
-
-        const btnDel = document.createElement('button');
-        btnDel.type = 'button';
-        btnDel.textContent = '刪除';
-        btnDel.className = 'px-2 py-1 bg-[#290d1b] border border-[#ff2a6d] text-[#ff2a6d] text-xs font-bold cursor-pointer hover:bg-[#ff2a6d] hover:text-white';
-        btnDel.addEventListener('click', async () => {
-          SoundFX.click();
-          await PoolService.removeCode(code);
-          renderAll();
-          renderMyCodesModal();
-          setDialogue(`已將邀請碼【${code}】從互助池移除！`, {
-            expr: 'happy',
-            showNextArrow: true
-          });
-        });
-
-        right.appendChild(remLabel);
-        right.appendChild(btnEdit);
-        right.appendChild(btnDel);
-
-        row.appendChild(left);
-        row.appendChild(right);
-        elUserCodesList.appendChild(row);
-      });
-    }
-
-    function openEditRemainingModal(code, currentRemaining) {
-      SoundFX.click();
-      editingTargetCode = code;
-      editingTargetVal = Math.max(0, Math.min(30, Number(currentRemaining) || 0));
-      elEditPrompt.textContent = `要修改【${code}】的剩餘兌換次數嗎？（設為 0 將直接進入 300億邀滿榜）`;
-      elEditVal.textContent = String(editingTargetVal);
-      elEditModal.classList.remove('hidden');
-    }
-
-    function closeEditRemainingModal() {
-      SoundFX.click();
-      elEditModal.classList.add('hidden');
-    }
-
-    function openListModal(type) {
-      SoundFX.click();
-      currentModalType = type;
-      currentModalPage = 1;
-      elModalSearchInput.value = '';
-      renderListModal();
+      renderModalContent();
       elListModal.classList.remove('hidden');
     }
 
-    function closeListModal() {
+    function closeModal() {
       SoundFX.click();
+      state.armedDeleteCode = null;
       elListModal.classList.add('hidden');
     }
 
-    function renderListModal() {
-      const pool = PoolService.getPool();
-      const user = PoolService.getUser();
-      const query = (elModalSearchInput.value || '').trim().toUpperCase();
-
-      elBtnClearDrawn.classList.add('hidden');
-      elModalSearchBar.classList.remove('hidden');
-
+    function renderModalContent() {
       let items = [];
-      if (currentModalType === 'latest' || currentModalType === 'all') {
-        elModalTitle.textContent = currentModalType === 'all' ? '池中所有待互助兌換碼' : '最新兌換碼清單';
-        items = pool
+      const q = state.modalSearch.trim().toUpperCase();
+
+      if (state.modalMode === 'latest') {
+        items = state.pool
           .filter((c) => c.remaining > 0)
-          .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-        if (query) {
-          items = items.filter((c) => c.code.includes(query));
+          .sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
+        if (q) {
+          items = items.filter((c) => c.code.includes(q));
         }
-      } else if (currentModalType === 'graduated') {
-        elModalTitle.textContent = '🏆 300億邀滿榜（已滿 30 次）';
-        items = pool
+      } else if (state.modalMode === 'drawn') {
+        items = [...state.user.drawnRecords];
+      } else {
+        items = state.pool
           .filter((c) => c.remaining <= 0)
-          .sort((a, b) => (b.graduatedAt || b.createdAt || '').localeCompare(a.graduatedAt || a.createdAt || ''));
-        if (query) {
-          items = items.filter((c) => c.code.includes(query));
+          .sort((a, b) => new Date(b.graduatedAt || b.createdAt) - new Date(a.graduatedAt || a.createdAt));
+        if (q) {
+          items = items.filter((c) => c.code.includes(q));
         }
-      } else if (currentModalType === 'drawn') {
-        elModalTitle.textContent = '🎰 我的抽出記錄';
-        elModalSearchBar.classList.add('hidden');
-        if (user.drawnRecords && user.drawnRecords.length > 0) {
-          elBtnClearDrawn.classList.remove('hidden');
-        }
-        items = user.drawnRecords || [];
       }
 
       const totalPages = Math.max(1, Math.ceil(items.length / PAGE_SIZE));
-      if (currentModalPage > totalPages) currentModalPage = totalPages;
-      const startIdx = (currentModalPage - 1) * PAGE_SIZE;
-      const pageItems = items.slice(startIdx, startIdx + PAGE_SIZE);
+      if (state.modalPage > totalPages) state.modalPage = totalPages;
 
-      elModalPageInfo.textContent = `第 ${currentModalPage} / ${totalPages} 頁（共 ${items.length} 筆）`;
-      elBtnPagePrev.disabled = currentModalPage <= 1;
-      elBtnPageNext.disabled = currentModalPage >= totalPages;
+      const start = (state.modalPage - 1) * PAGE_SIZE;
+      const pageItems = items.slice(start, start + PAGE_SIZE);
+
+      elModalPageInfo.textContent = `第 ${state.modalPage} / ${totalPages} 頁 (共 ${items.length} 筆)`;
+      elBtnPagePrev.disabled = state.modalPage <= 1;
+      elBtnPageNext.disabled = state.modalPage >= totalPages;
 
       elModalItems.innerHTML = '';
-
       if (pageItems.length === 0) {
-        const empty = document.createElement('div');
-        empty.className = 'py-8 text-center text-sm text-[#94a3b8]';
-        empty.textContent = query ? `找不到符合「${query}」的代碼` : '目前尚無資料';
-        elModalItems.appendChild(empty);
+        elModalItems.innerHTML = `<div class="py-10 text-center text-sm text-[#94a3b8]">目前沒有符合的資料</div>`;
         return;
       }
 
-      pageItems.forEach((entry, idx) => {
+      pageItems.forEach((item) => {
         const row = document.createElement('div');
-        row.className = 'px-3 py-2 bg-[#0d1021] border border-[#2c3159] flex items-center justify-between gap-2';
+        row.className = 'px-3 py-2 bg-[#1a1d36] border border-[#2f3561] flex items-center justify-between gap-2';
 
-        if (currentModalType === 'drawn') {
+        if (state.modalMode === 'latest') {
+          const isMine = state.user.myCodes.includes(item.code);
+          const displayCode = isMine || (q && item.code === q) ? item.code : maskInviteCode(item.code);
+          const isArmedDel = state.armedDeleteCode === item.code;
+
           row.innerHTML = `
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-[#94a3b8]">#${startIdx + idx + 1}</span>
-              <span class="font-pixel-en text-sm sm:text-base text-[#f9c80e]">${entry.code}</span>
-              <span class="text-xs text-[#94a3b8]">${formatShortTime(entry.drawnAt)}</span>
+            <div class="min-w-0">
+              <div class="font-pixel-en text-sm sm:text-base text-white flex items-center gap-2">
+                <span>${displayCode}</span>
+                ${isMine ? '<span class="px-1.5 py-0.5 bg-[#05d9e8] text-[#090a14] text-[10px] font-sans font-bold">我的</span>' : ''}
+              </div>
+              <div class="text-xs text-[#94a3b8] mt-0.5">投入時間：${formatDateTime(item.createdAt)}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <div class="text-right">
+                <div class="text-xs sm:text-sm font-bold text-[#ff2a6d] flex items-center justify-end gap-1">
+                  <span>剩餘 ${item.remaining} 次</span>
+                  ${isMine ? `<button type="button" data-edit-own="${item.code}" class="px-1.5 py-0.5 bg-[#121426] border border-[#f9c80e] text-[#f9c80e] text-xs cursor-pointer hover:bg-[#f9c80e] hover:text-black" title="修改剩餘兌換次數">✏️</button>` : ''}
+                </div>
+                <div class="text-[11px] text-[#94a3b8]">已換 ${30 - item.remaining}/30</div>
+              </div>
+              ${isMine ? `<button type="button" data-delete-own="${item.code}" class="px-2 py-1 ${isArmedDel ? 'bg-[#ff2a6d] text-white font-bold' : 'bg-[#290d1b] border border-[#ff2a6d] text-[#ff2a6d]'} text-xs cursor-pointer hover:bg-[#ff2a6d] hover:text-white">${isArmedDel ? '確定?' : '刪除'}</button>` : ''}
             </div>
           `;
-          const btnCopy = document.createElement('button');
-          btnCopy.type = 'button';
-          btnCopy.textContent = '複製';
-          btnCopy.className = 'px-2.5 py-1 bg-[#05d9e8] text-[#090a14] text-xs font-black cursor-pointer hover:brightness-110';
-          btnCopy.addEventListener('click', () => {
-            copyTextToClipboard(entry.code);
-            SoundFX.confirmCopy();
-            btnCopy.textContent = '已複製!';
-            setTimeout(() => {
-              btnCopy.textContent = '複製';
-            }, 1200);
-          });
-          row.appendChild(btnCopy);
-        } else if (currentModalType === 'graduated') {
+        } else if (state.modalMode === 'drawn') {
+          const poolObj = state.pool.find((c) => c.code === item.code);
+          const rem = poolObj ? poolObj.remaining : 0;
           row.innerHTML = `
-            <div class="flex items-center gap-2">
-              <span class="text-sm">🏆</span>
-              <span class="font-pixel-en text-sm sm:text-base text-[#00ff88]">${entry.code}</span>
+            <div>
+              <div class="font-pixel-en text-sm sm:text-base text-[#f9c80e]">${item.code}</div>
+              <div class="text-xs text-[#94a3b8] mt-0.5">抽出：${formatDateTime(item.drawnAt)} · 剩餘 ${rem} 次</div>
             </div>
-            <span class="text-xs text-[#f9c80e] font-bold">30 / 30 滿額達成！</span>
+            <button
+              type="button"
+              data-copy-drawn="${item.code}"
+              class="px-3 py-1.5 bg-[#00ff88] text-[#090a14] font-bold text-xs sm:text-sm cursor-pointer hover:brightness-110 shrink-0"
+            >
+              複製兌換
+            </button>
           `;
         } else {
-          const isMine = (user.myCodes || []).includes(entry.code);
-          const displayCode = isMine ? entry.code : maskCode(entry.code);
+          // Hall of Fame (300億邀滿榜): Only user's own uploaded codes show edit/delete controls
+          const isMine = state.user.myCodes.includes(item.code);
+          const isArmedDel = state.armedDeleteCode === item.code;
           row.innerHTML = `
-            <div class="flex items-center gap-2">
-              <span class="font-pixel-en text-sm sm:text-base ${isMine ? 'text-[#f9c80e]' : 'text-white'}">${displayCode}</span>
-              ${isMine ? '<span class="px-1.5 py-0.5 bg-[#f9c80e] text-[#090a14] text-[10px] font-black">我的</span>' : ''}
+            <div class="min-w-0">
+              <div class="font-pixel-en text-sm sm:text-base text-[#00ff88] flex items-center gap-2">
+                <span>${item.code}</span>
+                ${isMine ? '<span class="px-1.5 py-0.5 bg-[#05d9e8] text-[#090a14] text-[10px] font-sans font-bold">我的</span>' : ''}
+              </div>
+              <div class="text-xs text-[#94a3b8] mt-0.5">邀滿時間：${formatDateTime(item.graduatedAt || item.createdAt)}</div>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="text-xs text-[#05d9e8] font-bold">剩 ${entry.remaining} 次</span>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="px-2.5 py-1 bg-[#06291a] border border-[#00ff88] text-[#00ff88] font-bold text-xs flex items-center gap-1.5">
+                <span>30 / 30 滿額</span>
+                ${isMine ? `<button type="button" data-edit-own="${item.code}" class="px-1.5 py-0.5 bg-[#121426] border border-[#f9c80e] text-[#f9c80e] text-xs cursor-pointer hover:bg-[#f9c80e] hover:text-black" title="修改剩餘次數（改為 1~29 次將移出邀滿榜回到池子）">✏️</button>` : ''}
+              </span>
+              ${isMine ? `<button type="button" data-delete-own="${item.code}" class="px-2 py-1 ${isArmedDel ? 'bg-[#ff2a6d] text-white font-bold' : 'bg-[#290d1b] border border-[#ff2a6d] text-[#ff2a6d]'} text-xs cursor-pointer hover:bg-[#ff2a6d] hover:text-white">${isArmedDel ? '確定?' : '刪除'}</button>` : ''}
             </div>
           `;
-          if (isMine) {
-            const btnEdit = document.createElement('button');
-            btnEdit.type = 'button';
-            btnEdit.textContent = '✏️';
-            btnEdit.className = 'px-2 py-0.5 bg-[#1e223d] border border-[#f9c80e] text-[#f9c80e] text-xs cursor-pointer';
-            btnEdit.addEventListener('click', () => {
-              openEditRemainingModal(entry.code, entry.remaining);
-            });
-            row.lastElementChild.appendChild(btnEdit);
-          }
         }
 
         elModalItems.appendChild(row);
@@ -2915,392 +3175,338 @@
 
     /**
      * =========================================================================
-     * 9. MAIN SCREEN RENDERER & LIVE TIMERS
+     * 9. EVENT LISTENERS & INITIALIZATION
      * =========================================================================
      */
-    function renderAll() {
-      const pool = PoolService.getPool();
-      const user = PoolService.getUser();
+    ['touchstart', 'touchend', 'click', 'pointerdown', 'keydown'].forEach((evt) => {
+      window.addEventListener(evt, () => SoundFX.unlockAndStartBgm(), { passive: true });
+    });
 
-      // Cloud badge
-      if (PoolService.isCloudConnected()) {
-        elCloudBadge.textContent = 'LIVE';
-        elCloudBadge.className = 'px-1.5 py-0.5 bg-[#062419] border border-[#00ff88] text-[#00ff88] text-[10px] sm:text-xs font-bold';
-      } else {
-        elCloudBadge.textContent = 'LOCAL';
-        elCloudBadge.className = 'px-1.5 py-0.5 bg-[#101324] border border-[#334155] text-[#94a3b8] text-[10px] sm:text-xs';
+    document.getElementById('btn-bgm').addEventListener('click', () => {
+      const on = SoundFX.toggleBgm();
+      document.getElementById('bgm-icon').textContent = on ? '🎵' : '🔇';
+      document.getElementById('bgm-label').textContent = 'BGM';
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      const on = SoundFX.toggleSfx();
+      document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
+    });
+
+    elBtnSkipCoin.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (elCoinOverlay.classList.contains('hidden')) return;
+      SoundFX.click();
+      closeCoinOverlay();
+    });
+    elBtnSkipCoin.addEventListener('click', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (elCoinOverlay.classList.contains('hidden')) return;
+      closeCoinOverlay();
+    });
+
+    elBtnOpenCoin.addEventListener('click', openCoinOverlay);
+
+    elCoinInput.addEventListener('input', () => {
+      elCoinInput.value = elCoinInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
+    });
+    elCoinInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') handleInsertCoin();
+    });
+
+    document.getElementById('btn-rem-prev').addEventListener('click', (e) => {
+      e.stopPropagation();
+      SoundFX.click();
+      elRemPopover.classList.toggle('hidden');
+    });
+    document.getElementById('btn-rem-next').addEventListener('click', (e) => {
+      e.stopPropagation();
+      SoundFX.click();
+      elRemPopover.classList.toggle('hidden');
+    });
+    elCoinRemDisplay.addEventListener('click', (e) => {
+      e.stopPropagation();
+      SoundFX.click();
+      elRemPopover.classList.toggle('hidden');
+    });
+    document.addEventListener('click', (e) => {
+      if (!elRemPopover.contains(e.target)) {
+        elRemPopover.classList.add('hidden');
       }
+    });
 
-      // Active codes in pool
-      const activePool = pool
-        .filter((c) => c.remaining > 0)
-        .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
-
-      elTotalLed.textContent = padLed(activePool.length);
-
-      // Graduated codes marquee (300億邀滿榜)
-      const graduatedPool = pool
-        .filter((c) => c.remaining <= 0)
-        .sort((a, b) => (b.graduatedAt || b.createdAt || '').localeCompare(a.graduatedAt || a.createdAt || ''));
-
-      if (graduatedPool.length === 0) {
-        elGraduatedMarquee.textContent = '尚無滿 30 次代碼，快來互助衝榜！';
-      } else {
-        elGraduatedMarquee.textContent = graduatedPool
-          .map((c) => `🏆 ${c.code} (30/30)`)
-          .join('   ★   ');
+    // Click empty area on Screen 1 to dismiss mobile keyboard / picker ONLY (must click '✕ 略過' to skip)
+    elCoinOverlay.addEventListener('click', (e) => {
+      if (isInsertingCoinLock) return;
+      if (!elRemPopover.classList.contains('hidden') && !elRemPopover.contains(e.target) && e.target !== elCoinRemDisplay) {
+        elRemPopover.classList.add('hidden');
       }
+      if (
+        document.activeElement === elCoinInput &&
+        e.target !== elCoinInput &&
+        !e.target.closest('#btn-insert-coin') &&
+        !e.target.closest('#btn-skip-coin')
+      ) {
+        elCoinInput.blur();
+      }
+    });
 
-      // User's own active code status bar
-      if (user.myCodes && user.myCodes.length > 0) {
-        const activeCode = user.myCodes.includes(user.activeMyCode)
-          ? user.activeMyCode
-          : user.myCodes[0];
-        const found = pool.find((c) => c.code === activeCode);
-        const rem = found ? Number(found.remaining) : 30;
-        const redeemedCount = Math.max(0, Math.min(30, 30 - rem));
-        elActiveUserCodeLabel.textContent = activeCode;
-        elActiveUserRedeemedNum.textContent = String(redeemedCount);
-      } else {
-        elActiveUserCodeLabel.textContent = '尚未投幣';
-        elActiveUserRedeemedNum.textContent = '0';
+    // Fire immediately on pointerdown/touchstart BEFORE mobile keyboard blur shifts the viewport
+    let lastInsertTriggerAt = 0;
+    function triggerInsertOnce(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
       }
-
-      // Latest Codes Preview Card (Top 4 masked)
-      elCardLatest.innerHTML = '';
-      if (activePool.length === 0) {
-        elCardLatest.innerHTML = '<div class="text-xs text-[#64748b] text-center my-auto">目前尚無待互助代碼</div>';
-      } else {
-        activePool.slice(0, 4).forEach((item) => {
-          const line = document.createElement('div');
-          line.className = 'flex items-center justify-between text-xs sm:text-sm py-0.5 border-b border-slate-200 last:border-none';
-          line.innerHTML = `
-            <span class="font-pixel-en text-[11px] sm:text-xs text-[#0f111f]">${maskCode(item.code)}</span>
-            <span class="text-[11px] font-bold text-[#0284c7]">剩${item.remaining}</span>
-          `;
-          elCardLatest.appendChild(line);
-        });
-      }
-
-      // Drawn Records Preview Card (Top 4 full codes)
-      elCardDrawn.innerHTML = '';
-      if (!user.drawnRecords || user.drawnRecords.length === 0) {
-        elCardDrawn.innerHTML = '<div class="text-xs text-[#64748b] text-center my-auto">尚未抽出任何代碼</div>';
-      } else {
-        user.drawnRecords.slice(0, 4).forEach((rec) => {
-          const line = document.createElement('div');
-          line.className = 'flex items-center justify-between text-xs sm:text-sm py-0.5 border-b border-slate-200 last:border-none';
-          line.innerHTML = `
-            <span class="font-pixel-en text-[11px] sm:text-xs text-[#b91c1c]">${rec.code}</span>
-            <span class="text-[10px] text-slate-500">${formatShortTime(rec.drawnAt).split(' ')[1] || '已抽'}</span>
-          `;
-          elCardDrawn.appendChild(line);
-        });
-      }
-
-      // Refresh open modals if visible
-      if (!elListModal.classList.contains('hidden')) {
-        renderListModal();
-      }
-      if (!elMyCodesModal.classList.contains('hidden')) {
-        renderMyCodesModal();
-      }
+      const now = Date.now();
+      if (now - lastInsertTriggerAt < 350) return;
+      lastInsertTriggerAt = now;
+      handleInsertCoin();
     }
 
-    function updateCooldownTicker() {
-      const user = PoolService.getUser();
-      const rem = user.cooldownUntil - Date.now();
-      if (rem > 0) {
-        elCooldownPill.classList.remove('hidden');
-        elHeaderCdTimer.textContent = formatCountdown(rem);
-      } else {
-        elCooldownPill.classList.add('hidden');
-      }
-    }
+    elBtnInsertCoin.addEventListener('pointerdown', triggerInsertOnce);
+    elBtnInsertCoin.addEventListener('touchstart', triggerInsertOnce, { passive: false });
+    elBtnInsertCoin.addEventListener('click', triggerInsertOnce);
 
-    /**
-     * =========================================================================
-     * 10. EVENT BINDINGS & BOOTSTRAP
-     * =========================================================================
-     */
-    function bindEvents() {
-      // Unlock BGM on first user gesture anywhere
-      const unlockAudioOnce = () => {
-        SoundFX.unlockAndStartBgm();
-      };
-      document.addEventListener('pointerdown', unlockAudioOnce, { passive: true });
-      document.addEventListener('click', unlockAudioOnce, { passive: true });
-
-      // Top Utility Bar
-      document.getElementById('btn-bgm').addEventListener('click', (e) => {
-        e.stopPropagation();
-        const on = SoundFX.toggleBgm();
-        document.getElementById('bgm-icon').textContent = on ? '🎵' : '🔇';
-        document.getElementById('bgm-label').textContent = on ? 'BGM' : 'OFF';
-      });
-
-      document.getElementById('btn-sound').addEventListener('click', (e) => {
-        e.stopPropagation();
-        const on = SoundFX.toggleSfx();
-        document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
-      });
-
-      elBtnSkipCoin.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeCoinOverlay(false);
-        setDialogue('歡迎來到 Muse 300億互助拉霸機！拉動右側拉桿抽一組邀請碼吧！', {
-          expr: 'happy',
-          showNextArrow: true
-        });
-        flashLeverSpeechBubble();
-      });
-
-      // Coin Overlay interactions (tap empty backdrop to hide keyboard/popover without skipping)
-      elCoinOverlay.addEventListener('click', (e) => {
-        if (e.target === elCoinOverlay) {
-          if (!elRemPopover.classList.contains('hidden')) {
-            elRemPopover.classList.add('hidden');
-          }
-          if (document.activeElement === elCoinInput) {
-            elCoinInput.blur();
-          }
-        }
-      });
-
-      elCoinStageInner.addEventListener('click', (e) => {
-        if (
-          !elRemPopover.classList.contains('hidden') &&
-          !elRemPopover.contains(e.target) &&
-          e.target !== elCoinRemDisplay
-        ) {
-          elRemPopover.classList.add('hidden');
-        }
-        if (
-          document.activeElement === elCoinInput &&
-          e.target !== elCoinInput &&
-          e.target !== elBtnInsertCoin
-        ) {
-          elCoinInput.blur();
-        }
-      });
-
-      elCoinInput.addEventListener('input', () => {
-        const cleaned = (elCoinInput.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
-        if (elCoinInput.value !== cleaned) {
-          elCoinInput.value = cleaned;
-        }
-      });
-
-      elCoinInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          e.preventDefault();
-          elCoinInput.blur();
-          handleInsertCoin();
-        }
-      });
-
-      document.getElementById('btn-rem-prev').addEventListener('click', (e) => {
-        e.stopPropagation();
-        SoundFX.click();
-        updateCoinRemainingUI(selectedCoinRemaining <= 1 ? 30 : selectedCoinRemaining - 1);
-      });
-
-      document.getElementById('btn-rem-next').addEventListener('click', (e) => {
-        e.stopPropagation();
-        SoundFX.click();
-        updateCoinRemainingUI(selectedCoinRemaining >= 30 ? 1 : selectedCoinRemaining + 1);
-      });
-
-      elCoinRemDisplay.addEventListener('click', (e) => {
-        e.stopPropagation();
-        SoundFX.click();
-        elRemPopover.classList.toggle('hidden');
-      });
-
-      elBtnInsertCoin.addEventListener('click', (e) => {
-        e.stopPropagation();
-        handleInsertCoin();
-      });
-
-      elBtnOpenCoin.addEventListener('click', (e) => {
-        e.stopPropagation();
-        openCoinOverlay();
-      });
-
-      // Slot Lever Pull
-      elSlotLever.addEventListener('click', (e) => {
-        e.stopPropagation();
-        handleLeverPull();
-      });
-
-      // Top Counter & Hall of Fame Marquee
-      document.getElementById('btn-total-pool-counter').addEventListener('click', () => {
-        openListModal('all');
-      });
-
-      document.getElementById('btn-hall-of-fame').addEventListener('click', () => {
-        openListModal('graduated');
-      });
-
-      // Preview Cards
-      elCardLatest.addEventListener('click', () => {
-        openListModal('latest');
-      });
-
-      elCardDrawn.addEventListener('click', () => {
-        openListModal('drawn');
-      });
-
-      // My Codes Modal
-      document.getElementById('btn-user-code-dropdown').addEventListener('click', () => {
-        openMyCodesModal();
-      });
-
-      document.getElementById('btn-close-my-codes-modal').addEventListener('click', () => {
-        closeMyCodesModal();
-      });
-
-      elMyCodesModal.addEventListener('click', (e) => {
-        if (e.target === elMyCodesModal) {
-          closeMyCodesModal();
-        }
-      });
-
-      document.getElementById('btn-dropdown-add-new').addEventListener('click', () => {
-        closeMyCodesModal();
-        openCoinOverlay();
-      });
-
-      // List Modal
-      document.getElementById('btn-close-modal').addEventListener('click', () => {
-        closeListModal();
-      });
-
-      elListModal.addEventListener('click', (e) => {
-        if (e.target === elListModal) {
-          closeListModal();
-        }
-      });
-
-      elModalSearchInput.addEventListener('input', () => {
-        currentModalPage = 1;
-        renderListModal();
-      });
-
-      elBtnPagePrev.addEventListener('click', () => {
-        if (currentModalPage > 1) {
-          SoundFX.click();
-          currentModalPage--;
-          renderListModal();
-        }
-      });
-
-      elBtnPageNext.addEventListener('click', () => {
-        SoundFX.click();
-        currentModalPage++;
-        renderListModal();
-      });
-
-      elBtnClearDrawn.addEventListener('click', () => {
-        SoundFX.click();
-        const user = PoolService.getUser();
-        user.drawnRecords = [];
-        PoolService.saveUser(user);
-        renderAll();
-        renderListModal();
-        setDialogue('已清除所有本機抽出記錄！', {
-          expr: 'happy',
-          showNextArrow: true
-        });
-      });
-
-      // Edit Remaining Modal
-      document.getElementById('btn-close-edit-modal').addEventListener('click', () => {
-        closeEditRemainingModal();
-      });
-
-      document.getElementById('btn-cancel-edit').addEventListener('click', () => {
-        closeEditRemainingModal();
-      });
-
-      elEditModal.addEventListener('click', (e) => {
-        if (e.target === elEditModal) {
-          closeEditRemainingModal();
-        }
-      });
-
-      document.getElementById('btn-edit-minus').addEventListener('click', () => {
-        SoundFX.click();
-        editingTargetVal = Math.max(0, editingTargetVal - 1);
-        elEditVal.textContent = String(editingTargetVal);
-      });
-
-      document.getElementById('btn-edit-plus').addEventListener('click', () => {
-        SoundFX.click();
-        editingTargetVal = Math.min(30, editingTargetVal + 1);
-        elEditVal.textContent = String(editingTargetVal);
-      });
-
-      document.getElementById('btn-confirm-edit').addEventListener('click', async () => {
-        SoundFX.click();
-        const code = editingTargetCode;
-        const nextVal = editingTargetVal;
-        await PoolService.updateCodeRemaining(code, nextVal);
-        closeEditRemainingModal();
-        renderAll();
-        if (nextVal === 0) {
-          setDialogue(`恭喜！【${code}】已設為 30/30 滿額，直接光榮登上「300億邀滿榜」！`, {
-            expr: 'star',
-            showNextArrow: true
-          });
-        } else {
-          setDialogue(`已將【${code}】的剩餘兌換次數更新為 ${nextVal} 次！`, {
-            expr: 'happy',
-            showNextArrow: true
-          });
-        }
-      });
-
-      // RPG Dialogue Box Next Tip
-      elDialogueBox.addEventListener('click', () => {
-        SoundFX.unlockAndStartBgm();
-        if (!elDialogueActions.classList.contains('hidden')) return;
-        SoundFX.click();
-        const nextMsg = IDLE_TIPS[tipIndex % IDLE_TIPS.length];
-        tipIndex++;
-        setDialogue(nextMsg, {
-          expr: 'happy',
-          showNextArrow: true
-        });
-      });
-
-      // Force Cloud Sync when returning to browser tab/app
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) {
-          PoolService.syncCloudNow();
-        }
-      });
-
-      window.addEventListener('focus', () => {
-        PoolService.syncCloudNow();
-      });
-    }
-
-    async function bootstrap() {
-      buildRemainingGrids();
-      setReelsDisplay('XK6BD4');
-      bindEvents();
+    // My Uploaded Codes Independent Modal Controls
+    function openMyCodesModal() {
+      SoundFX.click();
+      state.armedDeleteCode = null;
       renderAll();
-      updateCooldownTicker();
-      setInterval(updateCooldownTicker, 1000);
+      elMyCodesModal.classList.remove('hidden');
+    }
+
+    function closeMyCodesModal() {
+      SoundFX.click();
+      state.armedDeleteCode = null;
+      elMyCodesModal.classList.add('hidden');
+    }
+
+    document.getElementById('btn-user-code-dropdown').addEventListener('click', (e) => {
+      e.stopPropagation();
+      openMyCodesModal();
+    });
+
+    document.getElementById('btn-close-my-codes-modal').addEventListener('click', closeMyCodesModal);
+    elMyCodesModal.addEventListener('click', (e) => {
+      if (e.target === elMyCodesModal) closeMyCodesModal();
+    });
+
+    elUserCodesList.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const selBtn = e.target.closest('[data-select-my]');
+      if (selBtn) {
+        const code = selBtn.getAttribute('data-select-my');
+        SoundFX.click();
+        state.user.activeMyCode = code;
+        PoolService.saveUser(state.user);
+        elMyCodesModal.classList.add('hidden');
+        renderAll();
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-edit-own]');
+      if (editBtn) {
+        const code = editBtn.getAttribute('data-edit-own');
+        openEditRemainingModal(code);
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-delete-own]');
+      if (delBtn) {
+        const code = delBtn.getAttribute('data-delete-own');
+        handleDeleteOwnCode(code);
+      }
+    });
+
+    document.getElementById('btn-dropdown-add-new').addEventListener('click', () => {
+      elMyCodesModal.classList.add('hidden');
+      openCoinOverlay();
+    });
+
+    // Lever Pull & Speech Bubble Click
+    elLever.addEventListener('click', () => {
+      if (!elCoinOverlay.classList.contains('hidden')) return;
+      spinSlotMachine();
+    });
+
+    if (elLeverBubble) {
+      elLeverBubble.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (!elCoinOverlay.classList.contains('hidden')) return;
+        spinSlotMachine();
+      });
+    }
+
+    // Card Clicks
+    elCardLatest.addEventListener('click', () => openModal('latest'));
+    document.getElementById('btn-total-pool-counter').addEventListener('click', () => openModal('latest'));
+    elCardDrawn.addEventListener('click', () => openModal('drawn'));
+    document.getElementById('btn-hall-of-fame').addEventListener('click', () => openModal('graduated'));
+
+    // Modal Controls
+    document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+    elListModal.addEventListener('click', (e) => {
+      if (e.target === elListModal) closeModal();
+    });
+
+    elModalSearchInput.addEventListener('input', () => {
+      state.modalSearch = elModalSearchInput.value;
+      state.modalPage = 1;
+      renderModalContent();
+    });
+
+    elBtnPagePrev.addEventListener('click', () => {
+      if (state.modalPage > 1) {
+        SoundFX.click();
+        state.modalPage--;
+        renderModalContent();
+      }
+    });
+
+    elBtnPageNext.addEventListener('click', () => {
+      SoundFX.click();
+      state.modalPage++;
+      renderModalContent();
+    });
+
+    elModalItems.addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-edit-own]');
+      if (editBtn) {
+        e.stopPropagation();
+        const code = editBtn.getAttribute('data-edit-own');
+        openEditRemainingModal(code);
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-delete-own]');
+      if (delBtn) {
+        e.stopPropagation();
+        const code = delBtn.getAttribute('data-delete-own');
+        handleDeleteOwnCode(code);
+        return;
+      }
+
+      const copyBtn = e.target.closest('[data-copy-drawn]');
+      if (copyBtn) {
+        const code = copyBtn.getAttribute('data-copy-drawn');
+        SoundFX.click();
+        elListModal.classList.add('hidden');
+        promptCooldownConfirm(code, 'drawn');
+      }
+    });
+
+    // Edit Remaining Modal Controls (Supports 0 ~ 30)
+    document.getElementById('btn-close-edit-modal').addEventListener('click', () => {
+      SoundFX.click();
+      closeEditRemainingModal();
+    });
+    document.getElementById('btn-cancel-edit').addEventListener('click', () => {
+      SoundFX.click();
+      closeEditRemainingModal();
+    });
+    elEditModal.addEventListener('click', (e) => {
+      if (e.target === elEditModal) closeEditRemainingModal();
+    });
+    document.getElementById('btn-edit-minus').addEventListener('click', () => {
+      SoundFX.click();
+      state.editingRemainingVal = Math.max(0, state.editingRemainingVal - 1);
+      elEditRemainingVal.textContent = String(state.editingRemainingVal);
+    });
+    document.getElementById('btn-edit-plus').addEventListener('click', () => {
+      SoundFX.click();
+      state.editingRemainingVal = Math.min(30, state.editingRemainingVal + 1);
+      elEditRemainingVal.textContent = String(state.editingRemainingVal);
+    });
+    document.getElementById('btn-confirm-edit').addEventListener('click', confirmEditRemaining);
+
+    // Clear All Drawn Records (Two-step confirm)
+    elBtnClearDrawn.addEventListener('click', () => {
+      SoundFX.click();
+      if (!state.clearDrawnArmed) {
+        state.clearDrawnArmed = true;
+        elBtnClearDrawn.textContent = '再次點擊確認清除！';
+        setTimeout(() => {
+          state.clearDrawnArmed = false;
+          elBtnClearDrawn.textContent = '清除所有記錄';
+        }, 3500);
+        return;
+      }
+      state.user.drawnRecords = [];
+      PoolService.saveUser(state.user);
+      state.clearDrawnArmed = false;
+      elBtnClearDrawn.textContent = '清除所有記錄';
+      renderAll();
+      renderModalContent();
+    });
+
+    // Delegated Developer Copy Promo Buttons
+    document.addEventListener('click', (e) => {
+      const devBtn = e.target.closest('[data-dev-copy]');
+      if (!devBtn || devBtn.disabled) return;
+      const { code, isFull } = getDevCodeStats();
+      if (isFull) return;
+      e.stopPropagation();
+      SoundFX.click();
+      if (!elCoinOverlay.classList.contains('hidden')) {
+        closeCoinOverlay();
+      }
+      promptCooldownConfirm(code, 'dev');
+    });
+
+    // Dialogue Box & Next Arrow Click Handler
+    elRpgDialogue.addEventListener('click', (e) => {
+      if (e.target.closest('button')) return;
+      advanceDialogueBox();
+    });
+
+    elBtnDialogueNext.addEventListener('click', (e) => {
+      e.stopPropagation();
+      advanceDialogueBox();
+    });
+
+    setInterval(() => {
+      updateCooldownIndicators();
+    }, 1000);
+
+    setInterval(() => {
+      flashLeverSpeechBubble();
+    }, 7500);
+
+    window.addEventListener('resize', () => {
+      renderAll();
+    });
+
+    // Re-sync Firestore whenever switching back to the browser tab or app on mobile
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        PoolService.syncCloudNow();
+      }
+    });
+    window.addEventListener('pageshow', () => {
+      PoolService.syncCloudNow();
+    });
+
+    // Boot Application
+    async function init() {
+      buildRemainingGrid();
+      buildEditRemainingGrid();
+      setCoinRemaining(30);
+      renderAll();
+      showCurrentIdleDialogue();
 
       await PoolService.initCloud(() => {
         renderAll();
+        if (!elListModal.classList.contains('hidden')) {
+          renderModalContent();
+        }
       });
       renderAll();
     }
 
-    bootstrap();
+    init();
   </script>
 </body>
 
