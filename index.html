@@ -1419,7 +1419,6 @@
       getFirestore,
       collection,
       doc,
-      getDoc,
       getDocs,
       setDoc,
       deleteDoc,
@@ -1876,8 +1875,7 @@
           auth = getAuth(app);
           try {
             db = initializeFirestore(app, {
-              experimentalForceLongPolling: true,
-              useFetchStreams: false
+              experimentalAutoDetectLongPolling: true
             });
           } catch (fsErr) {
             db = getFirestore(app);
@@ -1885,14 +1883,14 @@
 
           await Promise.race([
             signInAnonymously(auth),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('Auth timeout')), 4500))
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Auth timeout')), 6000))
           ]);
 
           colRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes');
 
           const initialSnap = await Promise.race([
             getDocs(colRef),
-            new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore reachability timeout')), 4500))
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore reachability timeout')), 8000))
           ]);
 
           if (initialSnap.empty) {
@@ -1976,35 +1974,12 @@
         saveUser,
         async insertCode(code, remaining) {
           lastCloudWriteError = '';
-          let pool = loadLocalPool();
+          const pool = loadLocalPool();
           const nowIso = new Date().toISOString();
 
-          // When connected to cloud, check Firestore directly so stale local cache never blocks re-adding a cleared code
-          if (cloudReady && db) {
-            try {
-              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
-              const snap = await Promise.race([
-                getDoc(docRef),
-                new Promise((_, reject) => setTimeout(() => reject(new Error('Read timeout')), 3000))
-              ]);
-              if (snap.exists() && !snap.data().deleted) {
-                const cloudExisting = { ...snap.data(), code };
-                if (!pool.some((item) => item.code === code)) {
-                  pool.unshift(cloudExisting);
-                  saveLocalPool(pool);
-                }
-                return { duplicate: true, item: cloudExisting };
-              }
-              // Remove any stale local-only copy if cloud does not have this code
-              pool = pool.filter((item) => item.code !== code);
-            } catch (e) {
-              console.warn('Cloud pre-check fallback:', e);
-            }
-          } else {
-            const existing = pool.find((item) => item.code === code);
-            if (existing) {
-              return { duplicate: true, item: existing };
-            }
+          const existing = pool.find((item) => item.code === code);
+          if (existing) {
+            return { duplicate: true, item: existing, cloudWritePromise: Promise.resolve(null) };
           }
 
           const newItem = {
@@ -2017,21 +1992,19 @@
           pool.unshift(newItem);
           saveLocalPool(pool);
 
+          let cloudWritePromise = Promise.resolve(null);
           if (cloudReady && db) {
             pendingUpserts.set(code, { item: newItem, ts: Date.now() });
-            try {
-              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
-              await Promise.race([
-                setDoc(docRef, { ...newItem, deleted: false }, { merge: true }),
-                new Promise((_, reject) => setTimeout(() => reject(new Error('Write timeout')), 3500))
-              ]);
-            } catch (e) {
-              lastCloudWriteError = (e && (e.code || e.message)) || 'unknown';
+            const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
+            cloudWritePromise = setDoc(docRef, { ...newItem, deleted: false }, { merge: true }).catch((e) => {
+              const errCode = (e && (e.code || e.message)) || 'unknown';
+              lastCloudWriteError = errCode;
               console.warn('Cloud insert sync error:', e);
-            }
+              return { error: errCode };
+            });
           }
 
-          return { duplicate: false, item: newItem };
+          return { duplicate: false, item: newItem, cloudWritePromise };
         },
         async updateCodeRemaining(code, newRemaining) {
           if (!loadUser().myCodes.includes(code)) return null;
@@ -2463,7 +2436,7 @@
         const coinTips = [
           { expr: 'happy', text: '請在硬幣上寫下自己的兌換碼！' },
           { expr: 'wink', text: '點選下方數字或左右三角，可直接從 1~30 選擇剩餘兌換次數喔！' },
-          { expr: 'chill', text: '若暫時沒有自己的兌換碼，也可點硬幣右上角「略過」直接拉霸互助！' }
+          { expr: 'chill', text: '若暫時沒有自己的兌換碼，也可點金幣右上方的「略過」直接拉霸互助！' }
         ];
         const tip = coinTips[state.coinDialogueIdx % coinTips.length];
         setMascotExpression(tip.expr);
@@ -2800,7 +2773,7 @@
           elGiantCoin.style.opacity = '0';
         }, 520);
 
-        setTimeout(() => {
+        setTimeout(async () => {
           elBtnOpenCoin.classList.remove('receiving-coin');
           elCoinOverlay.classList.add('hidden');
           elBtnSkipCoin.classList.add('hidden');
@@ -2814,13 +2787,18 @@
           isInsertingCoinLock = false;
           renderAll();
 
+          if (res.cloudWritePromise) {
+            await res.cloudWritePromise;
+          }
+
+          const writeErr = PoolService.getLastCloudWriteError();
           if (res.duplicate) {
             setDialogue(`代碼【${raw}】已在池中不重複新增，已幫您切換顯示它的兌換進度！`, {
               expr: 'wink',
               showNextArrow: true
             });
-          } else if (PoolService.getLastCloudWriteError()) {
-            setDialogue(`已記錄【${raw}】，但雲端寫入被擋下（請確認 Firebase Firestore 規則允許讀寫）！`, {
+          } else if (writeErr) {
+            setDialogue(`已記錄【${raw}】，但雲端寫入失敗（${writeErr}）！`, {
               expr: 'wow',
               showNextArrow: true
             });
@@ -3195,15 +3173,11 @@
 
     elBtnSkipCoin.addEventListener('pointerdown', (e) => {
       e.preventDefault();
-      e.stopPropagation();
-      if (elCoinOverlay.classList.contains('hidden')) return;
       SoundFX.click();
       closeCoinOverlay();
     });
     elBtnSkipCoin.addEventListener('click', (e) => {
       e.preventDefault();
-      e.stopPropagation();
-      if (elCoinOverlay.classList.contains('hidden')) return;
       closeCoinOverlay();
     });
 
@@ -3237,18 +3211,14 @@
       }
     });
 
-    // Click empty area on Screen 1 to dismiss mobile keyboard / picker ONLY (must click '✕ 略過' to skip)
+    // Click empty dark backdrop area on Screen 1 (Giant Coin Overlay) to dismiss keyboard/popover only (must click '✕ 略過' to skip)
     elCoinOverlay.addEventListener('click', (e) => {
       if (isInsertingCoinLock) return;
-      if (!elRemPopover.classList.contains('hidden') && !elRemPopover.contains(e.target) && e.target !== elCoinRemDisplay) {
+      if (e.target.closest('#coin-stage-inner')) return;
+      if (!elRemPopover.classList.contains('hidden')) {
         elRemPopover.classList.add('hidden');
       }
-      if (
-        document.activeElement === elCoinInput &&
-        e.target !== elCoinInput &&
-        !e.target.closest('#btn-insert-coin') &&
-        !e.target.closest('#btn-skip-coin')
-      ) {
+      if (document.activeElement === elCoinInput) {
         elCoinInput.blur();
       }
     });
