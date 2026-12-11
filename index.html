@@ -1428,13 +1428,14 @@
 
     /**
      * =========================================================================
-     * 2. AUDIO ENGINE (CUSTOM USER BGM .MOV WITH CHIPTUNE FALLBACK + SFX)
+     * 2. AUDIO ENGINE (CUSTOM USER BGM .MOV WITH CHIPTUNE FALLBACK + BOOSTED SFX)
      * =========================================================================
      */
     const SoundFX = (() => {
       let ctx = null;
       let sfxEnabled = true;
       let bgmEnabled = true;
+      let bgmDucked = false;
       let bgmTimer = null;
       let bgmStep = 0;
       let customMediaFailed = false;
@@ -1468,7 +1469,7 @@
         return ctx;
       }
 
-      function playTone(freq, type, duration, vol = 0.09, delay = 0) {
+      function playTone(freq, type, duration, vol = 0.28, delay = 0) {
         if (!sfxEnabled) return;
         const c = ensureContext();
         if (!c) return;
@@ -1486,17 +1487,23 @@
         } catch (e) {}
       }
 
+      function applyBgmVolume() {
+        if (!customBgmEl) return;
+        customBgmEl.volume = bgmDucked ? 0.14 : 0.34;
+      }
+
       function playBgmNote(midi, type, dur, peakVol) {
-        if (!bgmEnabled || !midi) return;
+        if (!bgmEnabled || !midi || document.hidden) return;
         const c = ensureContext();
         if (!c || c.state !== 'running') return;
         try {
           const osc = c.createOscillator();
           const gain = c.createGain();
+          const scale = bgmDucked ? 0.45 : 1;
           osc.type = type;
           osc.frequency.setValueAtTime(midiToFreq(midi), c.currentTime);
           gain.gain.setValueAtTime(0.0001, c.currentTime);
-          gain.gain.linearRampToValueAtTime(peakVol, c.currentTime + 0.018);
+          gain.gain.linearRampToValueAtTime(peakVol * scale, c.currentTime + 0.018);
           gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + dur);
           osc.connect(gain);
           gain.connect(c.destination);
@@ -1510,9 +1517,9 @@
         const c = ensureContext();
         if (!c || c.state !== 'running') return;
         const idx = bgmStep % BGM_LEAD.length;
-        playBgmNote(BGM_LEAD[idx], 'triangle', 0.24, 0.032);
+        playBgmNote(BGM_LEAD[idx], 'triangle', 0.24, 0.028);
         if (BGM_BASS[idx]) {
-          playBgmNote(BGM_BASS[idx], 'sine', 0.34, 0.048);
+          playBgmNote(BGM_BASS[idx], 'sine', 0.34, 0.042);
         }
         bgmStep++;
       }
@@ -1530,9 +1537,9 @@
       }
 
       function startCustomOrFallbackBgm() {
-        if (!bgmEnabled) return;
+        if (!bgmEnabled || document.hidden) return;
         if (customBgmEl && !customMediaFailed) {
-          customBgmEl.volume = 0.65;
+          applyBgmVolume();
           const p = customBgmEl.play();
           if (p && typeof p.catch === 'function') {
             p.catch(() => {
@@ -1559,17 +1566,40 @@
       if (customBgmEl) {
         customBgmEl.addEventListener('error', () => {
           customMediaFailed = true;
-          if (bgmEnabled) {
+          if (bgmEnabled && !document.hidden) {
             ensureContext();
             startFallbackLoop();
           }
         });
       }
 
+      // Immediately pause BGM when switching apps, locking screen, or returning to home screen
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          stopAllBgm();
+        } else if (bgmEnabled) {
+          startCustomOrFallbackBgm();
+        }
+      });
+
+      window.addEventListener('pagehide', () => {
+        stopAllBgm();
+      });
+
+      window.addEventListener('pageshow', () => {
+        if (!document.hidden && bgmEnabled) {
+          startCustomOrFallbackBgm();
+        }
+      });
+
       return {
         unlockAndStartBgm() {
           ensureContext();
-          if (bgmEnabled) startCustomOrFallbackBgm();
+          if (bgmEnabled && !document.hidden) startCustomOrFallbackBgm();
+        },
+        duckBgm(isDucked) {
+          bgmDucked = Boolean(isDucked);
+          applyBgmVolume();
         },
         toggleBgm() {
           bgmEnabled = !bgmEnabled;
@@ -1582,34 +1612,34 @@
         },
         toggleSfx() {
           sfxEnabled = !sfxEnabled;
-          if (sfxEnabled) playTone(660, 'square', 0.08, 0.07);
+          if (sfxEnabled) playTone(660, 'square', 0.09, 0.26);
           return sfxEnabled;
         },
         coinInsert() {
-          playTone(987.77, 'square', 0.08, 0.09, 0);
-          playTone(1318.51, 'square', 0.26, 0.09, 0.08);
+          playTone(987.77, 'square', 0.09, 0.34, 0);
+          playTone(1318.51, 'square', 0.28, 0.36, 0.08);
         },
         leverPull() {
-          playTone(220, 'sawtooth', 0.09, 0.08, 0);
-          playTone(150, 'sawtooth', 0.12, 0.08, 0.06);
+          playTone(220, 'sawtooth', 0.11, 0.34, 0);
+          playTone(150, 'sawtooth', 0.14, 0.34, 0.06);
         },
         reelTick(idx = 0) {
-          playTone(340 + idx * 45, 'triangle', 0.04, 0.05);
+          playTone(360 + idx * 45, 'triangle', 0.05, 0.22);
         },
         reelStop(idx = 0) {
-          playTone(520 + idx * 55, 'square', 0.08, 0.08);
+          playTone(540 + idx * 55, 'square', 0.09, 0.34);
         },
         win() {
           [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-            playTone(f, 'square', 0.14, 0.09, i * 0.07);
+            playTone(f, 'square', 0.16, 0.38, i * 0.07);
           });
         },
         confirmCopy() {
-          playTone(880, 'square', 0.08, 0.08, 0);
-          playTone(1174.66, 'square', 0.18, 0.08, 0.08);
+          playTone(880, 'square', 0.09, 0.32, 0);
+          playTone(1174.66, 'square', 0.20, 0.34, 0.08);
         },
         click() {
-          playTone(580, 'triangle', 0.045, 0.06);
+          playTone(580, 'triangle', 0.05, 0.22);
         }
       };
     })();
@@ -2792,6 +2822,7 @@
       const targetChars = chosen.code.split('');
 
       state.isSpinning = true;
+      SoundFX.duckBgm(true);
       if (elLeverBubble) elLeverBubble.classList.add('hidden');
       elLever.classList.add('pulled');
       elCabinet.classList.remove('celebrating');
@@ -2825,6 +2856,7 @@
           if (idx === 5) {
             state.isSpinning = false;
             SoundFX.win();
+            setTimeout(() => SoundFX.duckBgm(false), 650);
             elCabinet.classList.add('celebrating');
             setTimeout(() => elCabinet.classList.remove('celebrating'), 2400);
 
