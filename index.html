@@ -1539,7 +1539,7 @@
       function applyBgmVolume() {
         if (!customBgmEl) return;
         customBgmEl.muted = false;
-        customBgmEl.volume = bgmDucked ? 0.14 : 0.40;
+        customBgmEl.volume = bgmDucked ? 0.12 : 0.36;
       }
 
       function playBgmNote(midi, type, dur, peakVol) {
@@ -1699,10 +1699,12 @@
 
     /**
      * =========================================================================
-     * 3. POOL & USER STATE SERVICE (LOW-QUOTA FIRESTORE REST API + LOCAL SYNC)
-     *    - No code blacklist at all (any 6-char code works)
-     *    - Background sync throttled to 60s + visibility throttle 30s to save quota
-     *    - Automatic 5-minute backoff if Firestore returns 429 RESOURCE_EXHAUSTED
+     * 3. POOL & USER STATE SERVICE (SINGLE-DOCUMENT QUOTA-SAVING ARCHITECTURE)
+     *    - Stores all invite codes inside ONE single Firestore document
+     *      (invite_codes/pool_state) so every sync costs ONLY 1 read total!
+     *    - Uses updateMask.fieldPaths for atomic per-code updates & deletions
+     *      so concurrent users never overwrite each other's codes.
+     *    - No code blacklist at all (any 6-char code works).
      * =========================================================================
      */
     const PoolService = (() => {
@@ -1713,16 +1715,17 @@
       const COOLDOWN_MS = 10 * 60 * 1000;
       const DEV_CODE = 'XK6BD4';
 
-      // Quota-saving intervals
-      const BG_POLL_INTERVAL_MS = 60 * 1000;       // 60 seconds background sync
-      const MIN_AUTO_SYNC_GAP_MS = 30 * 1000;      // At least 30 seconds between non-forced syncs
+      // Quota-saving intervals (1 read per sync!)
+      const BG_POLL_INTERVAL_MS = 30 * 1000;       // 30 seconds background sync (costs only 1 read)
+      const MIN_AUTO_SYNC_GAP_MS = 15 * 1000;      // At least 15 seconds between non-forced syncs
       const QUOTA_BACKOFF_MS = 5 * 60 * 1000;      // Pause auto-sync for 5 min if 429 quota hit
 
       const SEED_CODES = [
         { code: 'XK6BD4', remaining: 28, createdAt: '2026-12-11T10:15:00Z', graduatedAt: null }
       ];
 
-      const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${USER_FIREBASE_CONFIG.projectId}/databases/(default)/documents/artifacts/${APP_ID}/public/data/invite_codes`;
+      // Single master document inside the existing permitted invite_codes collection
+      const MASTER_DOC_URL = `https://firestore.googleapis.com/v1/projects/${USER_FIREBASE_CONFIG.projectId}/databases/(default)/documents/artifacts/${APP_ID}/public/data/invite_codes/pool_state`;
 
       let cloudReady = false;
       let lastCloudError = '';
@@ -1883,61 +1886,97 @@
         return `${res.status}${detail ? ' ' + detail : ''}`;
       }
 
-      function parseFirestoreDoc(d) {
-        const nameParts = String(d.name || '').split('/');
-        const docId = nameParts[nameParts.length - 1] || '';
-        const f = d.fields || {};
-        if (f.deleted && f.deleted.booleanValue) return null;
-        const code = (f.code && f.code.stringValue) || docId;
-        if (!code) return null;
-        const remRaw = f.remaining
-          ? (f.remaining.integerValue !== undefined ? f.remaining.integerValue : f.remaining.doubleValue)
-          : 0;
-        const remaining = Math.max(0, Math.min(30, Number(remRaw) || 0));
-        const createdAt = (f.createdAt && f.createdAt.stringValue) || new Date().toISOString();
-        const graduatedAt = (f.graduatedAt && f.graduatedAt.stringValue) || null;
-        return { code, remaining, createdAt, graduatedAt };
+      // Parse the single master document's `items` map into an array of code objects
+      function parseMasterPoolDoc(docJson) {
+        const rootFields = (docJson && docJson.fields) || {};
+        const itemsMap = (rootFields.items && rootFields.items.mapValue && rootFields.items.mapValue.fields) || {};
+        const list = [];
+
+        Object.keys(itemsMap).forEach((key) => {
+          const entry = itemsMap[key];
+          if (!entry || !entry.mapValue || !entry.mapValue.fields) return;
+          const f = entry.mapValue.fields;
+          if (f.deleted && f.deleted.booleanValue) return;
+
+          const code = (f.code && f.code.stringValue) || key;
+          if (!code) return;
+
+          const remRaw = f.remaining
+            ? (f.remaining.integerValue !== undefined ? f.remaining.integerValue : f.remaining.doubleValue)
+            : 0;
+          const remaining = Math.max(0, Math.min(30, Number(remRaw) || 0));
+          const createdAt = (f.createdAt && f.createdAt.stringValue) || new Date().toISOString();
+          const graduatedAt = (f.graduatedAt && f.graduatedAt.stringValue) || null;
+          list.push({ code, remaining, createdAt, graduatedAt });
+        });
+
+        return list;
       }
 
-      function toFirestoreFields(item) {
+      // Build a Firestore mapValue for a single code entry inside `items.{code}`
+      function toCodeMapValue(item) {
         return {
-          fields: {
-            code: { stringValue: String(item.code) },
-            remaining: { integerValue: String(Math.max(0, Math.min(30, Number(item.remaining) || 0))) },
-            createdAt: { stringValue: String(item.createdAt || new Date().toISOString()) },
-            graduatedAt: item.graduatedAt ? { stringValue: String(item.graduatedAt) } : { nullValue: null },
-            deleted: { booleanValue: false }
+          mapValue: {
+            fields: {
+              code: { stringValue: String(item.code) },
+              remaining: { integerValue: String(Math.max(0, Math.min(30, Number(item.remaining) || 0))) },
+              createdAt: { stringValue: String(item.createdAt || new Date().toISOString()) },
+              graduatedAt: item.graduatedAt ? { stringValue: String(item.graduatedAt) } : { nullValue: null },
+              deleted: { booleanValue: false }
+            }
           }
         };
       }
 
+      // Atomic single-field PATCH on `items.{code}` so concurrent users never overwrite each other
+      async function patchSingleCodeInMaster(item) {
+        const maskUrl = `${MASTER_DOC_URL}?updateMask.fieldPaths=${encodeURIComponent(`items.${item.code}`)}`;
+        return authedFetch(maskUrl, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fields: {
+              items: {
+                mapValue: {
+                  fields: {
+                    [item.code]: toCodeMapValue(item)
+                  }
+                }
+              }
+            }
+          })
+        });
+      }
+
+      // Atomic single-field removal on `items.{code}` via updateMask with omitted field
+      async function removeSingleCodeFromMaster(code) {
+        const maskUrl = `${MASTER_DOC_URL}?updateMask.fieldPaths=${encodeURIComponent(`items.${code}`)}`;
+        return authedFetch(maskUrl, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            fields: {
+              items: {
+                mapValue: {
+                  fields: {}
+                }
+              }
+            }
+          })
+        });
+      }
+
       async function fetchCloudPool() {
-        const allDocs = [];
-        let pageToken = '';
-        let safetyPages = 0;
-
-        while (safetyPages < 5) {
-          safetyPages++;
-          const url = `${FIRESTORE_BASE}?pageSize=300${pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''}`;
-          const res = await authedFetch(url, { method: 'GET' });
-          if (!res.ok) {
-            throw new Error(await parseErrorResponse(res));
-          }
-          const data = await res.json();
-          if (Array.isArray(data.documents)) {
-            data.documents.forEach((d) => {
-              const parsed = parseFirestoreDoc(d);
-              if (parsed) allDocs.push(parsed);
-            });
-          }
-          if (data.nextPageToken) {
-            pageToken = data.nextPageToken;
-          } else {
-            break;
-          }
+        // Costs ONLY 1 document read regardless of how many hundreds of codes exist!
+        const res = await authedFetch(MASTER_DOC_URL, { method: 'GET' });
+        if (res.status === 404) {
+          return [];
         }
-
-        return allDocs;
+        if (!res.ok) {
+          throw new Error(await parseErrorResponse(res));
+        }
+        const data = await res.json();
+        return parseMasterPoolDoc(data);
       }
 
       async function syncCloudNow(force = false) {
@@ -1961,15 +2000,11 @@
           lastCloudError = '';
           cloudReady = true;
 
-          // If cloud is completely empty, seed developer code once
+          // If master document doesn't exist yet, initialize it with developer code once
           if (list.length === 0) {
             const devSeed = JSON.parse(JSON.stringify(SEED_CODES[0]));
             list.push(devSeed);
-            authedFetch(`${FIRESTORE_BASE}/${encodeURIComponent(devSeed.code)}`, {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(toFirestoreFields(devSeed))
-            }).catch(() => {});
+            patchSingleCodeInMaster(devSeed).catch(() => {});
           }
 
           saveLocalPool(list);
@@ -2043,11 +2078,7 @@
         async writeCodeToCloud(item) {
           if (!isFirebaseConfigured) return { ok: false, error: 'LOCAL_ONLY' };
           try {
-            const res = await authedFetch(`${FIRESTORE_BASE}/${encodeURIComponent(item.code)}`, {
-              method: 'PATCH',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify(toFirestoreFields(item))
-            });
+            const res = await patchSingleCodeInMaster(item);
             if (!res.ok) {
               const errMsg = await parseErrorResponse(res);
               lastCloudError = errMsg;
@@ -2079,11 +2110,7 @@
 
           if (isFirebaseConfigured && updatedObj) {
             try {
-              const res = await authedFetch(`${FIRESTORE_BASE}/${encodeURIComponent(code)}`, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify(toFirestoreFields(updatedObj))
-              });
+              const res = await patchSingleCodeInMaster(updatedObj);
               if (!res.ok) {
                 lastCloudError = await parseErrorResponse(res);
               }
@@ -2110,9 +2137,7 @@
 
           if (isFirebaseConfigured) {
             try {
-              const res = await authedFetch(`${FIRESTORE_BASE}/${encodeURIComponent(normalizedCode)}`, {
-                method: 'DELETE'
-              });
+              const res = await removeSingleCodeFromMaster(normalizedCode);
               if (!res.ok && res.status !== 404) {
                 lastCloudError = await parseErrorResponse(res);
               }
@@ -2142,19 +2167,7 @@
 
           if (isFirebaseConfigured && updatedItem) {
             try {
-              const maskUrl = `${FIRESTORE_BASE}/${encodeURIComponent(code)}?updateMask.fieldPaths=remaining&updateMask.fieldPaths=graduatedAt`;
-              const res = await authedFetch(maskUrl, {
-                method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                  fields: {
-                    remaining: { integerValue: String(updatedItem.remaining) },
-                    graduatedAt: updatedItem.graduatedAt
-                      ? { stringValue: String(updatedItem.graduatedAt) }
-                      : { nullValue: null }
-                  }
-                })
-              });
+              const res = await patchSingleCodeInMaster(updatedItem);
               if (!res.ok) {
                 lastCloudError = await parseErrorResponse(res);
               }
