@@ -1103,22 +1103,22 @@
           class="px-2 py-0.5 bg-[#06070f] border-2 border-[#f9c80e] text-[#f9c80e] font-pixel-en text-sm sm:text-base">
           0
         </span>
+      <!-- 5. USER'S OWN CODE STATUS + MY CODES MODAL TRIGGER -->
+      <div class="relative flex items-center justify-center gap-1.5 text-base sm:text-lg py-0.5 shrink-0"
+        id="user-code-bar">
+        <span class="text-[#e2e8f0] font-bold">你的</span>
+        <button id="btn-user-code-dropdown" type="button"
+          class="px-2 py-0.5 border-b-2 border-[#05d9e8] text-[#05d9e8] font-pixel-en text-sm sm:text-base hover:text-[#f9c80e] hover:border-[#f9c80e] cursor-pointer flex items-center gap-1"
+          title="點擊開啟管理我投入的邀請碼視窗">
+          <span id="active-user-code-label">尚未投幣</span>
+          <span class="text-xs">▾</span>
+        </button>
+        <span class="text-[#e2e8f0] font-bold">已被兌換</span>
+        <span id="active-user-redeemed-num"
+          class="px-2 py-0.5 bg-[#06070f] border-2 border-[#f9c80e] text-[#f9c80e] font-pixel-en text-sm sm:text-base">
+          0
+        </span>
         <span class="text-[#e2e8f0] font-bold">次</span>
-
-        <!-- Multi-code Dropdown Menu (Opens Upward Above Dialogue Box; Scrollable List + Pinned Add Button) -->
-        <div id="user-codes-menu"
-          class="hidden absolute bottom-full mb-1.5 left-1/2 -translate-x-1/2 w-[300px] bg-[#0d0f1d] border-2 border-[#05d9e8] shadow-[0_-8px_24px_rgba(0,0,0,0.92),0_0_14px_rgba(5,217,232,0.35)] z-40 p-2">
-          <div class="text-[11px] text-[#94a3b8] px-1.5 pb-1.5 mb-1 border-b border-[#25294a] whitespace-nowrap">
-            管理我的邀請碼（切換 / 改次數 / 刪除）：
-          </div>
-          <div id="user-codes-list" class="max-h-[28dvh] overflow-y-auto divide-y divide-[#1e223d] pr-0.5">
-            <!-- Populated dynamically -->
-          </div>
-          <button id="btn-dropdown-add-new" type="button"
-            class="w-full mt-2 py-2 bg-[#ff2a6d] text-white text-xs sm:text-sm font-bold cursor-pointer hover:brightness-110 shadow-[0_2px_0_#090a14]">
-            + 投入新的邀請碼代幣
-          </button>
-        </div>
       </div>
 
       <!-- 6. TWO SIDE-BY-SIDE COMPACT PREVIEW CARDS (最新兌換碼 & 抽出記錄) -->
@@ -1162,10 +1162,10 @@
     </div>
   </main>
 
-  <!-- SCREEN 1: GIANT COIN INPUT OVERLAY -->
+  <!-- SCREEN 1: GIANT COIN INPUT OVERLAY (TAP EMPTY BACKDROP TO SKIP) -->
   <div id="coin-overlay"
-    class="coin-overlay-backdrop fixed inset-0 flex flex-col items-center justify-center pt-10 pb-[128px] px-4">
-    <div class="relative flex flex-col items-center">
+    class="coin-overlay-backdrop fixed inset-0 flex flex-col items-center justify-center pt-10 pb-[128px] px-4 cursor-pointer">
+    <div id="coin-stage-inner" class="relative flex flex-col items-center cursor-default">
       <!-- Giant Golden Coin -->
       <div id="giant-coin" class="giant-coin px-5">
         <div class="coin-milled-ring"></div>
@@ -1341,6 +1341,36 @@
         <button id="btn-page-next" type="button"
           class="px-3 py-1 bg-[#1e223d] border border-[#05d9e8] text-[#05d9e8] disabled:opacity-35 cursor-pointer">
           下一頁 ▶
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MY UPLOADED CODES INDEPENDENT MODAL (PREVENTS DIALOGUE BOX OVERLAP) -->
+  <div id="my-codes-modal" class="hidden fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-3">
+    <div
+      class="w-full max-w-[440px] max-h-[82dvh] bg-[#121426] border-4 border-[#05d9e8] shadow-[0_0_25px_rgba(5,217,232,0.5)] flex flex-col">
+      <!-- Modal Header -->
+      <div class="px-3.5 py-2.5 bg-[#0a0c18] border-b-2 border-[#05d9e8] flex items-center justify-between gap-2 shrink-0">
+        <h2 class="text-base sm:text-lg font-bold text-[#05d9e8] truncate">
+          管理我投入的邀請碼：
+        </h2>
+        <button id="btn-close-my-codes-modal" type="button"
+          class="px-2.5 py-1 bg-[#ff2a6d] text-white text-xs sm:text-sm font-bold cursor-pointer shrink-0">
+          ✕ 關閉
+        </button>
+      </div>
+
+      <!-- Scrollable List of User's Own Uploaded Codes -->
+      <div id="user-codes-list" class="flex-1 overflow-y-auto p-2.5 space-y-1.5">
+        <!-- Populated dynamically -->
+      </div>
+
+      <!-- Pinned Bottom Action Button (Always Visible, Never Covered by Dialogue Box) -->
+      <div class="p-3 bg-[#0a0c18] border-t-2 border-[#05d9e8] shrink-0">
+        <button id="btn-dropdown-add-new" type="button"
+          class="w-full py-2.5 bg-[#ff2a6d] text-white text-sm sm:text-base font-black tracking-wide cursor-pointer hover:brightness-110 shadow-[0_3px_0_#090a14]">
+          + 投入新的邀請碼代幣
         </button>
       </div>
     </div>
@@ -1686,8 +1716,55 @@
 
       let db = null;
       let auth = null;
+      let colRef = null;
       let cloudReady = false;
+      let lastCloudWriteError = '';
       let onPoolChangedCallback = null;
+      const pendingUpserts = new Map();
+
+      function mergeCloudWithPending(cloudList) {
+        const deletedSet = getDeletedSet();
+        const mergedMap = new Map();
+
+        cloudList.forEach((item) => {
+          if (!item || !item.code || FAKE_SEED_SET.has(item.code) || deletedSet.has(item.code) || item.deleted) {
+            return;
+          }
+          mergedMap.set(item.code, item);
+          if (pendingUpserts.has(item.code)) {
+            pendingUpserts.delete(item.code);
+          }
+        });
+
+        const now = Date.now();
+        for (const [code, entry] of pendingUpserts.entries()) {
+          if (now - entry.ts > 20000) {
+            pendingUpserts.delete(code);
+          } else if (!mergedMap.has(code) && !deletedSet.has(code)) {
+            mergedMap.set(code, entry.item);
+          }
+        }
+
+        return Array.from(mergedMap.values());
+      }
+
+      async function syncCloudNow() {
+        if (!cloudReady || !colRef) return;
+        try {
+          const snap = await getDocs(colRef);
+          const rawList = [];
+          snap.forEach((d) => {
+            const data = d.data();
+            const docCode = (data && data.code) || d.id;
+            rawList.push({ ...data, code: docCode });
+          });
+          const merged = mergeCloudWithPending(rawList);
+          saveLocalPool(merged);
+          if (onPoolChangedCallback) onPoolChangedCallback(merged);
+        } catch (e) {
+          console.warn('Manual cloud sync skipped:', e);
+        }
+      }
 
       function getDeletedSet() {
         try {
@@ -1817,7 +1894,7 @@
             new Promise((_, reject) => setTimeout(() => reject(new Error('Auth timeout')), 4500))
           ]);
 
-          const colRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes');
+          colRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes');
 
           const initialSnap = await Promise.race([
             getDocs(colRef),
@@ -1826,7 +1903,7 @@
 
           if (initialSnap.empty) {
             for (const item of SEED_CODES) {
-              await setDoc(doc(colRef, item.code), item);
+              await setDoc(doc(colRef, item.code), { ...item, deleted: false });
             }
             localStorage.setItem(STORAGE_DEV_CLOUD_CAL, '1');
           }
@@ -1835,7 +1912,7 @@
             colRef,
             async (snap) => {
               const deletedSet = getDeletedSet();
-              const cloudList = [];
+              const rawCloudList = [];
               snap.forEach((d) => {
                 const data = d.data();
                 const docCode = (data && data.code) || d.id;
@@ -1846,8 +1923,10 @@
                   return;
                 }
                 if (data.deleted || deletedSet.has(docCode)) return;
-                cloudList.push(data);
+                rawCloudList.push({ ...data, code: docCode });
               });
+
+              const cloudList = mergeCloudWithPending(rawCloudList);
 
               if (!localStorage.getItem(STORAGE_DEV_CLOUD_CAL)) {
                 localStorage.setItem(STORAGE_DEV_CLOUD_CAL, '1');
@@ -1862,7 +1941,7 @@
               if (!cloudList.some((c) => c.code === DEV_CODE)) {
                 const devSeed = JSON.parse(JSON.stringify(SEED_CODES[0]));
                 cloudList.push(devSeed);
-                setDoc(doc(colRef, DEV_CODE), devSeed).catch(() => {});
+                setDoc(doc(colRef, DEV_CODE), { ...devSeed, deleted: false }).catch(() => {});
               }
 
               saveLocalPool(cloudList);
@@ -1884,6 +1963,7 @@
             terminate(db).catch(() => {});
             db = null;
           }
+          colRef = null;
           cloudReady = false;
           return false;
         }
@@ -1893,8 +1973,12 @@
         COOLDOWN_MS,
         DEV_CODE,
         initCloud,
+        syncCloudNow,
         isCloudConnected() {
           return cloudReady;
+        },
+        getLastCloudWriteError() {
+          return lastCloudWriteError;
         },
         getPool() {
           return loadLocalPool();
@@ -1905,6 +1989,7 @@
         saveUser,
         async insertCode(code, remaining) {
           markDeleted(code, false);
+          lastCloudWriteError = '';
           const pool = loadLocalPool();
           const existing = pool.find((item) => item.code === code);
           const nowIso = new Date().toISOString();
@@ -1924,17 +2009,17 @@
           saveLocalPool(pool);
 
           if (cloudReady && db) {
-            (async () => {
-              try {
-                const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
-                const snap = await getDoc(docRef);
-                if (!snap.exists() || snap.data().deleted) {
-                  await setDoc(docRef, { ...newItem, deleted: false });
-                }
-              } catch (e) {
-                console.warn('Cloud insert background sync:', e);
-              }
-            })();
+            pendingUpserts.set(code, { item: newItem, ts: Date.now() });
+            try {
+              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
+              await Promise.race([
+                setDoc(docRef, { ...newItem, deleted: false }, { merge: true }),
+                new Promise((_, reject) => setTimeout(() => reject(new Error('Write timeout')), 3500))
+              ]);
+            } catch (e) {
+              lastCloudWriteError = (e && (e.code || e.message)) || 'unknown';
+              console.warn('Cloud insert sync error:', e);
+            }
           }
 
           return { duplicate: false, item: newItem };
@@ -2080,7 +2165,7 @@
     const reelEls = [0, 1, 2, 3, 4, 5].map((i) => document.getElementById(`reel-${i}`));
     const elActiveUserCode = document.getElementById('active-user-code-label');
     const elActiveUserNum = document.getElementById('active-user-redeemed-num');
-    const elUserCodesMenu = document.getElementById('user-codes-menu');
+    const elMyCodesModal = document.getElementById('my-codes-modal');
     const elUserCodesList = document.getElementById('user-codes-list');
     const elCardLatest = document.getElementById('card-latest-codes');
     const elCardDrawn = document.getElementById('card-drawn-records');
@@ -2239,7 +2324,7 @@
 
       elUserCodesList.innerHTML = '';
       if (myCodes.length === 0) {
-        elUserCodesList.innerHTML = `<div class="px-2 py-2 text-xs text-[#94a3b8] text-center">尚未投入任何邀請碼</div>`;
+        elUserCodesList.innerHTML = `<div class="py-10 text-center text-sm text-[#94a3b8]">尚未投入任何邀請碼，點擊下方按鈕立即投幣！</div>`;
       } else {
         myCodes.forEach((code) => {
           const item = state.pool.find((c) => c.code === code);
@@ -2248,28 +2333,33 @@
           const isArmedDel = state.armedDeleteCode === code;
 
           const row = document.createElement('div');
-          row.className = `px-2 py-1.5 flex items-center justify-between gap-1 text-xs ${isSelected ? 'bg-[#1f2447] text-[#f9c80e] font-bold' : 'text-white hover:bg-[#191d38]'}`;
+          row.className = `px-3 py-2.5 border flex items-center justify-between gap-2 ${isSelected ? 'bg-[#1f2447] border-[#f9c80e] text-[#f9c80e] font-bold' : 'bg-[#1a1d36] border-[#2f3561] text-white hover:border-[#05d9e8]'}`;
           row.innerHTML = `
-            <button type="button" data-select-my="${code}" class="flex-1 text-left flex items-center justify-between gap-1 cursor-pointer truncate">
-              <span class="font-pixel-en">${code}</span>
-              <span class="text-[11px] ${remCount <= 0 ? 'text-[#00ff88] font-bold' : 'text-[#cbd5e1]'}">${remCount <= 0 ? '已滿額' : `剩${remCount}次`}</span>
+            <button type="button" data-select-my="${code}" class="flex-1 text-left flex items-center justify-between gap-2 cursor-pointer min-w-0">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="font-pixel-en text-sm sm:text-base">${code}</span>
+                ${isSelected ? '<span class="px-1.5 py-0.5 bg-[#f9c80e] text-[#090a14] text-[10px] font-sans font-black shrink-0">顯示中</span>' : ''}
+              </div>
+              <span class="text-xs sm:text-sm shrink-0 ${remCount <= 0 ? 'text-[#00ff88] font-bold' : 'text-[#cbd5e1]'}">${remCount <= 0 ? '30/30 滿額' : `剩 ${remCount} 次`}</span>
             </button>
-            <button
-              type="button"
-              data-edit-own="${code}"
-              class="px-1.5 py-0.5 bg-[#1e223d] border border-[#f9c80e] text-[#f9c80e] text-[11px] cursor-pointer hover:bg-[#f9c80e] hover:text-black shrink-0"
-              title="修改剩餘兌換次數"
-            >
-              ✏️
-            </button>
-            <button
-              type="button"
-              data-delete-own="${code}"
-              class="px-1.5 py-0.5 ${isArmedDel ? 'bg-[#ff2a6d] text-white font-bold' : 'bg-[#290d1b] border border-[#ff2a6d] text-[#ff2a6d]'} text-[11px] cursor-pointer hover:bg-[#ff2a6d] hover:text-white shrink-0"
-              title="刪除此兌換碼"
-            >
-              ${isArmedDel ? '確定?' : '刪除'}
-            </button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button
+                type="button"
+                data-edit-own="${code}"
+                class="px-2 py-1 bg-[#121426] border border-[#f9c80e] text-[#f9c80e] text-xs cursor-pointer hover:bg-[#f9c80e] hover:text-black"
+                title="修改剩餘兌換次數"
+              >
+                ✏️
+              </button>
+              <button
+                type="button"
+                data-delete-own="${code}"
+                class="px-2 py-1 ${isArmedDel ? 'bg-[#ff2a6d] text-white font-bold' : 'bg-[#290d1b] border border-[#ff2a6d] text-[#ff2a6d]'} text-xs cursor-pointer hover:bg-[#ff2a6d] hover:text-white"
+                title="刪除此兌換碼"
+              >
+                ${isArmedDel ? '確定?' : '刪除'}
+              </button>
+            </div>
           `;
           elUserCodesList.appendChild(row);
         });
@@ -2720,8 +2810,13 @@
               expr: 'wink',
               showNextArrow: true
             });
+          } else if (PoolService.getLastCloudWriteError()) {
+            setDialogue(`已記錄【${raw}】，但雲端寫入被擋下（請確認 Firebase Firestore 規則允許讀寫）！`, {
+              expr: 'wow',
+              showNextArrow: true
+            });
           } else {
-            setDialogue(`投幣成功！代碼【${raw}】已加入互助池，快拉下拉桿抽一組夥伴代碼吧！`, {
+            setDialogue(`投幣成功！代碼【${raw}】已同步至雲端互助池，快拉下拉桿抽一組夥伴代碼吧！`, {
               expr: 'star',
               showNextArrow: true
             });
@@ -3127,9 +3222,18 @@
       if (!elRemPopover.contains(e.target)) {
         elRemPopover.classList.add('hidden');
       }
-      if (!document.getElementById('user-code-bar').contains(e.target)) {
-        elUserCodesMenu.classList.add('hidden');
+    });
+
+    // Click empty dark backdrop area on Screen 1 (Giant Coin Overlay) to skip just like clicking '✕ 略過'
+    elCoinOverlay.addEventListener('click', (e) => {
+      if (isInsertingCoinLock) return;
+      if (e.target.closest('#coin-stage-inner')) return;
+      if (!elRemPopover.classList.contains('hidden')) {
+        elRemPopover.classList.add('hidden');
+        return;
       }
+      SoundFX.click();
+      closeCoinOverlay();
     });
 
     // Fire immediately on pointerdown/touchstart BEFORE mobile keyboard blur shifts the viewport
@@ -3149,11 +3253,28 @@
     elBtnInsertCoin.addEventListener('touchstart', triggerInsertOnce, { passive: false });
     elBtnInsertCoin.addEventListener('click', triggerInsertOnce);
 
-    // User code dropdown toggle & actions
+    // My Uploaded Codes Independent Modal Controls
+    function openMyCodesModal() {
+      SoundFX.click();
+      state.armedDeleteCode = null;
+      renderAll();
+      elMyCodesModal.classList.remove('hidden');
+    }
+
+    function closeMyCodesModal() {
+      SoundFX.click();
+      state.armedDeleteCode = null;
+      elMyCodesModal.classList.add('hidden');
+    }
+
     document.getElementById('btn-user-code-dropdown').addEventListener('click', (e) => {
       e.stopPropagation();
-      SoundFX.click();
-      elUserCodesMenu.classList.toggle('hidden');
+      openMyCodesModal();
+    });
+
+    document.getElementById('btn-close-my-codes-modal').addEventListener('click', closeMyCodesModal);
+    elMyCodesModal.addEventListener('click', (e) => {
+      if (e.target === elMyCodesModal) closeMyCodesModal();
     });
 
     elUserCodesList.addEventListener('click', (e) => {
@@ -3164,7 +3285,7 @@
         SoundFX.click();
         state.user.activeMyCode = code;
         PoolService.saveUser(state.user);
-        elUserCodesMenu.classList.add('hidden');
+        elMyCodesModal.classList.add('hidden');
         renderAll();
         return;
       }
@@ -3172,7 +3293,6 @@
       const editBtn = e.target.closest('[data-edit-own]');
       if (editBtn) {
         const code = editBtn.getAttribute('data-edit-own');
-        elUserCodesMenu.classList.add('hidden');
         openEditRemainingModal(code);
         return;
       }
@@ -3185,7 +3305,7 @@
     });
 
     document.getElementById('btn-dropdown-add-new').addEventListener('click', () => {
-      elUserCodesMenu.classList.add('hidden');
+      elMyCodesModal.classList.add('hidden');
       openCoinOverlay();
     });
 
@@ -3340,6 +3460,16 @@
 
     window.addEventListener('resize', () => {
       renderAll();
+    });
+
+    // Re-sync Firestore whenever switching back to the browser tab or app on mobile
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) {
+        PoolService.syncCloudNow();
+      }
+    });
+    window.addEventListener('pageshow', () => {
+      PoolService.syncCloudNow();
     });
 
     // Boot Application
