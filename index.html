@@ -757,8 +757,8 @@
     }
 
     .giant-coin {
-      width: min(80vw, 42dvh, 324px);
-      height: min(80vw, 42dvh, 324px);
+      width: min(78vw, 39dvh, 316px);
+      height: min(78vw, 39dvh, 316px);
       aspect-ratio: 1 / 1;
       flex-shrink: 0;
       border-radius: 50%;
@@ -779,6 +779,7 @@
       align-items: center;
       justify-content: center;
       position: relative;
+      z-index: 10;
       will-change: transform, opacity;
     }
 
@@ -831,8 +832,16 @@
 </head>
 
 <body class="flex flex-col justify-between">
-  <!-- Hidden Audio/Video Player for User's Custom BGM (.mov) -->
-  <video id="custom-bgm-player" src="https://pikminadvice.github.io/muse-300b/bgm.mov" loop playsinline preload="auto" class="hidden"></video>
+  <!-- Invisible Inline Media Player for User's Custom BGM (.mov, avoids iOS display:none suspension) -->
+  <video
+    id="custom-bgm-player"
+    src="https://pikminadvice.github.io/muse-300b/bgm.mov"
+    loop
+    playsinline
+    webkit-playsinline
+    preload="auto"
+    style="position: fixed; width: 1px; height: 1px; opacity: 0.001; pointer-events: none; bottom: 0; left: 0;"
+  ></video>
 
   <!-- ANIMATED CYBER SLOT PARLOR BACKGROUND WITH FULL-SCREEN FLOATING DECORATIONS -->
   <div class="arcade-parlor-bg" aria-hidden="true">
@@ -1209,9 +1218,9 @@
         </div>
       </div>
 
-      <!-- Insert Coin Pill Button (Guaranteed Single-Tap on Mobile Virtual Keyboard) -->
+      <!-- Insert Coin Pill Button (Positioned Cleanly Below Coin 3D Rim & Topmost Layer) -->
       <button id="btn-insert-coin" type="button"
-        class="mt-5 sm:mt-7 px-9 py-3.5 bg-white text-[#111322] border-4 border-[#111322] rounded-full text-lg sm:text-xl font-black tracking-wider shadow-[0_0_0_3px_#f9c80e,0_8px_22px_rgba(0,0,0,0.85)] hover:bg-[#f9c80e] active:translate-y-0.5 cursor-pointer transition-opacity duration-150 touch-manipulation select-none">
+        class="relative z-20 mt-9 sm:mt-11 px-9 py-3.5 bg-white text-[#111322] border-4 border-[#111322] rounded-full text-lg sm:text-xl font-black tracking-wider shadow-[0_0_0_3px_#f9c80e,0_8px_22px_rgba(0,0,0,0.85)] hover:bg-[#f9c80e] active:translate-y-0.5 cursor-pointer transition-opacity duration-150 touch-manipulation select-none">
         投入兌換碼
       </button>
     </div>
@@ -1428,7 +1437,7 @@
 
     /**
      * =========================================================================
-     * 2. AUDIO ENGINE (CUSTOM USER BGM .MOV WITH CHIPTUNE FALLBACK + BOOSTED SFX)
+     * 2. AUDIO ENGINE (CUSTOM USER BGM .MOV + BOOSTED SFX)
      * =========================================================================
      */
     const SoundFX = (() => {
@@ -1438,7 +1447,7 @@
       let bgmDucked = false;
       let bgmTimer = null;
       let bgmStep = 0;
-      let customMediaFailed = false;
+      let customMediaUnsupported = false;
       const customBgmEl = document.getElementById('custom-bgm-player');
 
       const BGM_LEAD = [
@@ -1489,7 +1498,8 @@
 
       function applyBgmVolume() {
         if (!customBgmEl) return;
-        customBgmEl.volume = bgmDucked ? 0.14 : 0.34;
+        customBgmEl.muted = false;
+        customBgmEl.volume = bgmDucked ? 0.14 : 0.42;
       }
 
       function playBgmNote(midi, type, dur, peakVol) {
@@ -1513,7 +1523,7 @@
       }
 
       function tickFallbackBgm() {
-        if (!bgmEnabled || !customMediaFailed || document.hidden) return;
+        if (!bgmEnabled || !customMediaUnsupported || document.hidden) return;
         const c = ensureContext();
         if (!c || c.state !== 'running') return;
         const idx = bgmStep % BGM_LEAD.length;
@@ -1538,15 +1548,16 @@
 
       function startCustomOrFallbackBgm() {
         if (!bgmEnabled || document.hidden) return;
-        if (customBgmEl && !customMediaFailed) {
+        if (customBgmEl && !customMediaUnsupported) {
+          stopFallbackLoop();
           applyBgmVolume();
-          const p = customBgmEl.play();
-          if (p && typeof p.catch === 'function') {
-            p.catch(() => {
-              customMediaFailed = true;
-              ensureContext();
-              startFallbackLoop();
-            });
+          if (customBgmEl.paused) {
+            const p = customBgmEl.play();
+            if (p && typeof p.catch === 'function') {
+              p.catch(() => {
+                // Keep customMediaUnsupported = false so subsequent touchend/click retries bgm.mov
+              });
+            }
           }
         } else {
           ensureContext();
@@ -1564,8 +1575,12 @@
       }
 
       if (customBgmEl) {
+        customBgmEl.addEventListener('playing', () => {
+          customMediaUnsupported = false;
+          stopFallbackLoop();
+        });
         customBgmEl.addEventListener('error', () => {
-          customMediaFailed = true;
+          customMediaUnsupported = true;
           if (bgmEnabled && !document.hidden) {
             ensureContext();
             startFallbackLoop();
@@ -1604,6 +1619,7 @@
         toggleBgm() {
           bgmEnabled = !bgmEnabled;
           if (bgmEnabled) {
+            customMediaUnsupported = false;
             startCustomOrFallbackBgm();
           } else {
             stopAllBgm();
@@ -3030,8 +3046,8 @@
      * 9. EVENT LISTENERS & INITIALIZATION
      * =========================================================================
      */
-    ['pointerdown', 'keydown'].forEach((evt) => {
-      window.addEventListener(evt, () => SoundFX.unlockAndStartBgm(), { once: true });
+    ['touchstart', 'touchend', 'click', 'pointerdown', 'keydown'].forEach((evt) => {
+      window.addEventListener(evt, () => SoundFX.unlockAndStartBgm(), { passive: true });
     });
 
     document.getElementById('btn-bgm').addEventListener('click', () => {
