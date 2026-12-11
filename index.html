@@ -52,7 +52,7 @@
       font-family: 'Press Start 2P', 'DotGothic16', monospace;
     }
 
-    /* Animated Cyber Slot Parlor Background */
+    /* Animated Cyber Slot Parlor Background (Pure Graphics, Lowered Into Side Margins) */
     .arcade-parlor-bg {
       position: fixed;
       inset: 0;
@@ -92,7 +92,6 @@
       animation: spotlightSweepRight 8s ease-in-out infinite;
     }
 
-    /* Perspective Arcade Carpet Floor */
     .parlor-carpet {
       position: absolute;
       bottom: 0;
@@ -109,7 +108,6 @@
       transform-origin: bottom center;
     }
 
-    /* Enlarged (2x) Pure Graphic Neon Wall Badges Lowered Into Side Whitespace */
     @keyframes neonSignBuzz {
       0%, 18%, 22%, 64%, 68%, 100% { opacity: 0.96; }
       20%, 66% { opacity: 0.65; }
@@ -132,7 +130,7 @@
       z-index: 1;
     }
     .parlor-sign-left {
-      top: 42%;
+      top: 44%;
       left: max(4px, 1.5vw);
       background: rgba(34, 12, 28, 0.86);
       border: 3px solid #ff2a6d;
@@ -140,7 +138,7 @@
       animation: neonSignBuzz 4.5s infinite, bgIconBobA 3.8s ease-in-out infinite;
     }
     .parlor-sign-right {
-      top: 44%;
+      top: 46%;
       right: max(4px, 1.5vw);
       background: rgba(10, 28, 38, 0.86);
       border: 3px solid #05d9e8;
@@ -148,7 +146,6 @@
       animation: neonSignBuzz 4.8s infinite, bgIconBobB 4.2s ease-in-out infinite;
     }
 
-    /* Neighboring Background Slot Machines */
     .bg-slot-row-left,
     .bg-slot-row-right {
       position: absolute;
@@ -180,7 +177,6 @@
       animation: miniReelFlash 2.8s steps(1) infinite;
     }
 
-    /* Enlarged (2x) Floating Pixel Tokens & Sparkles with Pronounced Vertical Bobbing */
     @keyframes floatCoinDrift {
       0%, 100% { transform: translateY(-26px) rotate(-6deg); opacity: 0.78; }
       50% { transform: translateY(26px) rotate(6deg); opacity: 1; }
@@ -191,7 +187,6 @@
       animation: floatCoinDrift 3.6s ease-in-out infinite;
     }
 
-    /* Faint CRT Scanline Overlay */
     .crt-overlay {
       position: fixed;
       inset: 0;
@@ -272,6 +267,7 @@
       }
     }
 
+    /* Generous top padding (padding-top: 52px) so signboard NEVER covers upper counters */
     .arcade-cabinet {
       background: linear-gradient(180deg, #222642 0%, #151729 55%, #0e101d 100%);
       border: 4px solid var(--neon-cyan);
@@ -279,7 +275,8 @@
       border-radius: 135px 135px 0 0;
       animation: cabinetNeonPulse 4.2s ease-in-out infinite;
       position: relative;
-      margin-top: 30px;
+      margin-top: 28px;
+      padding-top: 52px;
       z-index: 10;
     }
 
@@ -322,7 +319,7 @@
 
     .protruding-sign-wrapper {
       position: absolute;
-      top: -32px;
+      top: -28px;
       left: 50%;
       transform: translateX(-50%);
       width: 98%;
@@ -374,7 +371,6 @@
       animation: bulbBlinkB 0.95s infinite;
     }
 
-    /* Gentle Breathing Scale Animation for Actionable Hotspots */
     @keyframes pulseScale {
       0%, 100% { transform: scale(1); }
       50% { transform: scale(1.06); }
@@ -479,10 +475,10 @@
       animation-play-state: paused;
     }
 
-    /* Circular Coin Slot Button with Breathing Scale */
+    /* Circular Coin Slot Button */
     .coin-slot-btn {
-      width: 46px;
-      height: 46px;
+      width: 44px;
+      height: 44px;
       border-radius: 999px;
       background: radial-gradient(circle at 35% 35%, #ffe97d, #d99b00);
       border: 3px solid #111322;
@@ -506,21 +502,22 @@
 
     .coin-slot-slit {
       width: 7px;
-      height: 24px;
+      height: 22px;
       background: #090a14;
       border: 1.5px solid #fff3b0;
       border-radius: 3px;
     }
 
-    /* 6-Reel Slot Window */
+    /* 6-Reel Slot Window (Compact Height so Top Elements Sit Cleanly Below Signboard) */
     .reel-frame {
       background: #070812;
       border: 3px solid var(--neon-cyan);
       box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.9), 0 0 14px rgba(5, 217, 232, 0.35);
-      padding: 6px;
-      flex: 1.25 1 auto;
-      min-height: 78px;
-      max-height: 196px;
+      padding: 5px;
+      flex: 0 1 auto;
+      height: clamp(66px, 12.5dvh, 120px);
+      min-height: 66px;
+      max-height: 120px;
       display: flex;
       flex-direction: column;
     }
@@ -530,7 +527,7 @@
       color: #0f111f;
       border: 2px solid #1e223d;
       font-family: 'Press Start 2P', monospace;
-      font-size: clamp(23px, 4.8dvh, 42px);
+      font-size: clamp(22px, 4.0dvh, 33px);
       height: 100%;
       display: flex;
       align-items: center;
@@ -544,14 +541,14 @@
       color: var(--neon-magenta);
     }
 
-    /* Right-Side Mechanical Lever Attached to Cabinet (Thicker 22px Shaft + Speech Bubble) */
+    /* Right-Side Mechanical Lever (Thick 22px Shaft + Speech Bubble) */
     .cabinet-lever-mount {
       position: absolute;
       right: -34px;
-      top: 40%;
+      top: 41%;
       transform: translateY(-20%);
       width: 54px;
-      height: 176px;
+      height: 170px;
       z-index: 30;
       cursor: pointer;
       user-select: none;
@@ -568,7 +565,7 @@
       left: 0;
       bottom: 8px;
       width: 22px;
-      height: 48px;
+      height: 46px;
       background: linear-gradient(180deg, #3b4270, #1f2442);
       border: 3px solid var(--neon-cyan);
       border-left: none;
@@ -580,7 +577,7 @@
       left: 12px;
       bottom: 24px;
       width: 22px;
-      height: 126px;
+      height: 122px;
       background: linear-gradient(90deg, #475569 0%, #f8fafc 38%, #cbd5e1 68%, #334155 100%);
       border: 3px solid #090a14;
       box-shadow: 0 0 12px rgba(5, 217, 232, 0.5);
@@ -610,7 +607,7 @@
     }
     .cabinet-lever-mount.pulled .lever-ball {
       animation: none;
-      transform: translate(-50%, 84px) scale(1);
+      transform: translate(-50%, 82px) scale(1);
     }
     .cabinet-lever-mount.disabled,
     .cabinet-lever-mount.disabled * {
@@ -813,12 +810,12 @@
 </head>
 
 <body class="flex flex-col justify-between">
-  <!-- ANIMATED CYBER SLOT PARLOR BACKGROUND (PURE GRAPHICS, 2X ENLARGED, LOWERED TO OPEN MARGINS) -->
+  <!-- ANIMATED CYBER SLOT PARLOR BACKGROUND (PURE GRAPHICS, 2X ENLARGED, LOWERED INTO SIDE MARGINS) -->
   <div class="arcade-parlor-bg" aria-hidden="true">
     <div class="parlor-beam-left"></div>
     <div class="parlor-beam-right"></div>
 
-    <!-- Parlor Wall Neon Graphic Badges (2x Enlarged, Positioned Below Top Controls) -->
+    <!-- Parlor Wall Neon Graphic Badges (2x Enlarged, Positioned Below Header Controls) -->
     <div class="parlor-wall-sign parlor-sign-left">
       <svg width="56" height="44" viewBox="0 0 13 10" xmlns="http://www.w3.org/2000/svg">
         <rect x="1" y="2" width="2" height="6" fill="#f9c80e" />
@@ -913,7 +910,7 @@
 
     <!-- Skip button shown only when Coin Overlay is open -->
     <button id="btn-skip-coin" type="button"
-      class="px-3 py-0.5 bg-[#141629] border-2 border-white text-white text-xs sm:text-sm font-bold cursor-pointer hover:bg-white hover:text-black">
+      class="px-3 py-0.5 bg-[#141629] border-2 border-white text-white text-xs sm:text-sm font-bold cursor-pointer hover:bg-white hover:text-black touch-manipulation">
       ✕ 略過
     </button>
   </header>
@@ -922,12 +919,11 @@
   <main
     class="flex-1 w-full max-w-[440px] mx-auto px-8 sm:px-10 pt-1 pb-[122px] flex flex-col justify-end relative overflow-hidden z-10">
     <div id="arcade-cabinet"
-      class="arcade-cabinet w-full flex-1 px-3.5 sm:px-4 pt-9 pb-3 flex flex-col justify-evenly gap-1.5">
+      class="arcade-cabinet w-full flex-1 px-3.5 sm:px-4 pb-3 flex flex-col justify-between gap-1">
 
       <!-- 1. ILLUMINATED PROTRUDING TOP MARQUEE SIGNBOARD -->
       <div class="protruding-sign-wrapper">
-        <div class="top-marquee-pill px-4 py-2 flex flex-col items-center justify-center gap-1">
-          <!-- Top Rim Marquee Bulbs -->
+        <div class="top-marquee-pill px-4 py-1.5 flex flex-col items-center justify-center gap-0.5">
           <div class="flex items-center justify-center gap-3 w-full">
             <span class="marquee-bulb-a"></span>
             <span class="marquee-bulb-b"></span>
@@ -937,11 +933,10 @@
             <span class="marquee-bulb-b"></span>
             <span class="marquee-bulb-a"></span>
           </div>
-          <!-- Center Logo + Enlarged Glowing Title -->
           <div class="flex items-center justify-center gap-2.5">
             <div
-              class="w-9 h-9 rounded-lg bg-[#f8fafc] border-2 border-[#f9c80e] shadow-[0_0_10px_rgba(249,200,14,0.8)] flex items-center justify-center shrink-0">
-              <svg width="26" height="22" viewBox="0 0 14 12" xmlns="http://www.w3.org/2000/svg" class="w-6 h-5">
+              class="w-8 h-8 rounded-lg bg-[#f8fafc] border-2 border-[#f9c80e] shadow-[0_0_10px_rgba(249,200,14,0.8)] flex items-center justify-center shrink-0">
+              <svg width="24" height="20" viewBox="0 0 14 12" xmlns="http://www.w3.org/2000/svg" class="w-5 h-5">
                 <rect x="1" y="3" width="2" height="7" fill="#0066ff" />
                 <rect x="3" y="2" width="2" height="2" fill="#0066ff" />
                 <rect x="5" y="4" width="2" height="5" fill="#0066ff" />
@@ -954,7 +949,6 @@
               Muse 300億互助拉霸機
             </h1>
           </div>
-          <!-- Bottom Rim Marquee Bulbs -->
           <div class="flex items-center justify-center gap-3 w-full">
             <span class="marquee-bulb-b"></span>
             <span class="marquee-bulb-a"></span>
@@ -969,13 +963,13 @@
 
       <!-- 2. CLICKABLE TOTAL POOL COUNTER ROW -->
       <div id="btn-total-pool-counter"
-        class="flex items-center justify-center gap-2.5 py-0.5 shrink-0 cursor-pointer hover:scale-[1.03] transition"
+        class="flex items-center justify-center gap-2.5 pt-1 pb-0.5 shrink-0 cursor-pointer hover:scale-[1.03] transition"
         title="點擊查看目前池中所有兌換碼">
         <div class="text-sm sm:text-base leading-tight text-[#b8c7ff] text-right font-bold">
           目前<br>共有
         </div>
         <div id="total-codes-led"
-          class="led-counter-box px-4 py-1.5 sm:py-2 font-pixel-en text-xl sm:text-2xl tracking-widest">
+          class="led-counter-box px-4 py-1 sm:py-1.5 font-pixel-en text-xl sm:text-2xl tracking-widest">
           000001
         </div>
         <div class="text-sm sm:text-base leading-tight text-[#b8c7ff] text-left font-bold">
@@ -984,8 +978,8 @@
       </div>
 
       <!-- 3. CLICKABLE 300億邀滿榜 MARQUEE + COIN SLOT BUTTON -->
-      <div class="flex items-center gap-2 my-0.5 shrink-0">
-        <div id="btn-hall-of-fame" class="ticker-pill flex-1 h-12 px-3.5 flex items-center text-base sm:text-lg"
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="btn-hall-of-fame" class="ticker-pill flex-1 h-11 px-3.5 flex items-center text-base sm:text-lg"
           title="點擊查看完整 300億邀滿榜與搜尋">
           <span class="text-[#00ff88] font-black shrink-0 mr-1.5 z-10 bg-[#0a0c18] pr-1">
             300億邀滿榜：
@@ -1003,8 +997,8 @@
         </button>
       </div>
 
-      <!-- 4. 6-REEL SLOT MACHINE WINDOW -->
-      <div class="reel-frame my-0.5">
+      <!-- 4. 6-REEL SLOT MACHINE WINDOW (SHORTENED HEIGHT FOR CLEAN UPPER CLEARANCE) -->
+      <div class="reel-frame shrink-0">
         <div class="grid grid-cols-6 gap-1 sm:gap-1.5 h-full" id="reels-container">
           <div class="reel-cell" id="reel-0">X</div>
           <div class="reel-cell" id="reel-1">K</div>
@@ -1016,7 +1010,7 @@
       </div>
 
       <!-- 5. USER'S OWN CODE STATUS + MULTI-CODE DROPDOWN -->
-      <div class="relative flex items-center justify-center gap-1.5 text-base sm:text-lg py-1 shrink-0"
+      <div class="relative flex items-center justify-center gap-1.5 text-base sm:text-lg py-0.5 shrink-0"
         id="user-code-bar">
         <span class="text-[#e2e8f0] font-bold">你的</span>
         <button id="btn-user-code-dropdown" type="button"
@@ -1031,7 +1025,7 @@
         </span>
         <span class="text-[#e2e8f0] font-bold">次</span>
 
-        <!-- Multi-code Dropdown Menu (Supports Switching, Editing Remaining Count & Deleting Own Codes) -->
+        <!-- Multi-code Dropdown Menu -->
         <div id="user-codes-menu"
           class="hidden absolute top-full mt-1 left-1/2 -translate-x-1/2 w-[295px] bg-[#0d0f1d] border-3 border-[#05d9e8] shadow-[0_8px_20px_rgba(0,0,0,0.9)] z-30 p-1.5">
           <div class="text-[11px] text-[#94a3b8] px-2 py-1 border-b border-[#25294a]">
@@ -1048,15 +1042,15 @@
       </div>
 
       <!-- 6. TWO SIDE-BY-SIDE COMPACT PREVIEW CARDS (最新兌換碼 & 抽出記錄) -->
-      <div class="grid grid-cols-2 gap-2.5 flex-[1.15] min-h-[116px] max-h-[245px] pt-0.5">
-        <!-- Left Card: 最新兌換碼 -->
+      <div class="grid grid-cols-2 gap-2.5 flex-1 min-h-[116px] max-h-[250px] pt-0.5">
+        <!-- Left Card: 最新兌換碼 (Clean preview without pencil icon) -->
         <div class="flex flex-col min-h-0">
           <div class="text-center text-sm sm:text-base font-bold text-[#05d9e8] mb-0.5 shrink-0">
             最新兌換碼
           </div>
           <div id="card-latest-codes"
             class="mini-list-card flex-1 min-h-0 overflow-hidden px-2 py-1 flex flex-col justify-start"
-            title="點擊查看完整清單與搜尋">
+            title="點擊查看完整清單與修改次數">
             <!-- Dynamically Filled Latest Masked Codes -->
           </div>
         </div>
@@ -1144,9 +1138,9 @@
         </div>
       </div>
 
-      <!-- Insert Coin Pill Button -->
+      <!-- Insert Coin Pill Button (Guaranteed Single-Tap on Mobile Virtual Keyboard) -->
       <button id="btn-insert-coin" type="button"
-        class="mt-8 sm:mt-10 px-9 py-3.5 bg-white text-[#111322] border-4 border-[#111322] rounded-full text-lg sm:text-xl font-black tracking-wider shadow-[0_0_0_3px_#f9c80e,0_8px_22px_rgba(0,0,0,0.85)] hover:bg-[#f9c80e] active:translate-y-0.5 cursor-pointer transition">
+        class="mt-8 sm:mt-10 px-9 py-3.5 bg-white text-[#111322] border-4 border-[#111322] rounded-full text-lg sm:text-xl font-black tracking-wider shadow-[0_0_0_3px_#f9c80e,0_8px_22px_rgba(0,0,0,0.85)] hover:bg-[#f9c80e] active:translate-y-0.5 cursor-pointer transition touch-manipulation select-none">
         投入兌換碼
       </button>
     </div>
@@ -1322,17 +1316,24 @@
   <!-- APPLICATION LOGIC & FIREBASE / LOCAL DATABASE SERVICE -->
   <script type="module">
     import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-    import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
+    import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
     import {
+      initializeFirestore,
       getFirestore,
       collection,
       doc,
       getDoc,
+      getDocs,
       setDoc,
       deleteDoc,
       onSnapshot,
-      runTransaction
+      runTransaction,
+      setLogLevel,
+      terminate
     } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js';
+
+    // Silence internal Firestore exponential backoff console spam when sandboxed or offline
+    setLogLevel('silent');
 
     /**
      * =========================================================================
@@ -1630,62 +1631,87 @@
       async function initCloud(onPoolUpdate) {
         onPoolChangedCallback = onPoolUpdate;
         if (!isFirebaseConfigured) return false;
+        let unsubscribeSnap = null;
         try {
           const app = initializeApp(USER_FIREBASE_CONFIG);
           auth = getAuth(app);
-          db = getFirestore(app);
-          await signInAnonymously(auth);
-          await new Promise((resolve) => {
-            const unsub = onAuthStateChanged(auth, (u) => {
-              if (u) {
-                unsub();
-                resolve();
-              }
+          // Force long-polling to prevent WebChannel backoff/hang errors in iframes & mobile browsers
+          try {
+            db = initializeFirestore(app, {
+              experimentalForceLongPolling: true,
+              useFetchStreams: false
             });
-          });
+          } catch (fsErr) {
+            db = getFirestore(app);
+          }
+
+          await Promise.race([
+            signInAnonymously(auth),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Auth timeout')), 4500))
+          ]);
 
           const colRef = collection(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes');
-          onSnapshot(colRef, async (snap) => {
-            if (snap.empty) {
-              for (const item of SEED_CODES) {
-                await setDoc(doc(colRef, item.code), item);
-              }
-              localStorage.setItem(STORAGE_DEV_CLOUD_CAL, '1');
-              return;
-            }
-            const deletedSet = getDeletedSet();
-            const cloudList = [];
-            snap.forEach((d) => {
-              const data = d.data();
-              const docCode = (data && data.code) || d.id;
-              if (FAKE_SEED_SET.has(docCode)) {
-                deleteDoc(doc(colRef, d.id)).catch(() => {
-                  setDoc(doc(colRef, d.id), { deleted: true, remaining: 0 }, { merge: true }).catch(() => {});
-                });
-                return;
-              }
-              if (data.deleted || deletedSet.has(docCode)) return;
-              cloudList.push(data);
-            });
 
-            if (!localStorage.getItem(STORAGE_DEV_CLOUD_CAL)) {
-              localStorage.setItem(STORAGE_DEV_CLOUD_CAL, '1');
-              const devCloud = cloudList.find((c) => c.code === DEV_CODE);
-              if (devCloud && devCloud.remaining !== 28) {
-                devCloud.remaining = 28;
-                devCloud.graduatedAt = null;
-                setDoc(doc(colRef, DEV_CODE), { remaining: 28, graduatedAt: null }, { merge: true }).catch(() => {});
-              }
-            }
+          // Verify Firestore reachability before keeping a background listener alive
+          const initialSnap = await Promise.race([
+            getDocs(colRef),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore reachability timeout')), 4500))
+          ]);
 
-            saveLocalPool(cloudList);
-            cloudReady = true;
-            if (onPoolChangedCallback) onPoolChangedCallback(cloudList);
-          });
+          if (initialSnap.empty) {
+            for (const item of SEED_CODES) {
+              await setDoc(doc(colRef, item.code), item);
+            }
+            localStorage.setItem(STORAGE_DEV_CLOUD_CAL, '1');
+          }
+
+          unsubscribeSnap = onSnapshot(
+            colRef,
+            async (snap) => {
+              const deletedSet = getDeletedSet();
+              const cloudList = [];
+              snap.forEach((d) => {
+                const data = d.data();
+                const docCode = (data && data.code) || d.id;
+                if (FAKE_SEED_SET.has(docCode)) {
+                  deleteDoc(doc(colRef, d.id)).catch(() => {
+                    setDoc(doc(colRef, d.id), { deleted: true, remaining: 0 }, { merge: true }).catch(() => {});
+                  });
+                  return;
+                }
+                if (data.deleted || deletedSet.has(docCode)) return;
+                cloudList.push(data);
+              });
+
+              if (!localStorage.getItem(STORAGE_DEV_CLOUD_CAL)) {
+                localStorage.setItem(STORAGE_DEV_CLOUD_CAL, '1');
+                const devCloud = cloudList.find((c) => c.code === DEV_CODE);
+                if (devCloud && devCloud.remaining !== 28) {
+                  devCloud.remaining = 28;
+                  devCloud.graduatedAt = null;
+                  setDoc(doc(colRef, DEV_CODE), { remaining: 28, graduatedAt: null }, { merge: true }).catch(() => {});
+                }
+              }
+
+              saveLocalPool(cloudList);
+              cloudReady = true;
+              if (onPoolChangedCallback) onPoolChangedCallback(cloudList);
+            },
+            () => {
+              if (unsubscribeSnap) unsubscribeSnap();
+              cloudReady = false;
+              if (onPoolChangedCallback) onPoolChangedCallback(loadLocalPool());
+            }
+          );
+
           cloudReady = true;
           return true;
         } catch (err) {
-          console.warn('Firebase fallback to localStorage:', err);
+          if (unsubscribeSnap) unsubscribeSnap();
+          if (db) {
+            terminate(db).catch(() => {});
+            db = null;
+          }
           cloudReady = false;
           return false;
         }
@@ -1773,7 +1799,6 @@
           const normalizedCode = String(code || '').trim().toUpperCase();
           if (!normalizedCode || !loadUser().myCodes.includes(normalizedCode)) return;
 
-          // Synchronously remove from local pool, deleted-set, and user myCodes so all 3 UI areas update together
           markDeleted(normalizedCode, true);
           const nextPool = loadLocalPool().filter((item) => item.code !== normalizedCode);
           saveLocalPool(nextPool);
@@ -1893,6 +1918,7 @@
     const elCoinRemDisplay = document.getElementById('coin-remaining-display');
     const elRemPopover = document.getElementById('remaining-picker-popover');
     const elRemGrid = document.getElementById('remaining-grid');
+    const elBtnInsertCoin = document.getElementById('btn-insert-coin');
     const elRpgDialogue = document.getElementById('rpg-dialogue');
     const elDialogueText = document.getElementById('dialogue-text');
     const elDialogueActions = document.getElementById('dialogue-actions');
@@ -2007,7 +2033,7 @@
       `;
     }
 
-    // Main Render Function (Synchronizes Total Count, User Own Code Status, Latest Codes, Drawn Records & Hall of Fame)
+    // Main Render Function
     function renderAll() {
       state.pool = PoolService.getPool();
       state.user = PoolService.getUser();
@@ -2091,7 +2117,7 @@
         });
       }
 
-      // 4. Latest Codes Preview Card
+      // 4. Latest Codes Preview Card (Clean outer preview: NO pencil icon here)
       const sortedLatest = [...activeCodes].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
       const latestLimit = getDynamicCardRowLimit(elCardLatest);
       elCardLatest.innerHTML = '';
@@ -2103,13 +2129,12 @@
         `;
       } else {
         sortedLatest.slice(0, latestLimit).forEach((item) => {
-          const isMine = state.user.myCodes.includes(item.code);
           const div = document.createElement('div');
           div.className = 'py-1 border-b border-[#cbd5e1] last:border-b-0 leading-tight';
           div.innerHTML = `
-            <div class="flex items-center justify-between text-xs text-[#475569] mb-0.5">
+            <div class="flex items-center justify-between text-xs text-[#475569] mb-0.5 whitespace-nowrap">
               <span>${formatDateDot(item.createdAt)}</span>
-              <span class="text-[#e11d48] font-bold">剩餘${item.remaining}次${isMine ? ' ✏️' : ''}</span>
+              <span class="text-[#e11d48] font-bold">剩餘${item.remaining}次</span>
             </div>
             <div class="font-pixel-en text-sm sm:text-base text-center font-bold tracking-wider text-[#0f111f]">
               ${maskInviteCode(item.code)}
@@ -2135,7 +2160,7 @@
           const div = document.createElement('div');
           div.className = 'py-1 border-b border-[#cbd5e1] last:border-b-0 leading-tight';
           div.innerHTML = `
-            <div class="flex items-center justify-between text-xs text-[#475569] mb-0.5">
+            <div class="flex items-center justify-between text-xs text-[#475569] mb-0.5 whitespace-nowrap">
               <span>${formatDateDot(rec.drawnAt)}</span>
               <span class="text-[#059669] font-bold">剩餘${rem}次</span>
             </div>
@@ -2404,6 +2429,9 @@
     }
 
     function closeCoinOverlay() {
+      if (document.activeElement === elCoinInput) {
+        elCoinInput.blur();
+      }
       elCoinOverlay.classList.add('hidden');
       elBtnSkipCoin.classList.add('hidden');
       elRemPopover.classList.add('hidden');
@@ -2428,7 +2456,17 @@
       }, 3800);
     }
 
+    let isInsertingCoinLock = false;
     async function handleInsertCoin() {
+      if (isInsertingCoinLock) return;
+      isInsertingCoinLock = true;
+      setTimeout(() => { isInsertingCoinLock = false; }, 650);
+
+      // Dismiss mobile keyboard immediately so viewport doesn't shift mid-tap
+      if (document.activeElement === elCoinInput) {
+        elCoinInput.blur();
+      }
+
       const raw = (elCoinInput.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
       if (raw.length !== 6) {
         SoundFX.click();
@@ -2436,7 +2474,7 @@
           expr: 'wow',
           showNextArrow: true
         });
-        elCoinInput.focus();
+        setTimeout(() => elCoinInput.focus(), 80);
         return;
       }
 
@@ -2504,7 +2542,6 @@
       const prevItem = state.pool.find((c) => c.code === code);
       const wasGraduated = prevItem ? prevItem.remaining <= 0 : false;
 
-      // Immediately hide the edit modal first so it never stays open
       closeEditRemainingModal();
       SoundFX.confirmCopy();
 
@@ -2528,7 +2565,6 @@
       }
     }
 
-    // Two-step confirmation delete for user's own uploaded codes (Synchronizes all 3 UI displays)
     async function handleDeleteOwnCode(code) {
       if (!state.user.myCodes.includes(code)) return;
       SoundFX.click();
@@ -2553,7 +2589,6 @@
       state.armedDeleteCode = null;
       await PoolService.deleteCode(code);
 
-      // Synchronously update: 1) Latest Codes, 2) "你的 XXX 已被兌換 N 次", 3) Total Pool Counter
       renderAll();
       if (!elListModal.classList.contains('hidden')) {
         renderModalContent();
@@ -2776,7 +2811,7 @@
             </button>
           `;
         } else {
-          // Hall of Fame (300億邀滿榜): Only own uploaded codes can edit remaining count to return to active pool
+          // Hall of Fame (300億邀滿榜): Only user's own uploaded codes show edit/delete controls
           const isMine = state.user.myCodes.includes(item.code);
           const isArmedDel = state.armedDeleteCode === item.code;
           row.innerHTML = `
@@ -2820,6 +2855,11 @@
       document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
     });
 
+    elBtnSkipCoin.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      SoundFX.click();
+      closeCoinOverlay();
+    }, { passive: false });
     elBtnSkipCoin.addEventListener('click', () => {
       SoundFX.click();
       closeCoinOverlay();
@@ -2858,9 +2898,18 @@
       }
     });
 
-    document.getElementById('btn-insert-coin').addEventListener('click', handleInsertCoin);
+    // Single-tap guaranteed trigger on mobile virtual keyboard
+    elBtnInsertCoin.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      handleInsertCoin();
+    }, { passive: false });
+    elBtnInsertCoin.addEventListener('click', (e) => {
+      e.stopPropagation();
+      handleInsertCoin();
+    });
 
-    // User code dropdown toggle & actions (select / edit remaining / delete own code)
+    // User code dropdown toggle & actions
     document.getElementById('btn-user-code-dropdown').addEventListener('click', (e) => {
       e.stopPropagation();
       SoundFX.click();
@@ -3016,7 +3065,7 @@
       renderModalContent();
     });
 
-    // Delegated Developer Copy Promo Buttons (Top Marquee + Dialogue Box)
+    // Delegated Developer Copy Promo Buttons
     document.addEventListener('click', (e) => {
       const devBtn = e.target.closest('[data-dev-copy]');
       if (!devBtn || devBtn.disabled) return;
@@ -3045,7 +3094,6 @@
       updateCooldownIndicators();
     }, 1000);
 
-    // Periodically show the mini speech bubble beside the red lever ball
     setInterval(() => {
       flashLeverSpeechBubble();
     }, 7500);
