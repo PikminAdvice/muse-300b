@@ -503,11 +503,11 @@
       border-radius: 3px;
     }
 
-    /* Speech Bubble Above Coin Slot (Matching Lever Bubble Style) */
+    /* Speech Bubble Above Coin Slot Button */
     .coin-speech-bubble {
       position: absolute;
-      bottom: calc(100% + 10px);
-      right: -4px;
+      bottom: calc(100% + 8px);
+      right: -2px;
       background: #fffbeb;
       color: #111322;
       border: 3px solid #111322;
@@ -524,7 +524,7 @@
     .coin-speech-bubble::after {
       content: '';
       position: absolute;
-      right: 19px;
+      right: 14px;
       bottom: -9px;
       border-left: 6px solid transparent;
       border-right: 6px solid transparent;
@@ -533,7 +533,7 @@
     .coin-speech-bubble::before {
       content: '';
       position: absolute;
-      right: 21px;
+      right: 16px;
       bottom: -5px;
       border-left: 4px solid transparent;
       border-right: 4px solid transparent;
@@ -574,7 +574,7 @@
       color: var(--neon-magenta);
     }
 
-    /* Right-Side Seamless L-Shaped Chrome Lever */
+    /* Right-Side Seamless L-Shaped Chrome Lever (No separate colored block underneath) */
     .cabinet-lever-mount {
       position: absolute;
       right: -36px;
@@ -834,6 +834,11 @@
       pointer-events: none;
     }
 
+    .giant-coin.inserting {
+      transform: translate(115px, -110px) scale(0.08) rotate(360deg);
+      opacity: 0;
+    }
+
     .coin-code-input {
       background: transparent;
       border: none;
@@ -1009,11 +1014,11 @@
         <span id="sound-icon">🔊</span>
         <span>SFX</span>
       </button>
-      <span id="cloud-status-badge"
-        class="px-1.5 py-0.5 bg-[#101324] border border-[#334155] text-[#94a3b8] text-[10px] sm:text-xs cursor-pointer"
-        title="點擊手動同步與檢查資料庫連線狀態">
+      <button id="cloud-status-badge" type="button"
+        class="px-1.5 py-0.5 bg-[#101324] border border-[#334155] text-[#94a3b8] text-[10px] sm:text-xs cursor-pointer hover:brightness-125"
+        title="點擊立即向雲端同步並檢查連線狀態">
         LOCAL
-      </span>
+      </button>
     </div>
 
     <div id="cooldown-header-pill"
@@ -1084,7 +1089,7 @@
         </div>
       </div>
 
-      <!-- 3. CLICKABLE 300億邀滿榜 MARQUEE + COIN SLOT BUTTON WITH FLOATING BUBBLE -->
+      <!-- 3. CLICKABLE 300億邀滿榜 MARQUEE + COIN SLOT BUTTON -->
       <div class="flex items-center gap-2 shrink-0">
         <div id="btn-hall-of-fame" class="ticker-pill flex-1 h-11 px-3.5 flex items-center text-base sm:text-lg"
           title="點擊查看完整 300億邀滿榜與搜尋">
@@ -1098,9 +1103,9 @@
           </div>
         </div>
 
-        <!-- Circular Coin Slot Button + Floating Speech Bubble Above It -->
+        <!-- Circular Coin Slot Button + Floating Speech Bubble -->
         <div class="relative shrink-0">
-          <div id="coin-speech-bubble" class="coin-speech-bubble hidden" title="點擊投幣輸入兌換碼">
+          <div id="coin-speech-bubble" class="coin-speech-bubble hidden">
             輸入兌換碼
           </div>
           <button id="btn-open-coin" type="button" class="coin-slot-btn" title="點擊投幣輸入邀請碼">
@@ -1109,7 +1114,7 @@
         </div>
       </div>
 
-      <!-- 4. 6-REEL SLOT MACHINE WINDOW -->
+      <!-- 4. 6-REEL SLOT MACHINE WINDOW (SHORTENED HEIGHT FOR CLEAN UPPER CLEARANCE) -->
       <div class="reel-frame shrink-0">
         <div class="grid grid-cols-6 gap-1 sm:gap-1.5 h-full" id="reels-container">
           <div class="reel-cell" id="reel-0">X</div>
@@ -1141,7 +1146,7 @@
 
       <!-- 6. TWO SIDE-BY-SIDE COMPACT PREVIEW CARDS (最新兌換碼 & 抽出記錄) -->
       <div class="grid grid-cols-2 gap-2.5 flex-1 min-h-[116px] max-h-[250px] pt-0.5">
-        <!-- Left Card: 最新兌換碼 -->
+        <!-- Left Card: 最新兌換碼 (Clean preview without pencil icon) -->
         <div class="flex flex-col min-h-0">
           <div class="text-center text-sm sm:text-base font-bold text-[#05d9e8] mb-0.5 shrink-0">
             最新兌換碼
@@ -1180,13 +1185,13 @@
     </div>
   </main>
 
-  <!-- SCREEN 1: GIANT COIN INPUT OVERLAY (TAP BACKDROP TO DISMISS KEYBOARD ONLY; MUST CLICK '✕ 略過' TO SKIP) -->
+  <!-- SCREEN 1: GIANT COIN INPUT OVERLAY (TAP BACKDROP ONLY DISMISSES KEYBOARD; MUST CLICK '✕ 略過' TO SKIP) -->
   <div id="coin-overlay"
     class="coin-overlay-backdrop fixed inset-0 flex flex-col items-center justify-center pt-10 pb-[128px] px-4">
     <div id="coin-stage-inner" class="relative flex flex-col items-center">
-      <!-- Enlarged Skip Button Positioned Right Next to Upper-Right Edge of the Coin -->
+      <!-- Enlarged Skip Button Positioned Near Upper-Right of the Giant Coin -->
       <button id="btn-skip-coin" type="button"
-        class="absolute -top-6 -right-2 sm:-top-7 sm:-right-4 z-30 px-4 py-1.5 bg-[#141629] border-[3px] border-white text-white text-sm sm:text-base font-black rounded-full shadow-[0_0_0_2px_#090a14,0_6px_16px_rgba(0,0,0,0.85)] cursor-pointer hover:bg-white hover:text-black active:scale-95 transition-opacity duration-150 touch-manipulation select-none">
+        class="absolute -top-4 -right-2 sm:-top-5 sm:-right-4 z-30 px-4 py-1.5 bg-[#141629] border-2 border-white rounded-full text-white text-sm sm:text-base font-black tracking-wide shadow-[0_4px_14px_rgba(0,0,0,0.85)] cursor-pointer hover:bg-white hover:text-black active:scale-95 touch-manipulation select-none">
         ✕ 略過
       </button>
 
@@ -1448,11 +1453,8 @@
     </div>
   </div>
 
-  <!-- APPLICATION LOGIC & FIREBASE / LOCAL DATABASE SERVICE -->
+  <!-- APPLICATION LOGIC & LOW-QUOTA FIRESTORE REST SERVICE -->
   <script type="module">
-    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js';
-    import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js';
-
     /**
      * =========================================================================
      * 1. FIREBASE CONFIGURATION
@@ -1475,12 +1477,11 @@
 
     /**
      * =========================================================================
-     * 2. AUDIO ENGINE (CUSTOM USER BGM .MOV + BOOSTED SFX WITH COMPRESSOR)
+     * 2. AUDIO ENGINE (CUSTOM USER BGM .MOV + BOOSTED SFX)
      * =========================================================================
      */
     const SoundFX = (() => {
       let ctx = null;
-      let sfxMaster = null;
       let sfxEnabled = true;
       let bgmEnabled = true;
       let bgmDucked = false;
@@ -1509,18 +1510,7 @@
       function ensureContext() {
         if (!ctx) {
           const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) {
-            ctx = new AudioCtx();
-            // Gentle compressor so boosted SFX cut cleanly through BGM on iOS without clipping
-            const comp = ctx.createDynamicsCompressor();
-            comp.threshold.setValueAtTime(-12, ctx.currentTime);
-            comp.knee.setValueAtTime(18, ctx.currentTime);
-            comp.ratio.setValueAtTime(6, ctx.currentTime);
-            comp.attack.setValueAtTime(0.003, ctx.currentTime);
-            comp.release.setValueAtTime(0.15, ctx.currentTime);
-            comp.connect(ctx.destination);
-            sfxMaster = comp;
-          }
+          if (AudioCtx) ctx = new AudioCtx();
         }
         if (ctx && ctx.state === 'suspended') {
           ctx.resume().catch(() => {});
@@ -1528,7 +1518,7 @@
         return ctx;
       }
 
-      function playTone(freq, type, duration, vol = 0.44, delay = 0) {
+      function playTone(freq, type, duration, vol = 0.34, delay = 0) {
         if (!sfxEnabled) return;
         const c = ensureContext();
         if (!c) return;
@@ -1540,7 +1530,7 @@
           gain.gain.setValueAtTime(vol, c.currentTime + delay);
           gain.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + delay + duration);
           osc.connect(gain);
-          gain.connect(sfxMaster || c.destination);
+          gain.connect(c.destination);
           osc.start(c.currentTime + delay);
           osc.stop(c.currentTime + delay + duration);
         } catch (e) {}
@@ -1549,7 +1539,7 @@
       function applyBgmVolume() {
         if (!customBgmEl) return;
         customBgmEl.muted = false;
-        customBgmEl.volume = bgmDucked ? 0.14 : 0.42;
+        customBgmEl.volume = bgmDucked ? 0.14 : 0.40;
       }
 
       function playBgmNote(midi, type, dur, peakVol) {
@@ -1648,10 +1638,6 @@
         stopAllBgm();
       });
 
-      document.addEventListener('freeze', () => {
-        stopAllBgm();
-      });
-
       window.addEventListener('pageshow', () => {
         if (!document.hidden && bgmEnabled) {
           startCustomOrFallbackBgm();
@@ -1679,292 +1665,83 @@
         },
         toggleSfx() {
           sfxEnabled = !sfxEnabled;
-          if (sfxEnabled) playTone(660, 'square', 0.09, 0.42);
+          if (sfxEnabled) playTone(660, 'square', 0.09, 0.32);
           return sfxEnabled;
         },
         coinInsert() {
-          playTone(987.77, 'square', 0.09, 0.52, 0);
-          playTone(1318.51, 'square', 0.28, 0.56, 0.08);
+          playTone(987.77, 'square', 0.09, 0.42, 0);
+          playTone(1318.51, 'square', 0.28, 0.44, 0.08);
         },
         leverPull() {
-          playTone(220, 'sawtooth', 0.11, 0.52, 0);
-          playTone(150, 'sawtooth', 0.14, 0.52, 0.06);
+          playTone(220, 'sawtooth', 0.11, 0.42, 0);
+          playTone(150, 'sawtooth', 0.14, 0.42, 0.06);
         },
         reelTick(idx = 0) {
-          playTone(360 + idx * 45, 'triangle', 0.05, 0.36);
+          playTone(360 + idx * 45, 'triangle', 0.05, 0.28);
         },
         reelStop(idx = 0) {
-          playTone(540 + idx * 55, 'square', 0.09, 0.52);
+          playTone(540 + idx * 55, 'square', 0.09, 0.42);
         },
         win() {
           [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-            playTone(f, 'square', 0.16, 0.58, i * 0.07);
+            playTone(f, 'square', 0.16, 0.46, i * 0.07);
           });
         },
         confirmCopy() {
-          playTone(880, 'square', 0.09, 0.50, 0);
-          playTone(1174.66, 'square', 0.20, 0.52, 0.08);
+          playTone(880, 'square', 0.09, 0.40, 0);
+          playTone(1174.66, 'square', 0.20, 0.42, 0.08);
         },
         click() {
-          playTone(580, 'triangle', 0.05, 0.34);
+          playTone(580, 'triangle', 0.05, 0.28);
         }
       };
     })();
 
     /**
      * =========================================================================
-     * 3. POOL & USER STATE SERVICE (DIRECT FIRESTORE REST API + AUTH SYNC)
+     * 3. POOL & USER STATE SERVICE (LOW-QUOTA FIRESTORE REST API + LOCAL SYNC)
+     *    - No code blacklist at all (any 6-char code works)
+     *    - Background sync throttled to 60s + visibility throttle 30s to save quota
+     *    - Automatic 5-minute backoff if Firestore returns 429 RESOURCE_EXHAUSTED
      * =========================================================================
      */
     const PoolService = (() => {
       const STORAGE_POOL = 'muse_300b_pool_v3';
       const STORAGE_USER = 'muse_300b_user_v3';
-      const STORAGE_CLEAN_ONCE = 'muse_300b_clean_noblacklist_v5';
+      const STORAGE_AUTH = 'muse_300b_auth_v1';
+      const STORAGE_CLEAN_ONCE = 'muse_300b_clean_noblacklist_v6';
       const COOLDOWN_MS = 10 * 60 * 1000;
       const DEV_CODE = 'XK6BD4';
 
-      const REST_COLLECTION_URL = `https://firestore.googleapis.com/v1/projects/${USER_FIREBASE_CONFIG.projectId}/databases/(default)/documents/artifacts/${APP_ID}/public/data/invite_codes`;
-      const API_KEY_QS = `key=${encodeURIComponent(USER_FIREBASE_CONFIG.apiKey)}`;
+      // Quota-saving intervals
+      const BG_POLL_INTERVAL_MS = 60 * 1000;       // 60 seconds background sync
+      const MIN_AUTO_SYNC_GAP_MS = 30 * 1000;      // At least 30 seconds between non-forced syncs
+      const QUOTA_BACKOFF_MS = 5 * 60 * 1000;      // Pause auto-sync for 5 min if 429 quota hit
 
-      // One-time cleanup of legacy cached test codes & old blacklist storage (NO ongoing blacklist)
-      const LEGACY_TEST_CODES = new Set([
-        'GT89P9', 'AF42M1', 'J490XK', 'M92Q7Z', 'R74B3N',
-        'C81V6T', 'H35D9W', 'L60Y2E', 'P53K8A', 'N8V5K1',
-        'W2C7L4', 'B61S9M', 'E94T3U', 'Z17H5J', 'XH580A', 'TW300B',
-        '111111', '222222', 'AAAAAA', 'BBBBBB', 'CCCCCC', 'DDDDDD', 'GGGGGG', 'IIIIII'
-      ]);
-
-      // Developer code XK6BD4 seeded ONLY when absent from database
       const SEED_CODES = [
         { code: 'XK6BD4', remaining: 28, createdAt: '2026-12-11T10:15:00Z', graduatedAt: null }
       ];
 
-      let auth = null;
-      let cloudReady = false;
-      let cloudInitPromise = null;
-      let lastCloudInitError = '';
-      let lastCloudWriteError = '';
-      let onPoolChangedCallback = null;
-      const cloudCodesSet = new Set();
-      const pendingUpserts = new Map(); // code -> { item, ts }
-      const pendingDeletes = new Map(); // code -> ts (in-memory only, 8s TTL)
+      const FIRESTORE_BASE = `https://firestore.googleapis.com/v1/projects/${USER_FIREBASE_CONFIG.projectId}/databases/(default)/documents/artifacts/${APP_ID}/public/data/invite_codes`;
 
+      let cloudReady = false;
+      let lastCloudError = '';
+      let lastCloudSyncAt = 0;
+      let quotaBackoffUntil = 0;
+      let isSyncingNow = false;
+      let onPoolChangedCallback = null;
+      let pollTimer = null;
+
+      // One-time cleanup of legacy cached test codes & old blacklist key (no ongoing blacklist)
       function runOneTimeLegacyCleanup() {
         try {
           if (localStorage.getItem(STORAGE_CLEAN_ONCE)) return;
           localStorage.removeItem('muse_300b_deleted_v2');
-          localStorage.removeItem('muse_300b_dev2_cal_v4');
-          localStorage.removeItem('muse_300b_dev2_cloud_v4');
           localStorage.removeItem(STORAGE_POOL);
-          const rawUser = localStorage.getItem(STORAGE_USER);
-          if (rawUser) {
-            const parsed = JSON.parse(rawUser);
-            const cleanMy = (Array.isArray(parsed.myCodes) ? parsed.myCodes : []).filter(
-              (c) => c && !LEGACY_TEST_CODES.has(c)
-            );
-            const cleanDrawn = (Array.isArray(parsed.drawnRecords) ? parsed.drawnRecords : []).filter(
-              (r) => r && r.code && !LEGACY_TEST_CODES.has(r.code)
-            );
-            localStorage.setItem(
-              STORAGE_USER,
-              JSON.stringify({
-                myCodes: cleanMy,
-                activeMyCode: cleanMy.includes(parsed.activeMyCode) ? parsed.activeMyCode : (cleanMy[0] || ''),
-                drawnRecords: cleanDrawn,
-                cooldownUntil: typeof parsed.cooldownUntil === 'number' ? parsed.cooldownUntil : 0
-              })
-            );
-          }
           localStorage.setItem(STORAGE_CLEAN_ONCE, '1');
         } catch (e) {}
       }
-
       runOneTimeLegacyCleanup();
-
-      // Direct Firestore REST helpers (bypass flaky mobile WebChannel streams)
-      async function getAuthHeaders() {
-        if (!auth || !auth.currentUser) {
-          throw new Error('auth-not-ready');
-        }
-        const token = await auth.currentUser.getIdToken();
-        return {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        };
-      }
-
-      function parseRestDoc(docObj) {
-        if (!docObj || !docObj.name) return null;
-        const f = docObj.fields || {};
-        const docId = docObj.name.split('/').pop();
-        const code = (f.code && f.code.stringValue) || docId;
-        const remRaw = f.remaining
-          ? (f.remaining.integerValue !== undefined ? f.remaining.integerValue : f.remaining.doubleValue)
-          : 0;
-        const remaining = Math.max(0, Math.min(30, Number(remRaw) || 0));
-        const createdAt = (f.createdAt && f.createdAt.stringValue) || '2026-12-11T10:15:00Z';
-        const graduatedAt = (f.graduatedAt && f.graduatedAt.stringValue) || null;
-        const deleted = Boolean(f.deleted && f.deleted.booleanValue);
-        return { code, remaining, createdAt, graduatedAt, deleted };
-      }
-
-      function toRestFields(item, isDeleted = false) {
-        return {
-          fields: {
-            code: { stringValue: String(item.code) },
-            remaining: { integerValue: String(Math.max(0, Math.min(30, Number(item.remaining) || 0))) },
-            createdAt: { stringValue: String(item.createdAt || new Date().toISOString()) },
-            graduatedAt: item.graduatedAt ? { stringValue: String(item.graduatedAt) } : { nullValue: null },
-            deleted: { booleanValue: Boolean(isDeleted) }
-          }
-        };
-      }
-
-      async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs);
-        try {
-          return await fetch(url, { ...options, signal: controller.signal, cache: 'no-store' });
-        } finally {
-          clearTimeout(timer);
-        }
-      }
-
-      async function extractHttpError(res) {
-        let detail = `HTTP ${res.status}`;
-        try {
-          const j = await res.json();
-          if (j && j.error) {
-            detail = `${res.status} ${j.error.status || j.error.message || ''}`.trim();
-          }
-        } catch (e) {}
-        return detail;
-      }
-
-      async function restListCodes() {
-        const headers = await getAuthHeaders();
-        const res = await fetchWithTimeout(`${REST_COLLECTION_URL}?pageSize=300&${API_KEY_QS}`, {
-          method: 'GET',
-          headers
-        });
-        if (!res.ok) throw new Error(await extractHttpError(res));
-        const data = await res.json();
-        const docs = Array.isArray(data.documents) ? data.documents : [];
-        return docs.map(parseRestDoc).filter(Boolean);
-      }
-
-      async function restGetCode(code) {
-        const headers = await getAuthHeaders();
-        const res = await fetchWithTimeout(`${REST_COLLECTION_URL}/${encodeURIComponent(code)}?${API_KEY_QS}`, {
-          method: 'GET',
-          headers
-        });
-        if (res.status === 404) return null;
-        if (!res.ok) throw new Error(await extractHttpError(res));
-        return parseRestDoc(await res.json());
-      }
-
-      async function restUpsertCode(item, isDeleted = false) {
-        const headers = await getAuthHeaders();
-        const res = await fetchWithTimeout(`${REST_COLLECTION_URL}/${encodeURIComponent(item.code)}?${API_KEY_QS}`, {
-          method: 'PATCH',
-          headers,
-          body: JSON.stringify(toRestFields(item, isDeleted))
-        });
-        if (!res.ok) throw new Error(await extractHttpError(res));
-        return parseRestDoc(await res.json());
-      }
-
-      async function restDeleteCode(code) {
-        const headers = await getAuthHeaders();
-        const res = await fetchWithTimeout(`${REST_COLLECTION_URL}/${encodeURIComponent(code)}?${API_KEY_QS}`, {
-          method: 'DELETE',
-          headers
-        });
-        if (!res.ok && res.status !== 404) throw new Error(await extractHttpError(res));
-      }
-
-      function mergeCloudWithPending(cloudList) {
-        const now = Date.now();
-        cloudCodesSet.clear();
-
-        for (const [delCode, delTs] of pendingDeletes.entries()) {
-          if (now - delTs > 8000) {
-            pendingDeletes.delete(delCode);
-          }
-        }
-
-        const mergedMap = new Map();
-
-        cloudList.forEach((item) => {
-          if (!item || !item.code || item.deleted) return;
-          if (pendingDeletes.has(item.code)) return;
-          cloudCodesSet.add(item.code);
-          mergedMap.set(item.code, item);
-          const pending = pendingUpserts.get(item.code);
-          if (pending && item.remaining === pending.item.remaining) {
-            pendingUpserts.delete(item.code);
-          } else if (pending && now - pending.ts < 8000) {
-            mergedMap.set(item.code, pending.item);
-          }
-        });
-
-        for (const [code, entry] of pendingUpserts.entries()) {
-          if (now - entry.ts > 20000) {
-            pendingUpserts.delete(code);
-          } else if (!mergedMap.has(code) && !pendingDeletes.has(code)) {
-            mergedMap.set(code, entry.item);
-          }
-        }
-
-        const mergedList = Array.from(mergedMap.values());
-
-        try {
-          const user = loadUser();
-          const filteredMyCodes = user.myCodes.filter(
-            (c) => mergedMap.has(c) || pendingUpserts.has(c)
-          );
-          if (filteredMyCodes.length !== user.myCodes.length) {
-            user.myCodes = filteredMyCodes;
-            if (!filteredMyCodes.includes(user.activeMyCode)) {
-              user.activeMyCode = filteredMyCodes[0] || '';
-            }
-            saveUser(user);
-          }
-        } catch (e) {}
-
-        return mergedList;
-      }
-
-      function applyCloudList(rawCloudList) {
-        const cloudList = mergeCloudWithPending(rawCloudList);
-
-        if (!cloudList.some((c) => c.code === DEV_CODE)) {
-          const devSeed = JSON.parse(JSON.stringify(SEED_CODES[0]));
-          cloudList.push(devSeed);
-          restUpsertCode(devSeed, false).catch(() => {});
-        }
-
-        saveLocalPool(cloudList);
-        cloudReady = true;
-        lastCloudInitError = '';
-        if (onPoolChangedCallback) onPoolChangedCallback(cloudList);
-      }
-
-      let isSyncingNow = false;
-      async function syncCloudNow() {
-        if (isSyncingNow) return;
-        if (!auth || !auth.currentUser) return;
-        isSyncingNow = true;
-        try {
-          const rawDocs = await restListCodes();
-          applyCloudList(rawDocs);
-        } catch (e) {
-          console.warn('Cloud sync skipped:', e);
-        } finally {
-          isSyncingNow = false;
-        }
-      }
 
       function loadLocalPool() {
         try {
@@ -1972,9 +1749,7 @@
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed)) {
-              const cleaned = parsed.filter((c) => Boolean(c && c.code));
-              if (cleaned.length !== parsed.length) saveLocalPool(cleaned);
-              return cleaned;
+              return parsed.filter((c) => c && c.code);
             }
           }
         } catch (e) {}
@@ -1993,17 +1768,17 @@
           const raw = localStorage.getItem(STORAGE_USER);
           if (raw) {
             const parsed = JSON.parse(raw);
-            const cleanMyCodes = Array.isArray(parsed.myCodes) ? parsed.myCodes.filter(Boolean) : [];
-            const cleanActiveMyCode = cleanMyCodes.includes(parsed.activeMyCode)
+            const myCodes = Array.isArray(parsed.myCodes) ? parsed.myCodes.filter(Boolean) : [];
+            const activeMyCode = myCodes.includes(parsed.activeMyCode)
               ? parsed.activeMyCode
-              : (cleanMyCodes[0] || '');
-            const cleanDrawn = Array.isArray(parsed.drawnRecords)
-              ? parsed.drawnRecords.filter((r) => Boolean(r && r.code))
+              : (myCodes[0] || '');
+            const drawnRecords = Array.isArray(parsed.drawnRecords)
+              ? parsed.drawnRecords.filter((r) => r && r.code)
               : [];
             return {
-              myCodes: cleanMyCodes,
-              activeMyCode: cleanActiveMyCode,
-              drawnRecords: cleanDrawn,
+              myCodes,
+              activeMyCode,
+              drawnRecords,
               cooldownUntil: typeof parsed.cooldownUntil === 'number' ? parsed.cooldownUntil : 0
             };
           }
@@ -2022,45 +1797,212 @@
         } catch (e) {}
       }
 
+      async function getAuthToken(forceRefresh = false) {
+        if (!isFirebaseConfigured) return null;
+
+        try {
+          const raw = localStorage.getItem(STORAGE_AUTH);
+          if (raw && !forceRefresh) {
+            const cached = JSON.parse(raw);
+            if (cached && cached.idToken && cached.expiresAt && Date.now() < cached.expiresAt - 120000) {
+              return cached.idToken;
+            }
+            if (cached && cached.refreshToken) {
+              const refreshRes = await fetch(
+                `https://securetoken.googleapis.com/v1/token?key=${USER_FIREBASE_CONFIG.apiKey}`,
+                {
+                  method: 'POST',
+                  headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                  body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(cached.refreshToken)}`
+                }
+              );
+              if (refreshRes.ok) {
+                const rd = await refreshRes.json();
+                const expiresAt = Date.now() + Number(rd.expires_in || 3600) * 1000;
+                localStorage.setItem(STORAGE_AUTH, JSON.stringify({
+                  idToken: rd.id_token,
+                  refreshToken: rd.refresh_token || cached.refreshToken,
+                  expiresAt
+                }));
+                return rd.id_token;
+              }
+            }
+          }
+        } catch (e) {}
+
+        const res = await fetch(
+          `https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=${USER_FIREBASE_CONFIG.apiKey}`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ returnSecureToken: true })
+          }
+        );
+        if (!res.ok) {
+          throw new Error(`AUTH_${res.status}`);
+        }
+        const data = await res.json();
+        const expiresAt = Date.now() + Number(data.expiresIn || 3600) * 1000;
+        try {
+          localStorage.setItem(STORAGE_AUTH, JSON.stringify({
+            idToken: data.idToken,
+            refreshToken: data.refreshToken,
+            expiresAt
+          }));
+        } catch (e) {}
+        return data.idToken;
+      }
+
+      async function authedFetch(url, options = {}, retried = false) {
+        const token = await getAuthToken(retried);
+        if (!token) throw new Error('NO_AUTH');
+        const headers = {
+          ...(options.headers || {}),
+          Authorization: `Bearer ${token}`
+        };
+        const res = await fetch(url, { ...options, headers });
+        if (res.status === 401 && !retried) {
+          return authedFetch(url, options, true);
+        }
+        return res;
+      }
+
+      async function parseErrorResponse(res) {
+        let detail = '';
+        try {
+          const j = await res.json();
+          if (j && j.error && j.error.status) {
+            detail = j.error.status;
+          } else if (j && j.error && j.error.message) {
+            detail = j.error.message;
+          }
+        } catch (e) {}
+        if (res.status === 429 || detail === 'RESOURCE_EXHAUSTED') {
+          quotaBackoffUntil = Date.now() + QUOTA_BACKOFF_MS;
+        }
+        return `${res.status}${detail ? ' ' + detail : ''}`;
+      }
+
+      function parseFirestoreDoc(d) {
+        const nameParts = String(d.name || '').split('/');
+        const docId = nameParts[nameParts.length - 1] || '';
+        const f = d.fields || {};
+        if (f.deleted && f.deleted.booleanValue) return null;
+        const code = (f.code && f.code.stringValue) || docId;
+        if (!code) return null;
+        const remRaw = f.remaining
+          ? (f.remaining.integerValue !== undefined ? f.remaining.integerValue : f.remaining.doubleValue)
+          : 0;
+        const remaining = Math.max(0, Math.min(30, Number(remRaw) || 0));
+        const createdAt = (f.createdAt && f.createdAt.stringValue) || new Date().toISOString();
+        const graduatedAt = (f.graduatedAt && f.graduatedAt.stringValue) || null;
+        return { code, remaining, createdAt, graduatedAt };
+      }
+
+      function toFirestoreFields(item) {
+        return {
+          fields: {
+            code: { stringValue: String(item.code) },
+            remaining: { integerValue: String(Math.max(0, Math.min(30, Number(item.remaining) || 0))) },
+            createdAt: { stringValue: String(item.createdAt || new Date().toISOString()) },
+            graduatedAt: item.graduatedAt ? { stringValue: String(item.graduatedAt) } : { nullValue: null },
+            deleted: { booleanValue: false }
+          }
+        };
+      }
+
+      async function fetchCloudPool() {
+        const allDocs = [];
+        let pageToken = '';
+        let safetyPages = 0;
+
+        while (safetyPages < 5) {
+          safetyPages++;
+          const url = `${FIRESTORE_BASE}?pageSize=300${pageToken ? '&pageToken=' + encodeURIComponent(pageToken) : ''}`;
+          const res = await authedFetch(url, { method: 'GET' });
+          if (!res.ok) {
+            throw new Error(await parseErrorResponse(res));
+          }
+          const data = await res.json();
+          if (Array.isArray(data.documents)) {
+            data.documents.forEach((d) => {
+              const parsed = parseFirestoreDoc(d);
+              if (parsed) allDocs.push(parsed);
+            });
+          }
+          if (data.nextPageToken) {
+            pageToken = data.nextPageToken;
+          } else {
+            break;
+          }
+        }
+
+        return allDocs;
+      }
+
+      async function syncCloudNow(force = false) {
+        if (!isFirebaseConfigured) return { ok: false, error: 'NOT_CONFIGURED' };
+        if (isSyncingNow) return { ok: cloudReady, error: lastCloudError };
+
+        const now = Date.now();
+        if (!force) {
+          if (now < quotaBackoffUntil) {
+            return { ok: false, error: '429 RESOURCE_EXHAUSTED' };
+          }
+          if (now - lastCloudSyncAt < MIN_AUTO_SYNC_GAP_MS) {
+            return { ok: cloudReady, error: lastCloudError };
+          }
+        }
+
+        isSyncingNow = true;
+        try {
+          const list = await fetchCloudPool();
+          lastCloudSyncAt = Date.now();
+          lastCloudError = '';
+          cloudReady = true;
+
+          // If cloud is completely empty, seed developer code once
+          if (list.length === 0) {
+            const devSeed = JSON.parse(JSON.stringify(SEED_CODES[0]));
+            list.push(devSeed);
+            authedFetch(`${FIRESTORE_BASE}/${encodeURIComponent(devSeed.code)}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(toFirestoreFields(devSeed))
+            }).catch(() => {});
+          }
+
+          saveLocalPool(list);
+          if (onPoolChangedCallback) onPoolChangedCallback(list);
+          return { ok: true, count: list.length };
+        } catch (err) {
+          lastCloudError = (err && err.message) || 'SYNC_FAILED';
+          if (lastCloudError.includes('429') || lastCloudError.includes('RESOURCE_EXHAUSTED')) {
+            quotaBackoffUntil = Date.now() + QUOTA_BACKOFF_MS;
+          }
+          cloudReady = false;
+          if (onPoolChangedCallback) onPoolChangedCallback(loadLocalPool());
+          return { ok: false, error: lastCloudError };
+        } finally {
+          isSyncingNow = false;
+        }
+      }
+
       async function initCloud(onPoolUpdate) {
         onPoolChangedCallback = onPoolUpdate;
-        if (!isFirebaseConfigured) {
-          lastCloudInitError = '未設定 Firebase 金鑰';
-          return false;
+        if (!isFirebaseConfigured) return false;
+
+        const res = await syncCloudNow(true);
+
+        if (!pollTimer) {
+          pollTimer = setInterval(() => {
+            if (!document.hidden && Date.now() >= quotaBackoffUntil) {
+              syncCloudNow(false);
+            }
+          }, BG_POLL_INTERVAL_MS);
         }
-        cloudInitPromise = (async () => {
-          try {
-            const app = initializeApp(USER_FIREBASE_CONFIG);
-            auth = getAuth(app);
 
-            if (!auth.currentUser) {
-              await Promise.race([
-                signInAnonymously(auth),
-                new Promise((_, reject) => setTimeout(() => reject(new Error('auth-timeout')), 8000))
-              ]);
-            }
-
-            const initialDocs = await restListCodes();
-            if (initialDocs.length === 0) {
-              for (const item of SEED_CODES) {
-                await restUpsertCode(item, false);
-              }
-              applyCloudList(SEED_CODES);
-            } else {
-              applyCloudList(initialDocs);
-            }
-
-            cloudReady = true;
-            lastCloudInitError = '';
-            return true;
-          } catch (err) {
-            lastCloudInitError = (err && (err.code || err.message)) || 'cloud-init-failed';
-            console.warn('Firebase init fallback to LOCAL:', err);
-            cloudReady = false;
-            return false;
-          }
-        })();
-        return cloudInitPromise;
+        return res.ok;
       }
 
       return {
@@ -2071,11 +2013,8 @@
         isCloudConnected() {
           return cloudReady;
         },
-        getLastCloudInitError() {
-          return lastCloudInitError;
-        },
-        getLastCloudWriteError() {
-          return lastCloudWriteError;
+        getLastCloudError() {
+          return lastCloudError;
         },
         getPool() {
           return loadLocalPool();
@@ -2084,53 +2023,44 @@
           return loadUser();
         },
         saveUser,
-        async insertCode(code, remaining) {
-          lastCloudWriteError = '';
-          pendingDeletes.delete(code);
+        insertCodeLocal(code, remaining) {
           const pool = loadLocalPool();
-          const nowIso = new Date().toISOString();
-
           const existing = pool.find((item) => item.code === code);
-          const isConfirmedDuplicate = existing && (!cloudReady || cloudCodesSet.has(code));
-          if (isConfirmedDuplicate) {
-            return { duplicate: true, item: existing, cloudWritePromise: Promise.resolve({ ok: true }) };
+          if (existing) {
+            return { duplicate: true, item: existing };
           }
-
+          const nowIso = new Date().toISOString();
           const newItem = {
             code,
             remaining,
             createdAt: nowIso,
             graduatedAt: remaining <= 0 ? nowIso : null
           };
-
-          const filteredPool = pool.filter((item) => item.code !== code);
-          filteredPool.unshift(newItem);
-          saveLocalPool(filteredPool);
-          pendingUpserts.set(code, { item: newItem, ts: Date.now() });
-
-          // Direct HTTPS PATCH to Firestore REST API (completes in ~0.2s, never hangs on WebChannel)
-          const cloudWritePromise = (async () => {
-            if (!cloudReady && cloudInitPromise) {
-              await cloudInitPromise;
+          pool.unshift(newItem);
+          saveLocalPool(pool);
+          return { duplicate: false, item: newItem };
+        },
+        async writeCodeToCloud(item) {
+          if (!isFirebaseConfigured) return { ok: false, error: 'LOCAL_ONLY' };
+          try {
+            const res = await authedFetch(`${FIRESTORE_BASE}/${encodeURIComponent(item.code)}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(toFirestoreFields(item))
+            });
+            if (!res.ok) {
+              const errMsg = await parseErrorResponse(res);
+              lastCloudError = errMsg;
+              return { ok: false, error: errMsg };
             }
-            if (!cloudReady || !auth || !auth.currentUser) {
-              lastCloudWriteError = lastCloudInitError || 'offline-local';
-              return { ok: false, error: lastCloudWriteError };
-            }
-            try {
-              await restUpsertCode(newItem, false);
-              cloudCodesSet.add(code);
-              pendingUpserts.delete(code);
-              return { ok: true };
-            } catch (e) {
-              const errCode = (e && (e.code || e.message)) || 'unknown';
-              lastCloudWriteError = errCode;
-              console.warn('Cloud REST insert error:', e);
-              return { ok: false, error: errCode };
-            }
-          })();
-
-          return { duplicate: false, item: newItem, cloudWritePromise };
+            lastCloudError = '';
+            cloudReady = true;
+            return { ok: true };
+          } catch (e) {
+            const errMsg = (e && e.message) || 'NETWORK_ERROR';
+            lastCloudError = errMsg;
+            return { ok: false, error: errMsg };
+          }
         },
         async updateCodeRemaining(code, newRemaining) {
           if (!loadUser().myCodes.includes(code)) return null;
@@ -2143,20 +2073,22 @@
           if (idx !== -1) {
             pool[idx].remaining = clamped;
             pool[idx].graduatedAt = nextGrad;
-            updatedObj = { ...pool[idx] };
+            updatedObj = pool[idx];
             saveLocalPool(pool);
-            pendingUpserts.set(code, { item: updatedObj, ts: Date.now() });
           }
 
-          if (!cloudReady && cloudInitPromise) {
-            await cloudInitPromise;
-          }
-          if (cloudReady && updatedObj) {
+          if (isFirebaseConfigured && updatedObj) {
             try {
-              await restUpsertCode(updatedObj, false);
-              pendingUpserts.delete(code);
+              const res = await authedFetch(`${FIRESTORE_BASE}/${encodeURIComponent(code)}`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(toFirestoreFields(updatedObj))
+              });
+              if (!res.ok) {
+                lastCloudError = await parseErrorResponse(res);
+              }
             } catch (e) {
-              console.warn('Cloud REST update fallback:', e);
+              lastCloudError = (e && e.message) || 'UPDATE_ERROR';
             }
           }
 
@@ -2165,10 +2097,6 @@
         async deleteCode(code) {
           const normalizedCode = String(code || '').trim().toUpperCase();
           if (!normalizedCode || !loadUser().myCodes.includes(normalizedCode)) return;
-
-          pendingUpserts.delete(normalizedCode);
-          pendingDeletes.set(normalizedCode, Date.now());
-          cloudCodesSet.delete(normalizedCode);
 
           const nextPool = loadLocalPool().filter((item) => item.code !== normalizedCode);
           saveLocalPool(nextPool);
@@ -2180,18 +2108,16 @@
           }
           saveUser(user);
 
-          if (!cloudReady && cloudInitPromise) {
-            await cloudInitPromise;
-          }
-          if (cloudReady) {
+          if (isFirebaseConfigured) {
             try {
-              await restDeleteCode(normalizedCode);
-            } catch (e) {
-              try {
-                await restUpsertCode({ code: normalizedCode, remaining: 0, createdAt: new Date().toISOString(), graduatedAt: null }, true);
-              } catch (e2) {
-                console.warn('Cloud REST delete fallback:', e2);
+              const res = await authedFetch(`${FIRESTORE_BASE}/${encodeURIComponent(normalizedCode)}`, {
+                method: 'DELETE'
+              });
+              if (!res.ok && res.status !== 404) {
+                lastCloudError = await parseErrorResponse(res);
               }
+            } catch (e) {
+              lastCloudError = (e && e.message) || 'DELETE_ERROR';
             }
           }
         },
@@ -2200,41 +2126,43 @@
           const idx = pool.findIndex((item) => item.code === code);
           let updatedItem = null;
 
-          if (!cloudReady && cloudInitPromise) {
-            await cloudInitPromise;
-          }
-          if (cloudReady) {
-            try {
-              const latest = await restGetCode(code);
-              if (latest && !latest.deleted) {
-                const nextRem = Math.max(0, (latest.remaining || 0) - 1);
-                const nextGrad = nextRem === 0 ? (latest.graduatedAt || new Date().toISOString()) : null;
-                updatedItem = { ...latest, remaining: nextRem, graduatedAt: nextGrad };
-                await restUpsertCode(updatedItem, false);
-              }
-            } catch (e) {
-              console.warn('Cloud REST redemption fallback:', e);
-            }
-          }
-
           if (idx !== -1) {
-            if (!updatedItem) {
-              const nextRem = Math.max(0, pool[idx].remaining - 1);
-              pool[idx].remaining = nextRem;
-              if (nextRem === 0 && !pool[idx].graduatedAt) {
-                pool[idx].graduatedAt = new Date().toISOString();
-              }
-              updatedItem = { ...pool[idx] };
-            } else {
-              pool[idx] = updatedItem;
+            const nextRem = Math.max(0, (pool[idx].remaining || 0) - 1);
+            pool[idx].remaining = nextRem;
+            if (nextRem === 0 && !pool[idx].graduatedAt) {
+              pool[idx].graduatedAt = new Date().toISOString();
             }
-            pendingUpserts.set(code, { item: updatedItem, ts: Date.now() });
+            updatedItem = pool[idx];
             saveLocalPool(pool);
           }
 
           const user = loadUser();
           user.cooldownUntil = Date.now() + COOLDOWN_MS;
           saveUser(user);
+
+          if (isFirebaseConfigured && updatedItem) {
+            try {
+              const maskUrl = `${FIRESTORE_BASE}/${encodeURIComponent(code)}?updateMask.fieldPaths=remaining&updateMask.fieldPaths=graduatedAt`;
+              const res = await authedFetch(maskUrl, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                  fields: {
+                    remaining: { integerValue: String(updatedItem.remaining) },
+                    graduatedAt: updatedItem.graduatedAt
+                      ? { stringValue: String(updatedItem.graduatedAt) }
+                      : { nullValue: null }
+                  }
+                })
+              });
+              if (!res.ok) {
+                lastCloudError = await parseErrorResponse(res);
+              }
+            } catch (e) {
+              lastCloudError = (e && e.message) || 'REDEEM_ERROR';
+            }
+          }
+
           return updatedItem;
         }
       };
@@ -2399,10 +2327,10 @@
 
       if (PoolService.isCloudConnected()) {
         elCloudBadge.textContent = 'LIVE';
-        elCloudBadge.className = 'px-1.5 py-0.5 bg-[#06291a] border border-[#00ff88] text-[#00ff88] text-[10px] sm:text-xs font-bold cursor-pointer';
+        elCloudBadge.className = 'px-1.5 py-0.5 bg-[#06291a] border border-[#00ff88] text-[#00ff88] text-[10px] sm:text-xs font-bold cursor-pointer hover:brightness-125';
       } else {
         elCloudBadge.textContent = 'LOCAL';
-        elCloudBadge.className = 'px-1.5 py-0.5 bg-[#101324] border border-[#334155] text-[#94a3b8] text-[10px] sm:text-xs cursor-pointer';
+        elCloudBadge.className = 'px-1.5 py-0.5 bg-[#101324] border border-[#334155] text-[#94a3b8] text-[10px] sm:text-xs cursor-pointer hover:brightness-125';
       }
 
       // 1. Active vs Graduated codes
@@ -2411,16 +2339,12 @@
 
       elTotalLed.textContent = String(activeCodes.length).padStart(6, '0');
 
-      // 2. 300億邀滿榜 Marquee (Only update DOM when graduated list changes so scroll never jumps)
-      const gradKey = graduatedCodes.map((g) => g.code).sort().join(',');
-      if (elGradMarquee.dataset.gradKey !== gradKey) {
-        elGradMarquee.dataset.gradKey = gradKey;
-        if (graduatedCodes.length === 0) {
-          elGradMarquee.textContent = '尚無滿 30 次代碼，快來互助衝榜！';
-        } else {
-          const shuffled = [...graduatedCodes].sort(() => Math.random() - 0.5);
-          elGradMarquee.textContent = shuffled.map((g) => `${g.code} (30/30)`).join('   ★   ');
-        }
+      // 2. 300億邀滿榜 Marquee
+      if (graduatedCodes.length === 0) {
+        elGradMarquee.textContent = '尚無滿 30 次代碼，快來互助衝榜！';
+      } else {
+        const shuffled = [...graduatedCodes].sort(() => Math.random() - 0.5);
+        elGradMarquee.textContent = shuffled.map((g) => `${g.code} (30/30)`).join('   ★   ');
       }
 
       // 3. User's Own Code Status & Modal List
@@ -2483,7 +2407,7 @@
         });
       }
 
-      // 4. Latest Codes Preview Card (Clean outer preview)
+      // 4. Latest Codes Preview Card (Clean outer preview: NO pencil icon here)
       const sortedLatest = [...activeCodes].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
       const latestLimit = getDynamicCardRowLimit(elCardLatest);
       elCardLatest.innerHTML = '';
@@ -2572,7 +2496,7 @@
         const coinTips = [
           { expr: 'happy', text: '請在硬幣上寫下自己的兌換碼！' },
           { expr: 'wink', text: '點選下方數字或左右三角，可直接從 1~30 選擇剩餘兌換次數喔！' },
-          { expr: 'chill', text: '若暫時沒有自己的兌換碼，也可點金幣右上方的「略過」直接拉霸互助！' }
+          { expr: 'chill', text: '若暫時沒有自己的兌換碼，也可點右上角「略過」直接拉霸互助！' }
         ];
         const tip = coinTips[state.coinDialogueIdx % coinTips.length];
         setMascotExpression(tip.expr);
@@ -2737,7 +2661,7 @@
 
     /**
      * =========================================================================
-     * 6. COIN OVERLAY, FLOATING BUBBLES (LEVER & COIN SLOT) & OWN CODE MANAGER
+     * 6. COIN OVERLAY, LEVER/COIN BUBBLES & SELF-EDIT / DELETE OWN CODES
      * =========================================================================
      */
     function buildRemainingGrid() {
@@ -2792,38 +2716,14 @@
       elCoinRemDisplay.textContent = String(clamped);
     }
 
-    function hideAllSpeechBubbles() {
-      if (elLeverBubble) elLeverBubble.classList.add('hidden');
-      if (elCoinBubble) elCoinBubble.classList.add('hidden');
-    }
-
-    let hintBubbleTimer = null;
-    function flashHintSpeechBubbles() {
-      if (
-        !elCoinOverlay.classList.contains('hidden') ||
-        state.isSpinning ||
-        state.pendingDrawnCode ||
-        state.pendingConfirmCode
-      ) {
-        hideAllSpeechBubbles();
-        return;
-      }
-      if (elLeverBubble) elLeverBubble.classList.remove('hidden');
-      if (elCoinBubble) elCoinBubble.classList.remove('hidden');
-
-      if (hintBubbleTimer) clearTimeout(hintBubbleTimer);
-      hintBubbleTimer = setTimeout(() => {
-        hideAllSpeechBubbles();
-      }, 3800);
-    }
-
     function openCoinOverlay() {
       SoundFX.click();
       isInsertingCoinLock = false;
       state.pendingDrawnCode = null;
       state.pendingConfirmCode = null;
       state.pendingConfirmSource = null;
-      hideAllSpeechBubbles();
+      if (elLeverBubble) elLeverBubble.classList.add('hidden');
+      if (elCoinBubble) elCoinBubble.classList.add('hidden');
       setCoinRemaining(30);
       elGiantCoin.style.transition = 'none';
       elGiantCoin.style.transform = '';
@@ -2831,11 +2731,8 @@
       elGiantCoin.classList.remove('shake-error');
       elBtnInsertCoin.style.opacity = '1';
       elBtnInsertCoin.style.pointerEvents = 'auto';
-      elBtnSkipCoin.style.opacity = '1';
-      elBtnSkipCoin.style.pointerEvents = 'auto';
       elBtnOpenCoin.classList.remove('receiving-coin');
       elCoinOverlay.classList.remove('hidden');
-      elBtnSkipCoin.classList.remove('hidden');
       elRemPopover.classList.add('hidden');
       showCurrentIdleDialogue();
       setTimeout(() => elCoinInput.focus(), 60);
@@ -2852,18 +2749,36 @@
       elGiantCoin.classList.remove('shake-error');
       elBtnInsertCoin.style.opacity = '1';
       elBtnInsertCoin.style.pointerEvents = 'auto';
-      elBtnSkipCoin.style.opacity = '1';
-      elBtnSkipCoin.style.pointerEvents = 'auto';
       elBtnOpenCoin.classList.remove('receiving-coin');
       elCoinOverlay.classList.add('hidden');
-      elBtnSkipCoin.classList.add('hidden');
       elRemPopover.classList.add('hidden');
       showCurrentIdleDialogue();
-      flashHintSpeechBubbles();
+      flashHintBubbles();
+    }
+
+    function flashHintBubbles() {
+      const shouldHide =
+        !elCoinOverlay.classList.contains('hidden') ||
+        state.isSpinning ||
+        Boolean(state.pendingDrawnCode) ||
+        Boolean(state.pendingConfirmCode);
+
+      if (shouldHide) {
+        if (elLeverBubble) elLeverBubble.classList.add('hidden');
+        if (elCoinBubble) elCoinBubble.classList.add('hidden');
+        return;
+      }
+
+      if (elLeverBubble) elLeverBubble.classList.remove('hidden');
+      if (elCoinBubble) elCoinBubble.classList.remove('hidden');
+      setTimeout(() => {
+        if (elLeverBubble) elLeverBubble.classList.add('hidden');
+        if (elCoinBubble) elCoinBubble.classList.add('hidden');
+      }, 3800);
     }
 
     let isInsertingCoinLock = false;
-    async function handleInsertCoin() {
+    function handleInsertCoin() {
       if (isInsertingCoinLock) return;
       isInsertingCoinLock = true;
 
@@ -2892,8 +2807,8 @@
           elCoinInput.blur();
         }
 
-        // Instant optimistic write + background Firestore sync (0ms animation delay)
-        const res = await PoolService.insertCode(raw, state.coinRemainingInput);
+        // Optimistic local insert first -> 0ms zero-latency animation
+        const localRes = PoolService.insertCodeLocal(raw, state.coinRemainingInput);
 
         if (!state.user.myCodes.includes(raw)) {
           state.user.myCodes.unshift(raw);
@@ -2901,10 +2816,13 @@
         state.user.activeMyCode = raw;
         PoolService.saveUser(state.user);
 
+        // Fire cloud write immediately in parallel with coin fly-in animation
+        const cloudWritePromise = localRes.duplicate
+          ? Promise.resolve({ ok: true })
+          : PoolService.writeCodeToCloud(localRes.item);
+
         elBtnInsertCoin.style.opacity = '0';
         elBtnInsertCoin.style.pointerEvents = 'none';
-        elBtnSkipCoin.style.opacity = '0';
-        elBtnSkipCoin.style.pointerEvents = 'none';
         elBtnOpenCoin.classList.add('receiving-coin');
 
         const coinRect = elGiantCoin.getBoundingClientRect();
@@ -2924,68 +2842,39 @@
           elGiantCoin.style.opacity = '0';
         }, 520);
 
-        let cloudSettledResult = null;
-        if (res.cloudWritePromise) {
-          res.cloudWritePromise.then((outcome) => {
-            cloudSettledResult = outcome;
-            renderAll();
-            if (!elListModal.classList.contains('hidden')) {
-              renderModalContent();
-            }
-            if (!isInsertingCoinLock && !state.isSpinning && !state.pendingDrawnCode && !state.pendingConfirmCode) {
-              if (outcome && !outcome.ok) {
-                setDialogue(`已記錄【${raw}】，但雲端同步失敗（${outcome.error}），請點左上狀態確認！`, {
-                  expr: 'wow',
-                  showNextArrow: true
-                });
-              } else if (!res.duplicate) {
-                setDialogue(`投幣成功！代碼【${raw}】已同步至雲端互助池，快拉下拉桿抽一組夥伴代碼吧！`, {
-                  expr: 'star',
-                  showNextArrow: true
-                });
-              }
-            }
-          });
-        }
-
-        setTimeout(() => {
+        setTimeout(async () => {
           elBtnOpenCoin.classList.remove('receiving-coin');
           elCoinOverlay.classList.add('hidden');
-          elBtnSkipCoin.classList.add('hidden');
           elGiantCoin.style.transition = 'none';
           elGiantCoin.style.transform = '';
           elGiantCoin.style.opacity = '1';
           elBtnInsertCoin.style.opacity = '1';
           elBtnInsertCoin.style.pointerEvents = 'auto';
-          elBtnSkipCoin.style.opacity = '1';
-          elBtnSkipCoin.style.pointerEvents = 'auto';
           elCoinInput.value = '';
           setCoinRemaining(30);
           isInsertingCoinLock = false;
           renderAll();
 
-          if (res.duplicate) {
+          const writeResult = await cloudWritePromise;
+          renderAll();
+
+          if (localRes.duplicate) {
             setDialogue(`代碼【${raw}】已在池中不重複新增，已幫您切換顯示它的兌換進度！`, {
               expr: 'wink',
               showNextArrow: true
             });
-          } else if (cloudSettledResult && !cloudSettledResult.ok) {
-            setDialogue(`已記錄【${raw}】，但雲端同步失敗（${cloudSettledResult.error}），請點左上狀態確認！`, {
+          } else if (!writeResult.ok) {
+            setDialogue(`已記錄【${raw}】，但雲端同步失敗（${writeResult.error}），請點左上狀態確認！`, {
               expr: 'wow',
               showNextArrow: true
             });
-          } else if (cloudSettledResult && cloudSettledResult.ok) {
+          } else {
             setDialogue(`投幣成功！代碼【${raw}】已同步至雲端互助池，快拉下拉桿抽一組夥伴代碼吧！`, {
               expr: 'star',
               showNextArrow: true
             });
-          } else {
-            setDialogue(`投幣成功！代碼【${raw}】正在同步至雲端互助池，快拉下拉桿抽一組夥伴代碼吧！`, {
-              expr: 'star',
-              showNextArrow: true
-            });
           }
-          flashHintSpeechBubbles();
+          flashHintBubbles();
         }, 840);
       } catch (err) {
         console.error('Insert coin error:', err);
@@ -3125,7 +3014,8 @@
 
       state.isSpinning = true;
       SoundFX.duckBgm(true);
-      hideAllSpeechBubbles();
+      if (elLeverBubble) elLeverBubble.classList.add('hidden');
+      if (elCoinBubble) elCoinBubble.classList.add('hidden');
       elLever.classList.add('pulled');
       elCabinet.classList.remove('celebrating');
       SoundFX.leverPull();
@@ -3198,6 +3088,7 @@
         elModalSearchInput.placeholder = '輸入代碼搜尋自己的兌換碼...';
         elModalSearchBar.classList.remove('hidden');
         elBtnClearDrawn.classList.add('hidden');
+        PoolService.syncCloudNow(false);
       } else if (mode === 'drawn') {
         elModalTitle.textContent = '我的抽出記錄';
         elModalSearchBar.classList.add('hidden');
@@ -3207,11 +3098,11 @@
         elModalSearchInput.placeholder = '輸入代碼搜尋邀滿榜...';
         elModalSearchBar.classList.remove('hidden');
         elBtnClearDrawn.classList.add('hidden');
+        PoolService.syncCloudNow(false);
       }
 
       renderModalContent();
       elListModal.classList.remove('hidden');
-      PoolService.syncCloudNow();
     }
 
     function closeModal() {
@@ -3303,6 +3194,7 @@
             </button>
           `;
         } else {
+          // Hall of Fame (300億邀滿榜): Only user's own uploaded codes show edit/delete controls
           const isMine = state.user.myCodes.includes(item.code);
           const isArmedDel = state.armedDeleteCode === item.code;
           row.innerHTML = `
@@ -3347,7 +3239,24 @@
       document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
     });
 
-    // Skip button near coin upper-right (click-only so iOS doesn't pass touch through to elements underneath)
+    // Click top-left LIVE/LOCAL badge to force sync & report status
+    elCloudBadge.addEventListener('click', async () => {
+      SoundFX.click();
+      const res = await PoolService.syncCloudNow(true);
+      renderAll();
+      if (res.ok) {
+        setDialogue(`雲端連線正常（LIVE），已同步最新 ${res.count} 組邀請碼資料！`, {
+          expr: 'happy',
+          showNextArrow: true
+        });
+      } else {
+        setDialogue(`目前無法連線至雲端（${res.error || '未知錯誤'}），請稍後再試！`, {
+          expr: 'think',
+          showNextArrow: true
+        });
+      }
+    });
+
     elBtnSkipCoin.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
@@ -3355,28 +3264,8 @@
       closeCoinOverlay();
     });
 
-    // Click LIVE/LOCAL status badge for manual cloud sync & instant diagnostics
-    elCloudBadge.addEventListener('click', async () => {
-      SoundFX.click();
-      if (PoolService.isCloudConnected()) {
-        await PoolService.syncCloudNow();
-        renderAll();
-        const activeCount = state.pool.filter((c) => c.remaining > 0).length;
-        setDialogue(`雲端即時連線正常（LIVE），已重新向伺服器同步，目前池中共有 ${activeCount} 組邀請碼！`, {
-          expr: 'happy',
-          showNextArrow: true
-        });
-      } else {
-        const err = PoolService.getLastCloudInitError() || '無法連線至 Firebase';
-        setDialogue(`目前為本機離線模式（LOCAL），原因：${err}。`, {
-          expr: 'think',
-          showNextArrow: true
-        });
-      }
-    });
-
-    // Coin Slot & Floating "輸入兌換碼" Speech Bubble Click
     elBtnOpenCoin.addEventListener('click', openCoinOverlay);
+
     if (elCoinBubble) {
       elCoinBubble.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -3412,10 +3301,9 @@
       }
     });
 
-    // Tap empty dark backdrop on Screen 1 ONLY dismisses mobile keyboard & popover (never skips)
+    // Click empty backdrop on Screen 1 ONLY dismisses keyboard / popover (NEVER skips)
     elCoinOverlay.addEventListener('click', (e) => {
-      if (isInsertingCoinLock) return;
-      if (e.target.closest('#giant-coin, #btn-insert-coin, #btn-skip-coin')) return;
+      if (e.target.closest('#coin-stage-inner')) return;
       if (!elRemPopover.classList.contains('hidden')) {
         elRemPopover.classList.add('hidden');
       }
@@ -3447,7 +3335,6 @@
       state.armedDeleteCode = null;
       renderAll();
       elMyCodesModal.classList.remove('hidden');
-      PoolService.syncCloudNow();
     }
 
     function closeMyCodesModal() {
@@ -3644,33 +3531,22 @@
     }, 1000);
 
     setInterval(() => {
-      flashHintSpeechBubbles();
+      flashHintBubbles();
     }, 7500);
 
     window.addEventListener('resize', () => {
       renderAll();
     });
 
-    // Re-sync Firestore whenever switching back to the browser tab/app or periodically while open
+    // Throttled re-sync when returning to the tab (respects 30s quota-saving gap)
     document.addEventListener('visibilitychange', () => {
       if (!document.hidden) {
-        PoolService.syncCloudNow();
+        PoolService.syncCloudNow(false);
       }
     });
     window.addEventListener('pageshow', () => {
-      PoolService.syncCloudNow();
+      PoolService.syncCloudNow(false);
     });
-    window.addEventListener('focus', () => {
-      PoolService.syncCloudNow();
-    });
-    window.addEventListener('online', () => {
-      PoolService.syncCloudNow();
-    });
-    setInterval(() => {
-      if (!document.hidden && PoolService.isCloudConnected()) {
-        PoolService.syncCloudNow();
-      }
-    }, 5000);
 
     // Boot Application
     async function init() {
