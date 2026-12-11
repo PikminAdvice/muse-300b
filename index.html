@@ -1677,7 +1677,8 @@
       const FAKE_SEED_SET = new Set([
         'GT89P9', 'AF42M1', 'J490XK', 'M92Q7Z', 'R74B3N',
         'C81V6T', 'H35D9W', 'L60Y2E', 'P53K8A', 'N8V5K1',
-        'W2C7L4', 'B61S9M', 'E94T3U', 'Z17H5J', 'XH580A', 'TW300B'
+        'W2C7L4', 'B61S9M', 'E94T3U', 'Z17H5J', 'XH580A', 'TW300B',
+        '222222'
       ]);
 
       // Developer code XK6BD4 starts at 2/30 redeemed (28 remaining)
@@ -1751,19 +1752,33 @@
       }
 
       function loadUser() {
+        const deletedSet = getDeletedSet();
         try {
           const raw = localStorage.getItem(STORAGE_USER);
           if (raw) {
             const parsed = JSON.parse(raw);
+            const rawMyCodes = Array.isArray(parsed.myCodes) ? parsed.myCodes : [];
+            const cleanMyCodes = rawMyCodes.filter(
+              (code) => code && !FAKE_SEED_SET.has(code) && !deletedSet.has(code)
+            );
+            const cleanActiveMyCode = cleanMyCodes.includes(parsed.activeMyCode)
+              ? parsed.activeMyCode
+              : (cleanMyCodes[0] || '');
             const rawDrawn = Array.isArray(parsed.drawnRecords) ? parsed.drawnRecords : [];
-            const cleanDrawn = rawDrawn.filter((r) => r && r.code && !FAKE_SEED_SET.has(r.code));
+            const cleanDrawn = rawDrawn.filter(
+              (r) => r && r.code && !FAKE_SEED_SET.has(r.code) && !deletedSet.has(r.code)
+            );
             const userObj = {
-              myCodes: Array.isArray(parsed.myCodes) ? parsed.myCodes : [],
-              activeMyCode: parsed.activeMyCode || '',
+              myCodes: cleanMyCodes,
+              activeMyCode: cleanActiveMyCode,
               drawnRecords: cleanDrawn,
               cooldownUntil: typeof parsed.cooldownUntil === 'number' ? parsed.cooldownUntil : 0
             };
-            if (cleanDrawn.length !== rawDrawn.length) {
+            if (
+              cleanMyCodes.length !== rawMyCodes.length ||
+              cleanActiveMyCode !== (parsed.activeMyCode || '') ||
+              cleanDrawn.length !== rawDrawn.length
+            ) {
               saveUser(userObj);
             }
             return userObj;
@@ -1846,6 +1861,13 @@
                   devCloud.graduatedAt = null;
                   setDoc(doc(colRef, DEV_CODE), { remaining: 28, graduatedAt: null }, { merge: true }).catch(() => {});
                 }
+              }
+
+              // Ensure developer code XK6BD4 is always preserved in the pool
+              if (!cloudList.some((c) => c.code === DEV_CODE)) {
+                const devSeed = JSON.parse(JSON.stringify(SEED_CODES[0]));
+                cloudList.push(devSeed);
+                setDoc(doc(colRef, DEV_CODE), devSeed).catch(() => {});
               }
 
               saveLocalPool(cloudList);
