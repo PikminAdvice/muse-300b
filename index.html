@@ -52,7 +52,7 @@
       font-family: 'Press Start 2P', 'DotGothic16', monospace;
     }
 
-    /* Animated Cyber Slot Parlor Background (Pure Graphics, Lowered Into Side Margins) */
+    /* Animated Cyber Slot Parlor Background with Full-Screen Floating Pixel Decorations */
     .arcade-parlor-bg {
       position: fixed;
       inset: 0;
@@ -92,6 +92,7 @@
       animation: spotlightSweepRight 8s ease-in-out infinite;
     }
 
+    /* Perspective Arcade Carpet Floor */
     .parlor-carpet {
       position: absolute;
       bottom: 0;
@@ -108,48 +109,71 @@
       transform-origin: bottom center;
     }
 
+    /* Full-Screen Floating Neon Badges & Pixel Decorations */
     @keyframes neonSignBuzz {
-      0%, 18%, 22%, 64%, 68%, 100% { opacity: 0.96; }
-      20%, 66% { opacity: 0.65; }
+      0%, 18%, 22%, 64%, 68%, 100% { opacity: 0.95; }
+      20%, 66% { opacity: 0.62; }
     }
     @keyframes bgIconBobA {
-      0%, 100% { transform: translateY(-24px) rotate(-4deg); }
-      50% { transform: translateY(24px) rotate(4deg); }
+      0%, 100% { transform: translateY(-22px) rotate(-5deg); }
+      50% { transform: translateY(22px) rotate(5deg); }
     }
     @keyframes bgIconBobB {
-      0%, 100% { transform: translateY(24px) rotate(4deg); }
-      50% { transform: translateY(-24px) rotate(-4deg); }
+      0%, 100% { transform: translateY(22px) rotate(5deg); }
+      50% { transform: translateY(-22px) rotate(-5deg); }
     }
+    @keyframes floatCoinDrift {
+      0%, 100% { transform: translateY(-24px) rotate(-8deg) scale(0.96); opacity: 0.72; }
+      50% { transform: translateY(24px) rotate(8deg) scale(1.06); opacity: 1; }
+    }
+
     .parlor-wall-sign {
       position: absolute;
-      padding: 12px 14px;
-      border-radius: 16px;
+      padding: 10px 12px;
+      border-radius: 14px;
       display: flex;
       align-items: center;
       justify-content: center;
       z-index: 1;
     }
-    .parlor-sign-left {
-      top: 44%;
-      left: max(4px, 1.5vw);
-      background: rgba(34, 12, 28, 0.86);
+    .parlor-sign-crown-tl {
+      top: 13%;
+      left: max(6px, 2vw);
+      background: rgba(34, 12, 28, 0.85);
       border: 3px solid #ff2a6d;
-      box-shadow: 0 0 22px rgba(255, 42, 109, 0.6), inset 0 0 12px rgba(255, 42, 109, 0.35);
-      animation: neonSignBuzz 4.5s infinite, bgIconBobA 3.8s ease-in-out infinite;
+      box-shadow: 0 0 20px rgba(255, 42, 109, 0.58), inset 0 0 10px rgba(255, 42, 109, 0.35);
+      animation: neonSignBuzz 4.5s infinite, bgIconBobA 3.9s ease-in-out infinite;
     }
-    .parlor-sign-right {
-      top: 46%;
-      right: max(4px, 1.5vw);
-      background: rgba(10, 28, 38, 0.86);
+    .parlor-sign-cherry-tr {
+      top: 15%;
+      right: max(6px, 2vw);
+      background: rgba(10, 28, 38, 0.85);
       border: 3px solid #05d9e8;
-      box-shadow: 0 0 22px rgba(5, 217, 232, 0.6), inset 0 0 12px rgba(5, 217, 232, 0.35);
+      box-shadow: 0 0 20px rgba(5, 217, 232, 0.58), inset 0 0 10px rgba(5, 217, 232, 0.35);
       animation: neonSignBuzz 4.8s infinite, bgIconBobB 4.2s ease-in-out infinite;
     }
+    .parlor-sign-gem-ml {
+      top: 43%;
+      left: max(4px, 1.5vw);
+      background: rgba(8, 30, 26, 0.85);
+      border: 3px solid #00ff88;
+      box-shadow: 0 0 20px rgba(0, 255, 136, 0.55), inset 0 0 10px rgba(0, 255, 136, 0.32);
+      animation: neonSignBuzz 5.1s infinite, bgIconBobB 4.4s ease-in-out infinite;
+    }
+    .parlor-sign-star-mr {
+      top: 45%;
+      right: max(4px, 1.5vw);
+      background: rgba(38, 28, 8, 0.85);
+      border: 3px solid #f9c80e;
+      box-shadow: 0 0 20px rgba(249, 200, 14, 0.55), inset 0 0 10px rgba(249, 200, 14, 0.32);
+      animation: neonSignBuzz 4.3s infinite, bgIconBobA 3.7s ease-in-out infinite;
+    }
 
+    /* Neighboring Background Slot Machines */
     .bg-slot-row-left,
     .bg-slot-row-right {
       position: absolute;
-      bottom: 15%;
+      bottom: 14%;
       width: 84px;
       height: 220px;
       background: linear-gradient(180deg, #1d2342, #111428);
@@ -177,14 +201,10 @@
       animation: miniReelFlash 2.8s steps(1) infinite;
     }
 
-    @keyframes floatCoinDrift {
-      0%, 100% { transform: translateY(-26px) rotate(-6deg); opacity: 0.78; }
-      50% { transform: translateY(26px) rotate(6deg); opacity: 1; }
-    }
     .floating-bg-token {
       position: absolute;
       z-index: 1;
-      animation: floatCoinDrift 3.6s ease-in-out infinite;
+      animation: floatCoinDrift 3.8s ease-in-out infinite;
     }
 
     .crt-overlay {
@@ -195,41 +215,6 @@
       opacity: 0.16;
       background: linear-gradient(rgba(0, 255, 240, 0) 50%, rgba(0, 255, 240, 0.06) 50%);
       background-size: 100% 4px;
-    }
-
-    /* Top Pinned Developer Marquee Bar */
-    .top-dev-ticker {
-      height: 48px;
-      background: linear-gradient(90deg, #0c0e1c, #191d36, #0c0e1c);
-      border-bottom: 2px solid var(--neon-cyan);
-      box-shadow: 0 2px 14px rgba(5, 217, 232, 0.32);
-      overflow: hidden;
-      display: flex;
-      align-items: center;
-      position: relative;
-      z-index: 45;
-      flex-shrink: 0;
-    }
-
-    @keyframes devMarqueeScroll {
-      0% { transform: translateX(100vw); }
-      100% { transform: translateX(-100%); }
-    }
-
-    .dev-marquee-track {
-      display: inline-flex;
-      align-items: center;
-      white-space: nowrap;
-      gap: 12px;
-      animation: devMarqueeScroll 15s linear infinite;
-      font-size: 19px;
-      font-weight: 700;
-      color: #f8fafc;
-    }
-
-    .top-dev-ticker:hover .dev-marquee-track,
-    .top-dev-ticker:focus-within .dev-marquee-track {
-      animation-play-state: paused;
     }
 
     /* Arcade Cabinet Breathing Neon Lighting */
@@ -500,6 +485,16 @@
       transform: scale(0.94);
     }
 
+    .coin-slot-btn.receiving-coin {
+      position: relative;
+      z-index: 46;
+      transform: scale(1.22);
+      box-shadow:
+        0 0 0 4px #ffffff,
+        0 0 24px 6px rgba(249, 200, 14, 0.98);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
     .coin-slot-slit {
       width: 7px;
       height: 22px;
@@ -541,14 +536,14 @@
       color: var(--neon-magenta);
     }
 
-    /* Right-Side Mechanical Lever (Thick 22px Shaft + Speech Bubble) */
+    /* Right-Side Seamless L-Shaped Chrome Lever (No separate colored block underneath) */
     .cabinet-lever-mount {
       position: absolute;
-      right: -34px;
+      right: -36px;
       top: 41%;
       transform: translateY(-20%);
-      width: 54px;
-      height: 170px;
+      width: 44px;
+      height: 164px;
       z-index: 30;
       cursor: pointer;
       user-select: none;
@@ -556,43 +551,57 @@
     }
     @media (min-width: 440px) {
       .cabinet-lever-mount {
-        right: -42px;
-        width: 58px;
+        right: -44px;
+        width: 50px;
       }
     }
-    .lever-base-block {
+    /* Horizontal Chrome Arm Extending Out From Cabinet Side to Form an 'L' */
+    .lever-l-horizontal {
       position: absolute;
       left: 0;
-      bottom: 8px;
-      width: 22px;
-      height: 46px;
-      background: linear-gradient(180deg, #3b4270, #1f2442);
-      border: 3px solid var(--neon-cyan);
+      bottom: 16px;
+      width: 30px;
+      height: 18px;
+      background: linear-gradient(180deg, #475569 0%, #f8fafc 38%, #cbd5e1 68%, #334155 100%);
+      border: 3px solid #090a14;
       border-left: none;
       border-radius: 0 8px 8px 0;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.65);
       cursor: pointer;
     }
+    /* Vertical Chrome Shaft Rising From the Horizontal Arm's Elbow */
     .lever-track {
       position: absolute;
       left: 12px;
-      bottom: 24px;
-      width: 22px;
-      height: 122px;
+      bottom: 16px;
+      width: 18px;
+      height: 126px;
       background: linear-gradient(90deg, #475569 0%, #f8fafc 38%, #cbd5e1 68%, #334155 100%);
       border: 3px solid #090a14;
-      box-shadow: 0 0 12px rgba(5, 217, 232, 0.5);
-      border-radius: 7px;
-      transform-origin: bottom center;
+      box-shadow: 0 0 10px rgba(5, 217, 232, 0.45);
+      border-radius: 8px;
+      transform-origin: center 117px;
       transition: transform 0.34s cubic-bezier(0.34, 1.56, 0.64, 1);
       cursor: pointer;
+    }
+    /* Smooth Chrome Elbow Cover So L-Joint Looks Like One Solid Metal Piece */
+    .lever-l-elbow {
+      position: absolute;
+      left: 3px;
+      bottom: 19px;
+      width: 24px;
+      height: 12px;
+      background: linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%);
+      border-radius: 0 5px 5px 0;
+      pointer-events: none;
     }
     .lever-ball {
       position: absolute;
       top: 6px;
-      left: 23px;
+      left: 21px;
       transform: translate(-50%, 0);
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       aspect-ratio: 1 / 1;
       border-radius: 50%;
       background: radial-gradient(circle at 32% 30%, #ff7aa2, #ff2a6d 55%, #9e0034 100%);
@@ -603,11 +612,11 @@
       cursor: pointer;
     }
     .cabinet-lever-mount.pulled .lever-track {
-      transform: scaleY(0.32);
+      transform: scaleY(0.28);
     }
     .cabinet-lever-mount.pulled .lever-ball {
       animation: none;
-      transform: translate(-50%, 82px) scale(1);
+      transform: translate(-50%, 86px) scale(1);
     }
     .cabinet-lever-mount.disabled,
     .cabinet-lever-mount.disabled * {
@@ -624,7 +633,7 @@
     .lever-speech-bubble {
       position: absolute;
       top: -6px;
-      right: 48px;
+      right: 44px;
       background: #fffbeb;
       color: #111322;
       border: 3px solid #111322;
@@ -736,12 +745,20 @@
     .coin-overlay-backdrop {
       background: rgba(5, 6, 14, 0.84);
       backdrop-filter: blur(2.5px);
-      z-index: 38;
+      z-index: 42;
+    }
+
+    @keyframes coinInvalidShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-10px); }
+      40% { transform: translateX(10px); }
+      60% { transform: translateX(-7px); }
+      80% { transform: translateX(7px); }
     }
 
     .giant-coin {
-      width: min(85vw, 46dvh, 344px);
-      height: min(85vw, 46dvh, 344px);
+      width: min(80vw, 42dvh, 324px);
+      height: min(80vw, 42dvh, 324px);
       aspect-ratio: 1 / 1;
       flex-shrink: 0;
       border-radius: 50%;
@@ -762,7 +779,11 @@
       align-items: center;
       justify-content: center;
       position: relative;
-      transition: transform 0.55s cubic-bezier(0.55, 0.06, 0.68, 0.19), opacity 0.55s ease;
+      will-change: transform, opacity;
+    }
+
+    .giant-coin.shake-error {
+      animation: coinInvalidShake 0.36s ease-in-out;
     }
 
     .coin-milled-ring {
@@ -810,14 +831,17 @@
 </head>
 
 <body class="flex flex-col justify-between">
-  <!-- ANIMATED CYBER SLOT PARLOR BACKGROUND (PURE GRAPHICS, 2X ENLARGED, LOWERED INTO SIDE MARGINS) -->
+  <!-- Hidden Audio/Video Player for User's Custom BGM (.mov) -->
+  <video id="custom-bgm-player" src="https://pikminadvice.github.io/muse-300b/bgm.mov" loop playsinline preload="auto" class="hidden"></video>
+
+  <!-- ANIMATED CYBER SLOT PARLOR BACKGROUND WITH FULL-SCREEN FLOATING DECORATIONS -->
   <div class="arcade-parlor-bg" aria-hidden="true">
     <div class="parlor-beam-left"></div>
     <div class="parlor-beam-right"></div>
 
-    <!-- Parlor Wall Neon Graphic Badges (2x Enlarged, Positioned Below Header Controls) -->
-    <div class="parlor-wall-sign parlor-sign-left">
-      <svg width="56" height="44" viewBox="0 0 13 10" xmlns="http://www.w3.org/2000/svg">
+    <!-- Top-Left & Top-Right Neon Graphic Badges -->
+    <div class="parlor-wall-sign parlor-sign-crown-tl">
+      <svg width="48" height="38" viewBox="0 0 13 10" xmlns="http://www.w3.org/2000/svg">
         <rect x="1" y="2" width="2" height="6" fill="#f9c80e" />
         <rect x="5" y="1" width="3" height="7" fill="#f9c80e" />
         <rect x="10" y="2" width="2" height="6" fill="#f9c80e" />
@@ -825,8 +849,8 @@
         <rect x="1" y="8" width="11" height="2" fill="#f9c80e" />
       </svg>
     </div>
-    <div class="parlor-wall-sign parlor-sign-right">
-      <svg width="56" height="44" viewBox="0 0 13 10" xmlns="http://www.w3.org/2000/svg">
+    <div class="parlor-wall-sign parlor-sign-cherry-tr">
+      <svg width="48" height="38" viewBox="0 0 13 10" xmlns="http://www.w3.org/2000/svg">
         <rect x="6" y="1" width="2" height="2" fill="#00ff88" />
         <rect x="4" y="3" width="2" height="2" fill="#00ff88" />
         <rect x="8" y="3" width="2" height="2" fill="#00ff88" />
@@ -835,24 +859,78 @@
       </svg>
     </div>
 
-    <!-- Floating Pixel Gold Coins & Sparkles (2x Enlarged, Lowered Away From Header Controls) -->
-    <svg class="floating-bg-token" style="top: 56%; left: 1.5%; width: 48px; height: 48px; animation-delay: 0s;" viewBox="0 0 12 12">
+    <!-- Mid-Left & Mid-Right Neon Graphic Badges -->
+    <div class="parlor-wall-sign parlor-sign-gem-ml">
+      <svg width="44" height="36" viewBox="0 0 12 10" xmlns="http://www.w3.org/2000/svg">
+        <rect x="3" y="1" width="6" height="2" fill="#00ff88" />
+        <rect x="1" y="3" width="10" height="2" fill="#05d9e8" />
+        <rect x="3" y="5" width="6" height="2" fill="#00ff88" />
+        <rect x="5" y="7" width="2" height="2" fill="#ffffff" />
+      </svg>
+    </div>
+    <div class="parlor-wall-sign parlor-sign-star-mr">
+      <svg width="44" height="36" viewBox="0 0 12 10" xmlns="http://www.w3.org/2000/svg">
+        <rect x="5" y="0" width="2" height="10" fill="#f9c80e" />
+        <rect x="1" y="4" width="10" height="2" fill="#f9c80e" />
+        <rect x="3" y="2" width="6" height="6" fill="#ff2a6d" />
+        <rect x="5" y="4" width="2" height="2" fill="#fffbeb" />
+      </svg>
+    </div>
+
+    <!-- Floating Pixel Gold Coins & Sparkles Distributed Across Entire Screen -->
+    <svg class="floating-bg-token" style="top: 8%; left: 26%; width: 34px; height: 34px; animation-delay: 0.2s;" viewBox="0 0 12 12">
       <rect x="3" y="1" width="6" height="10" fill="#f9c80e" />
       <rect x="2" y="2" width="8" height="8" fill="#f9c80e" />
       <rect x="5" y="3" width="2" height="6" fill="#fff5c8" />
     </svg>
-    <svg class="floating-bg-token" style="top: 58%; right: 1.5%; width: 46px; height: 46px; animation-delay: 1.4s;" viewBox="0 0 12 12">
+    <svg class="floating-bg-token" style="top: 9%; right: 26%; width: 34px; height: 34px; animation-delay: 1.5s;" viewBox="0 0 12 12">
       <rect x="3" y="1" width="6" height="10" fill="#f9c80e" />
       <rect x="2" y="2" width="8" height="8" fill="#f9c80e" />
       <rect x="5" y="3" width="2" height="6" fill="#fff5c8" />
     </svg>
-    <svg class="floating-bg-token" style="top: 70%; left: 2.5%; width: 38px; height: 38px; animation-delay: 2.1s;" viewBox="0 0 10 10">
+    <svg class="floating-bg-token" style="top: 28%; left: 3%; width: 42px; height: 42px; animation-delay: 0.7s;" viewBox="0 0 12 12">
+      <rect x="3" y="1" width="6" height="10" fill="#f9c80e" />
+      <rect x="2" y="2" width="8" height="8" fill="#f9c80e" />
+      <rect x="5" y="3" width="2" height="6" fill="#fff5c8" />
+    </svg>
+    <svg class="floating-bg-token" style="top: 30%; right: 3%; width: 42px; height: 42px; animation-delay: 2.0s;" viewBox="0 0 12 12">
+      <rect x="3" y="1" width="6" height="10" fill="#f9c80e" />
+      <rect x="2" y="2" width="8" height="8" fill="#f9c80e" />
+      <rect x="5" y="3" width="2" height="6" fill="#fff5c8" />
+    </svg>
+    <svg class="floating-bg-token" style="top: 60%; left: 2%; width: 44px; height: 44px; animation-delay: 1.1s;" viewBox="0 0 12 12">
+      <rect x="3" y="1" width="6" height="10" fill="#f9c80e" />
+      <rect x="2" y="2" width="8" height="8" fill="#f9c80e" />
+      <rect x="5" y="3" width="2" height="6" fill="#fff5c8" />
+    </svg>
+    <svg class="floating-bg-token" style="top: 61%; right: 2%; width: 44px; height: 44px; animation-delay: 2.4s;" viewBox="0 0 12 12">
+      <rect x="3" y="1" width="6" height="10" fill="#f9c80e" />
+      <rect x="2" y="2" width="8" height="8" fill="#f9c80e" />
+      <rect x="5" y="3" width="2" height="6" fill="#fff5c8" />
+    </svg>
+    <svg class="floating-bg-token" style="top: 22%; left: 16%; width: 28px; height: 28px; animation-delay: 0.4s;" viewBox="0 0 10 10">
       <rect x="4" y="0" width="2" height="10" fill="#05d9e8" />
       <rect x="0" y="4" width="10" height="2" fill="#05d9e8" />
     </svg>
-    <svg class="floating-bg-token" style="top: 69%; right: 2.5%; width: 38px; height: 38px; animation-delay: 0.8s;" viewBox="0 0 10 10">
+    <svg class="floating-bg-token" style="top: 24%; right: 16%; width: 28px; height: 28px; animation-delay: 1.8s;" viewBox="0 0 10 10">
       <rect x="4" y="0" width="2" height="10" fill="#ff2a6d" />
       <rect x="0" y="4" width="10" height="2" fill="#ff2a6d" />
+    </svg>
+    <svg class="floating-bg-token" style="top: 74%; left: 4%; width: 34px; height: 34px; animation-delay: 2.2s;" viewBox="0 0 10 10">
+      <rect x="4" y="0" width="2" height="10" fill="#05d9e8" />
+      <rect x="0" y="4" width="10" height="2" fill="#05d9e8" />
+    </svg>
+    <svg class="floating-bg-token" style="top: 75%; right: 4%; width: 34px; height: 34px; animation-delay: 0.9s;" viewBox="0 0 10 10">
+      <rect x="4" y="0" width="2" height="10" fill="#ff2a6d" />
+      <rect x="0" y="4" width="10" height="2" fill="#ff2a6d" />
+    </svg>
+    <svg class="floating-bg-token" style="top: 84%; left: 22%; width: 32px; height: 32px; animation-delay: 1.3s;" viewBox="0 0 10 10">
+      <rect x="4" y="0" width="2" height="10" fill="#00ff88" />
+      <rect x="0" y="4" width="10" height="2" fill="#00ff88" />
+    </svg>
+    <svg class="floating-bg-token" style="top: 85%; right: 22%; width: 32px; height: 32px; animation-delay: 2.7s;" viewBox="0 0 10 10">
+      <rect x="4" y="0" width="2" height="10" fill="#f9c80e" />
+      <rect x="0" y="4" width="10" height="2" fill="#f9c80e" />
     </svg>
 
     <!-- Neighboring Slot Machines in Parlor -->
@@ -867,28 +945,21 @@
       <div class="w-12 h-14 bg-[#0a0c18] border border-[#ff2a6d]"></div>
     </div>
 
-    <!-- Arcade Floor -->
+    <!-- Arcade Carpet Floor -->
     <div class="parlor-carpet"></div>
   </div>
 
   <!-- Subtle CRT Scanline Effect -->
   <div class="crt-overlay"></div>
 
-  <!-- TOP PINNED DEVELOPER MARQUEE BAR -->
-  <div class="top-dev-ticker">
-    <div id="top-dev-marquee-track" class="dev-marquee-track">
-      <!-- Populated dynamically with Berice C. XK6BD4 & live count button -->
-    </div>
-  </div>
-
-  <!-- Top Minimal Utility Bar -->
-  <header class="w-full max-w-[440px] mx-auto px-3 pt-1.5 flex items-center justify-between z-40 shrink-0">
+  <!-- Top Minimal Utility Bar (Elevated Above Coin Backdrop z-42) -->
+  <header class="w-full max-w-[440px] mx-auto px-3 pt-1.5 flex items-center justify-between gap-2 relative z-[45] shrink-0">
     <div class="flex items-center gap-1.5">
       <button id="btn-bgm" type="button"
         class="px-2.5 py-0.5 bg-[#141629] border-2 border-[#f9c80e] text-[#f9c80e] text-xs sm:text-sm font-bold flex items-center gap-1 cursor-pointer hover:bg-[#f9c80e] hover:text-[#090a14]"
         title="切換背景音樂">
         <span id="bgm-icon">🎵</span>
-        <span>BGM</span>
+        <span id="bgm-label">BGM</span>
       </button>
       <button id="btn-sound" type="button"
         class="px-2.5 py-0.5 bg-[#141629] border-2 border-[#05d9e8] text-[#05d9e8] text-xs sm:text-sm font-bold flex items-center gap-1 cursor-pointer hover:bg-[#05d9e8] hover:text-[#090a14]"
@@ -910,7 +981,7 @@
 
     <!-- Skip button shown only when Coin Overlay is open -->
     <button id="btn-skip-coin" type="button"
-      class="px-3 py-0.5 bg-[#141629] border-2 border-white text-white text-xs sm:text-sm font-bold cursor-pointer hover:bg-white hover:text-black touch-manipulation">
+      class="ml-auto shrink-0 px-3 py-0.5 bg-[#141629] border-2 border-white text-white text-xs sm:text-sm font-bold cursor-pointer hover:bg-white hover:text-black touch-manipulation">
       ✕ 略過
     </button>
   </header>
@@ -1067,14 +1138,14 @@
           </div>
         </div>
       </div>
-
-      <!-- RIGHT-SIDE MECHANICAL LEVER (THICKER SHAFT + PERIODIC SPEECH BUBBLE) -->
+      <!-- RIGHT-SIDE SEAMLESS L-SHAPED CHROME LEVER -->
       <div id="slot-lever" class="cabinet-lever-mount" title="點擊拉下拉桿抽取邀請碼！">
         <div id="lever-speech-bubble" class="lever-speech-bubble hidden">
           點擊抽出兌換碼！
         </div>
-        <div class="lever-base-block"></div>
+        <div class="lever-l-horizontal"></div>
         <div class="lever-track"></div>
+        <div class="lever-l-elbow"></div>
         <div class="lever-ball"></div>
       </div>
 
@@ -1140,15 +1211,15 @@
 
       <!-- Insert Coin Pill Button (Guaranteed Single-Tap on Mobile Virtual Keyboard) -->
       <button id="btn-insert-coin" type="button"
-        class="mt-8 sm:mt-10 px-9 py-3.5 bg-white text-[#111322] border-4 border-[#111322] rounded-full text-lg sm:text-xl font-black tracking-wider shadow-[0_0_0_3px_#f9c80e,0_8px_22px_rgba(0,0,0,0.85)] hover:bg-[#f9c80e] active:translate-y-0.5 cursor-pointer transition touch-manipulation select-none">
+        class="mt-5 sm:mt-7 px-9 py-3.5 bg-white text-[#111322] border-4 border-[#111322] rounded-full text-lg sm:text-xl font-black tracking-wider shadow-[0_0_0_3px_#f9c80e,0_8px_22px_rgba(0,0,0,0.85)] hover:bg-[#f9c80e] active:translate-y-0.5 cursor-pointer transition-opacity duration-150 touch-manipulation select-none">
         投入兌換碼
       </button>
     </div>
   </div>
 
   <!-- BOTTOM RPG DIALOGUE BOX -->
-  <footer class="fixed bottom-2 left-1/2 -translate-x-1/2 w-[calc(100%-20px)] max-w-[420px] z-50">
-    <div id="rpg-dialogue" class="rpg-dialogue-box p-2.5 sm:p-3 flex items-start gap-3 cursor-pointer select-none"
+  <footer class="fixed bottom-2 left-1/2 -translate-x-1/2 w-[calc(100%-20px)] max-w-[420px] z-50 pointer-events-none">
+    <div id="rpg-dialogue" class="rpg-dialogue-box p-2.5 sm:p-3 flex items-start gap-3 cursor-pointer select-none pointer-events-auto"
       title="點擊切換下一句提示">
       <!-- Mascot Portrait on Left -->
       <div class="mascot-dark-frame w-20 h-20 sm:w-22 sm:h-22 shrink-0 flex items-center justify-center p-1">
@@ -1357,7 +1428,7 @@
 
     /**
      * =========================================================================
-     * 2. RETRO 8-BIT AUDIO ENGINE (SFX + AMBIENT CYBERPUNK CHIPTUNE BGM)
+     * 2. AUDIO ENGINE (CUSTOM USER BGM .MOV WITH CHIPTUNE FALLBACK + SFX)
      * =========================================================================
      */
     const SoundFX = (() => {
@@ -1366,6 +1437,8 @@
       let bgmEnabled = true;
       let bgmTimer = null;
       let bgmStep = 0;
+      let customMediaFailed = false;
+      const customBgmEl = document.getElementById('custom-bgm-player');
 
       const BGM_LEAD = [
         69, 72, 76, 79, 76, 72, 69, 64,
@@ -1432,8 +1505,8 @@
         } catch (e) {}
       }
 
-      function tickBgm() {
-        if (!bgmEnabled || document.hidden) return;
+      function tickFallbackBgm() {
+        if (!bgmEnabled || !customMediaFailed || document.hidden) return;
         const c = ensureContext();
         if (!c || c.state !== 'running') return;
         const idx = bgmStep % BGM_LEAD.length;
@@ -1444,30 +1517,66 @@
         bgmStep++;
       }
 
-      function startBgmLoop() {
+      function startFallbackLoop() {
         if (bgmTimer) return;
-        bgmTimer = setInterval(tickBgm, 268);
+        bgmTimer = setInterval(tickFallbackBgm, 268);
       }
 
-      function stopBgmLoop() {
+      function stopFallbackLoop() {
         if (bgmTimer) {
           clearInterval(bgmTimer);
           bgmTimer = null;
         }
       }
 
+      function startCustomOrFallbackBgm() {
+        if (!bgmEnabled) return;
+        if (customBgmEl && !customMediaFailed) {
+          customBgmEl.volume = 0.65;
+          const p = customBgmEl.play();
+          if (p && typeof p.catch === 'function') {
+            p.catch(() => {
+              customMediaFailed = true;
+              ensureContext();
+              startFallbackLoop();
+            });
+          }
+        } else {
+          ensureContext();
+          startFallbackLoop();
+        }
+      }
+
+      function stopAllBgm() {
+        if (customBgmEl) {
+          try {
+            customBgmEl.pause();
+          } catch (e) {}
+        }
+        stopFallbackLoop();
+      }
+
+      if (customBgmEl) {
+        customBgmEl.addEventListener('error', () => {
+          customMediaFailed = true;
+          if (bgmEnabled) {
+            ensureContext();
+            startFallbackLoop();
+          }
+        });
+      }
+
       return {
         unlockAndStartBgm() {
           ensureContext();
-          if (bgmEnabled) startBgmLoop();
+          if (bgmEnabled) startCustomOrFallbackBgm();
         },
         toggleBgm() {
           bgmEnabled = !bgmEnabled;
           if (bgmEnabled) {
-            ensureContext();
-            startBgmLoop();
+            startCustomOrFallbackBgm();
           } else {
-            stopBgmLoop();
+            stopAllBgm();
           }
           return bgmEnabled;
         },
@@ -1748,21 +1857,25 @@
             graduatedAt: remaining <= 0 ? nowIso : null
           };
 
-          if (cloudReady && db) {
-            try {
-              const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
-              const snap = await getDoc(docRef);
-              if (snap.exists() && !snap.data().deleted) {
-                return { duplicate: true, item: snap.data() };
-              }
-              await setDoc(docRef, { ...newItem, deleted: false });
-            } catch (e) {
-              console.warn('Cloud insert fallback:', e);
-            }
-          }
-
+          // Save locally immediately so coin animation & UI never stall on network latency
           pool.unshift(newItem);
           saveLocalPool(pool);
+
+          // Sync to Firestore in background without blocking the UI animation
+          if (cloudReady && db) {
+            (async () => {
+              try {
+                const docRef = doc(db, 'artifacts', APP_ID, 'public', 'data', 'invite_codes', code);
+                const snap = await getDoc(docRef);
+                if (!snap.exists() || snap.data().deleted) {
+                  await setDoc(docRef, { ...newItem, deleted: false });
+                }
+              } catch (e) {
+                console.warn('Cloud insert background sync:', e);
+              }
+            })();
+          }
+
           return { duplicate: false, item: newItem };
         },
         async updateCodeRemaining(code, newRemaining) {
@@ -1895,11 +2008,11 @@
     const CHAR_POOL = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 
     // DOM Element References
-    const elTopDevTrack = document.getElementById('top-dev-marquee-track');
     const elCloudBadge = document.getElementById('cloud-status-badge');
     const elCdHeaderPill = document.getElementById('cooldown-header-pill');
     const elHeaderCdTimer = document.getElementById('header-cd-timer');
     const elBtnSkipCoin = document.getElementById('btn-skip-coin');
+    const elBtnOpenCoin = document.getElementById('btn-open-coin');
     const elCabinet = document.getElementById('arcade-cabinet');
     const elTotalLed = document.getElementById('total-codes-led');
     const elGradMarquee = document.getElementById('graduated-marquee');
@@ -2019,20 +2132,6 @@
       };
     }
 
-    function renderTopDevMarquee() {
-      if (!elTopDevTrack) return;
-      const { code, redeemed, isFull } = getDevCodeStats();
-      const btnHtml = isFull
-        ? `<button type="button" disabled class="px-3 py-1 bg-[#334155] text-[#94a3b8] border-2 border-[#475569] text-sm sm:text-base font-bold rounded pointer-events-none cursor-default select-none">已兌換額滿</button>`
-        : `<button id="btn-top-dev-copy" type="button" data-dev-copy="1" class="btn-dev-pulse px-3 py-1 bg-[#f9c80e] text-[#111322] border-2 border-[#111322] text-sm sm:text-base font-black rounded cursor-pointer hover:brightness-110">複製兌換 ${redeemed}/30</button>`;
-
-      elTopDevTrack.innerHTML = `
-        <span>本兌換機由 <strong class="text-[#05d9e8]">Berice C.</strong> 開發，歡迎兌換他的代碼『<strong class="text-[#f9c80e] font-pixel-en">${code}</strong>』，</span>
-        ${btnHtml}
-        <span>，感謝大家！</span>
-      `;
-    }
-
     // Main Render Function
     function renderAll() {
       state.pool = PoolService.getPool();
@@ -2045,8 +2144,6 @@
         elCloudBadge.textContent = 'LOCAL';
         elCloudBadge.className = 'px-1.5 py-0.5 bg-[#101324] border border-[#334155] text-[#94a3b8] text-[10px] sm:text-xs';
       }
-
-      renderTopDevMarquee();
 
       // 1. Active vs Graduated codes
       const activeCodes = state.pool.filter((c) => c.remaining > 0);
@@ -2415,12 +2512,19 @@
 
     function openCoinOverlay() {
       SoundFX.click();
+      isInsertingCoinLock = false;
       state.pendingDrawnCode = null;
       state.pendingConfirmCode = null;
       state.pendingConfirmSource = null;
       if (elLeverBubble) elLeverBubble.classList.add('hidden');
       setCoinRemaining(30);
-      elGiantCoin.classList.remove('inserting');
+      elGiantCoin.style.transition = 'none';
+      elGiantCoin.style.transform = '';
+      elGiantCoin.style.opacity = '1';
+      elGiantCoin.classList.remove('shake-error');
+      elBtnInsertCoin.style.opacity = '1';
+      elBtnInsertCoin.style.pointerEvents = 'auto';
+      elBtnOpenCoin.classList.remove('receiving-coin');
       elCoinOverlay.classList.remove('hidden');
       elBtnSkipCoin.classList.remove('hidden');
       elRemPopover.classList.add('hidden');
@@ -2429,9 +2533,17 @@
     }
 
     function closeCoinOverlay() {
+      isInsertingCoinLock = false;
       if (document.activeElement === elCoinInput) {
         elCoinInput.blur();
       }
+      elGiantCoin.style.transition = 'none';
+      elGiantCoin.style.transform = '';
+      elGiantCoin.style.opacity = '1';
+      elGiantCoin.classList.remove('shake-error');
+      elBtnInsertCoin.style.opacity = '1';
+      elBtnInsertCoin.style.pointerEvents = 'auto';
+      elBtnOpenCoin.classList.remove('receiving-coin');
       elCoinOverlay.classList.add('hidden');
       elBtnSkipCoin.classList.add('hidden');
       elRemPopover.classList.add('hidden');
@@ -2460,56 +2572,100 @@
     async function handleInsertCoin() {
       if (isInsertingCoinLock) return;
       isInsertingCoinLock = true;
-      setTimeout(() => { isInsertingCoinLock = false; }, 650);
 
-      // Dismiss mobile keyboard immediately so viewport doesn't shift mid-tap
-      if (document.activeElement === elCoinInput) {
-        elCoinInput.blur();
-      }
-
-      const raw = (elCoinInput.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
-      if (raw.length !== 6) {
-        SoundFX.click();
-        setDialogue('請在硬幣上輸入完整的 6 碼英文或數字邀請碼喔！', {
-          expr: 'wow',
-          showNextArrow: true
-        });
-        setTimeout(() => elCoinInput.focus(), 80);
-        return;
-      }
-
-      const res = await PoolService.insertCode(raw, state.coinRemainingInput);
-
-      if (!state.user.myCodes.includes(raw)) {
-        state.user.myCodes.unshift(raw);
-      }
-      state.user.activeMyCode = raw;
-      PoolService.saveUser(state.user);
-
-      SoundFX.coinInsert();
-      elGiantCoin.classList.add('inserting');
-
-      setTimeout(() => {
-        elCoinOverlay.classList.add('hidden');
-        elBtnSkipCoin.classList.add('hidden');
-        elGiantCoin.classList.remove('inserting');
-        elCoinInput.value = '';
-        setCoinRemaining(30);
-        renderAll();
-
-        if (res.duplicate) {
-          setDialogue(`代碼【${raw}】已在池中不重複新增，已幫您切換顯示它的兌換進度！`, {
-            expr: 'wink',
-            showNextArrow: true
-          });
-        } else {
-          setDialogue(`投幣成功！代碼【${raw}】已加入互助池，快拉下拉桿抽一組夥伴代碼吧！`, {
-            expr: 'star',
-            showNextArrow: true
-          });
+      try {
+        const raw = (elCoinInput.value || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+        if (raw.length !== 6) {
+          isInsertingCoinLock = false;
+          SoundFX.click();
+          elGiantCoin.classList.remove('shake-error');
+          void elGiantCoin.offsetWidth;
+          elGiantCoin.classList.add('shake-error');
+          setDialogue(
+            raw.length === 0
+              ? '請先在硬幣中央輸入 6 碼邀請碼再按投入喔！'
+              : `目前只輸入了 ${raw.length} 碼，請輸入完整的 6 碼邀請碼喔！`,
+            {
+              expr: 'wow',
+              showNextArrow: true
+            }
+          );
+          elCoinInput.focus();
+          return;
         }
-        flashLeverSpeechBubble();
-      }, 540);
+
+        // Dismiss mobile keyboard after reading input
+        if (document.activeElement === elCoinInput) {
+          elCoinInput.blur();
+        }
+
+        const res = await PoolService.insertCode(raw, state.coinRemainingInput);
+
+        if (!state.user.myCodes.includes(raw)) {
+          state.user.myCodes.unshift(raw);
+        }
+        state.user.activeMyCode = raw;
+        PoolService.saveUser(state.user);
+
+        // Hide submit button and highlight the physical coin slot target
+        elBtnInsertCoin.style.opacity = '0';
+        elBtnInsertCoin.style.pointerEvents = 'none';
+        elBtnOpenCoin.classList.add('receiving-coin');
+
+        // Calculate trajectory from giant coin center into the golden coin slot slit
+        const coinRect = elGiantCoin.getBoundingClientRect();
+        const slotRect = elBtnOpenCoin.getBoundingClientRect();
+        const dx = (slotRect.left + slotRect.width / 2) - (coinRect.left + coinRect.width / 2);
+        const dy = (slotRect.top + slotRect.height / 2) - (coinRect.top + coinRect.height / 2);
+
+        // Stage 1: Spin and fly coin directly onto the golden coin slot
+        elGiantCoin.style.transition = 'transform 0.52s cubic-bezier(0.22, 0.85, 0.36, 1), opacity 0.25s ease';
+        requestAnimationFrame(() => {
+          elGiantCoin.style.transform = `translate(${dx}px, ${dy}px) scale(0.12) rotate(540deg)`;
+        });
+
+        // Stage 2: Metallic chime + turn edge-on and drop straight into the vertical coin slit
+        setTimeout(() => {
+          SoundFX.coinInsert();
+          elGiantCoin.style.transition = 'transform 0.30s ease-in, opacity 0.28s ease-in';
+          elGiantCoin.style.transform = `translate(${dx}px, ${dy + 14}px) scaleX(0.03) scaleY(0.07) rotate(540deg)`;
+          elGiantCoin.style.opacity = '0';
+        }, 520);
+
+        // Stage 3: Complete insertion, close overlay, and update cabinet
+        setTimeout(() => {
+          elBtnOpenCoin.classList.remove('receiving-coin');
+          elCoinOverlay.classList.add('hidden');
+          elBtnSkipCoin.classList.add('hidden');
+          elGiantCoin.style.transition = 'none';
+          elGiantCoin.style.transform = '';
+          elGiantCoin.style.opacity = '1';
+          elBtnInsertCoin.style.opacity = '1';
+          elBtnInsertCoin.style.pointerEvents = 'auto';
+          elCoinInput.value = '';
+          setCoinRemaining(30);
+          isInsertingCoinLock = false;
+          renderAll();
+
+          if (res.duplicate) {
+            setDialogue(`代碼【${raw}】已在池中不重複新增，已幫您切換顯示它的兌換進度！`, {
+              expr: 'wink',
+              showNextArrow: true
+            });
+          } else {
+            setDialogue(`投幣成功！代碼【${raw}】已加入互助池，快拉下拉桿抽一組夥伴代碼吧！`, {
+              expr: 'star',
+              showNextArrow: true
+            });
+          }
+          flashLeverSpeechBubble();
+        }, 840);
+      } catch (err) {
+        console.error('Insert coin error:', err);
+        isInsertingCoinLock = false;
+        closeCoinOverlay();
+        renderAll();
+      }
     }
 
     // Open Edit Remaining Modal (Strictly verified for user's own uploaded codes)
@@ -2542,6 +2698,7 @@
       const prevItem = state.pool.find((c) => c.code === code);
       const wasGraduated = prevItem ? prevItem.remaining <= 0 : false;
 
+      // Immediately hide the edit modal first so it never stays open
       closeEditRemainingModal();
       SoundFX.confirmCopy();
 
@@ -2848,6 +3005,7 @@
     document.getElementById('btn-bgm').addEventListener('click', () => {
       const on = SoundFX.toggleBgm();
       document.getElementById('bgm-icon').textContent = on ? '🎵' : '🔇';
+      document.getElementById('bgm-label').textContent = 'BGM';
     });
 
     document.getElementById('btn-sound').addEventListener('click', () => {
@@ -2855,17 +3013,17 @@
       document.getElementById('sound-icon').textContent = on ? '🔊' : '🔇';
     });
 
-    elBtnSkipCoin.addEventListener('touchend', (e) => {
+    elBtnSkipCoin.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       SoundFX.click();
       closeCoinOverlay();
-    }, { passive: false });
-    elBtnSkipCoin.addEventListener('click', () => {
-      SoundFX.click();
+    });
+    elBtnSkipCoin.addEventListener('click', (e) => {
+      e.preventDefault();
       closeCoinOverlay();
     });
 
-    document.getElementById('btn-open-coin').addEventListener('click', openCoinOverlay);
+    elBtnOpenCoin.addEventListener('click', openCoinOverlay);
 
     elCoinInput.addEventListener('input', () => {
       elCoinInput.value = elCoinInput.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
@@ -2898,16 +3056,22 @@
       }
     });
 
-    // Single-tap guaranteed trigger on mobile virtual keyboard
-    elBtnInsertCoin.addEventListener('touchend', (e) => {
-      e.preventDefault();
-      e.stopPropagation();
+    // Fire immediately on pointerdown/touchstart BEFORE mobile keyboard blur shifts the viewport
+    let lastInsertTriggerAt = 0;
+    function triggerInsertOnce(e) {
+      if (e) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+      const now = Date.now();
+      if (now - lastInsertTriggerAt < 350) return;
+      lastInsertTriggerAt = now;
       handleInsertCoin();
-    }, { passive: false });
-    elBtnInsertCoin.addEventListener('click', (e) => {
-      e.stopPropagation();
-      handleInsertCoin();
-    });
+    }
+
+    elBtnInsertCoin.addEventListener('pointerdown', triggerInsertOnce);
+    elBtnInsertCoin.addEventListener('touchstart', triggerInsertOnce, { passive: false });
+    elBtnInsertCoin.addEventListener('click', triggerInsertOnce);
 
     // User code dropdown toggle & actions
     document.getElementById('btn-user-code-dropdown').addEventListener('click', (e) => {
